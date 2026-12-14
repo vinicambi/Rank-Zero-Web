@@ -163,22 +163,6 @@ const ICONS={
  bolt:['....####.','...###...','..###....','.######..','....###..','...###...','..##.....','.##......','#........'],
  snow:['....#....','.#..#..#.','..#.#.#..','...###...','#########','...###...','..#.#.#..','.#..#..#.','....#....'],
  fire:['.......#.','......#..','.....#..#','..###.#..','.#+++#...','#+++++#..','#+++++#..','.#+++#...','..###....']};
-/* ícones do usuário (jogo/icones/): PNG por cima do desenho em código, que fica de reserva se a imagem não carregar.
-   chave = nome da habilidade (sk.n) ou do botão; valor = [arquivo, tingir?] (tingir = silhueta branca pintada com a cor do botão) */
-const ICON_PNG={
- 'Giro':'pixel32/corte_circular','Corte duplo':'pixel32/corte_duplo','Investida':'pixel32/investida','Fúria':'pixel32/furia_selvagem',
- 'Golpe de escudo':'pixel32/impacto','Terremoto':'pixel32/cataclismo_arcano','Muralha':'pixel32/fortificacao','Avanço do escudo':'pixel32/golpe_rapido',
- 'Cura':'pixel32/escudo_sagrado','Martelo sagrado':'pixel32/golpe_paladino','Bênção':'pixel32/barreira_magica','Julgamento':'pixel32/lamina_justa',
- 'Passo sombrio':'pixel32/passo_evasivo','Drenar vida':'pixel32/dreno_sombrio','Véu':'pixel32/pacto_sombrio',
- 'Tiro duplo':'pixel32/disparo_duplo','Chuva de flechas':'pixel32/chuva_flechas','Flecha perfurante':'pixel32/flecha_perfurante','Salto para trás':'pixel32/tiro_falcao',
- 'Raio':'pixel32/descarga_eletrica','Nova de gelo':'pixel32/lanca_gelo','Meteoro':'pixel32/meteoro_arcano','Teleporte':'pixel32/explosao_arcana',
- xHp:'valenhurst/pocao_hp',xSp:'valenhurst/pocao_mp',xCb:['pintados/brancos/espadas-cruzadas',1],xAux:'pintados/engrenagem'};
-const ICON_IMG={};
-function iconImg(f){if(!ICON_IMG[f]){const im=new Image();im.src='icones/'+f+'.png';ICON_IMG[f]=im}return ICON_IMG[f]}
-function iconPaint(c,f,tint,col){const im=iconImg(f),go=()=>{if(!im.naturalWidth)return;const px=f.startsWith('pixel32/'),N=px?64:72;c.width=c.height=N;const x=c.getContext('2d');
-  x.imageSmoothingEnabled=!px;x.clearRect(0,0,N,N);const pd=px?0:N*.12;x.drawImage(im,pd,pd,N-2*pd,N-2*pd);if(tint){x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,N,N);x.globalCompositeOperation='source-over'}c.classList.add('png')};
- if(im.complete)go();else im.addEventListener('load',go,{once:true})}
-function iconFor(key,name,col){const c=iconCanvas(name,col),m=ICON_PNG[key];if(m){const[f,t]=Array.isArray(m)?m:[m,0];iconPaint(c,f,t,col)}return c}
 function iconCanvas(name,col){const G=ICONS[name]||ICONS.star,S=3,c=mk(11*S,11*S),x=c.getContext('2d'),on=(i,j)=>G[j]&&G[j][i]&&G[j][i]!=='.';
  const lt=col.replace('#',''),mix=k=>Math.round(parseInt(lt.substr(k,2),16)*.35+255*.65).toString(16).padStart(2,'0'),light='#'+mix(0)+mix(2)+mix(4);
  for(let j=-1;j<10;j++)for(let i=-1;i<10;i++){let v=on(i,j);if(!v){let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(on(i+a,j+b))n=1;if(!n)continue;x.fillStyle='#140c1c'}else x.fillStyle=G[j][i]==='+'?light:col;x.fillRect((i+1)*S,(j+1)*S,S,S)}
@@ -187,7 +171,7 @@ function iconCanvas(name,col){const G=ICONS[name]||ICONS.star,S=3,c=mk(11*S,11*S
 /* ---------- interface: barra de habilidades, HUD, avisos ---------- */
 function buildSkillBar(){const box=$('#skills');box.innerHTML='';SKL().forEach((sk,i)=>{const b=document.createElement('button');b.className='sk';b.dataset.i=i;
   b.title=`${sk.n} (${i+1}) · ${sk.mp} de mana · recarga ${String(sk.cd).replace('.',',')} s\n${sk.d}`;b.setAttribute('aria-label',`${sk.n}, tecla ${i+1}`);
-  b.appendChild(iconFor(sk.n,sk.ico,sk.c));b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
+  b.appendChild(iconCanvas(sk.ico,sk.c));b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tSk=i});box.appendChild(b)});extraSlots(box)}
 function hudTick(){const h=hero,hd=$('#hud');stage.style.setProperty('--hudB',hd.offsetTop+hd.offsetHeight+8+'px');$('#hpI').style.width=(h.hp/h.mhp*100).toFixed(1)+'%';$('#mpI').style.width=(PROG.mp/PROG.mmp*100).toFixed(1)+'%';$('#xpI').style.width=(PROG.xp/xpNeed(PROG.lvl)*100).toFixed(1)+'%';
  $('#hpT').textContent=Math.ceil(h.hp)+'/'+h.mhp;$('#mpT').textContent=Math.floor(PROG.mp)+'/'+PROG.mmp;$('#lvl').textContent='Nv '+PROG.lvl;$('#coins').textContent=h.coins;

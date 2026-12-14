@@ -70,7 +70,7 @@ Object.assign(ICONS,{
  combo:['.#...#...','.##..##..','.###.###.','.####.###','.###.###.','.##..##..','.#...#...','.........','.........'],
  gear:['...#.#...','.#######.','.##+++##.','###+.+###','.#+...+#.','###+.+###','.##+++##.','.#######.','...#.#...']});
 function extraSlots(box){const sep=document.createElement('i');sep.className='sep';box.appendChild(sep);
- const add=(id,ico,col,key,title,fn)=>{const b=document.createElement('button');b.className='sk x';b.id=id;b.title=title;b.setAttribute('aria-label',title);b.appendChild(iconFor(id,ico,col));
+ const add=(id,ico,col,key,title,fn)=>{const b=document.createElement('button');b.className='sk x';b.id=id;b.title=title;b.setAttribute('aria-label',title);b.appendChild(iconCanvas(ico,col));
   b.insertAdjacentHTML('beforeend',`<b class="k">${key}</b><small class="m"></small><i class="cd"></i>`);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});box.appendChild(b)};
  add('xHp','potion','#ff5a6a','Q','Poção de vida (Q): recupera 40% da vida',()=>usePot('hp'));
  add('xSp','potion','#4a9aff','E','Poção de mana (E): recupera 45% da mana',()=>usePot('sp'));

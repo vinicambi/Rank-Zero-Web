@@ -249,12 +249,62 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 #bSnd::before,#bNight::before,#bSlow::before,#bView::before,#bReset::before,#bCos::before{content:"";display:inline-block;width:13px;height:13px;margin:-2px 5px -2px 0;vertical-align:middle;background:center/contain no-repeat;opacity:.9}
 #bSnd::before{background-image:url(icones/pintados/brancos/nota-musical.png)}#bNight::before{background-image:url(icones/pintados/brancos/lua.png)}#bSlow::before{background-image:url(icones/pintados/brancos/ampulheta.png)}
 #bView::before{background-image:url(icones/pintados/brancos/olho.png)}#bReset::before{background-image:url(icones/pintados/brancos/casa.png)}#bCos::before{background-image:url(icones/pintados/brancos/pincel.png)}
+
+/* ===== HUD novo (js/hud.js): barra do topo e rastreador de missões ===== */
+#stage #hud{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;width:min(360px,calc(100vw - 24px));padding:8px 12px 8px 8px;border-radius:14px;background:linear-gradient(180deg,#1a1f2cf2,#10131bf2);border:1px solid #ffffff1c;box-shadow:0 10px 30px #0009,inset 0 1px 0 #ffffff14}
+#hud .seal{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2f52,#171225 70%);border:2px solid #e8c46a;box-shadow:0 0 0 2px #0008,0 0 14px #e8c46a44,inset 0 2px 6px #fff2}
+#hud .seal #lvl{all:unset;font:900 20px/1 Inter;color:#fff;text-shadow:0 2px 0 #0009;margin-top:-6px}#hud .seal #lvl::before{content:"NV";display:block;font:800 8px/1 Inter;letter-spacing:1px;color:#e8c46a;text-align:center;margin-bottom:1px}
+#hud .seal #rnk{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);margin:0;white-space:nowrap;font:900 9px/1 Inter;padding:3px 6px;border-radius:8px;border:1px solid #0008;box-shadow:0 2px 6px #0008}
+#hud .seal.up{animation:sealUp .9s ease}@keyframes sealUp{0%{transform:scale(1)}30%{transform:scale(1.25);box-shadow:0 0 0 2px #0008,0 0 30px #ffe28a}100%{transform:scale(1)}}
+#hud .bars{min-width:0}
+#stage #hud .n{display:flex;align-items:center;gap:6px;font:800 13px Inter;margin:0 0 5px}#hud .n .nm{color:#fff;font-size:14px}#stage #hud #cName{color:#8d97b0;font:700 11px Inter;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage #hud .co{margin:0;font:800 12px Inter;color:#f3d68a;display:flex;align-items:center;gap:3px}#stage #hud .co::before{content:"";display:inline-block;width:15px;height:15px;margin:0;border-radius:0;background:url(icones/pintados/saco-moedas.png) center/contain no-repeat}
+#stage #hud #bBag{margin-left:2px;padding:3px 7px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff22}
+#stage #hud .hb{position:relative;height:15px;margin:0;border-radius:8px;background:#06070bcc;border:1px solid #000;box-shadow:inset 0 1px 3px #000c,0 1px 0 #ffffff12;overflow:hidden}
+#stage #hud .hb i{position:absolute;inset:0 auto 0 0;border-radius:7px;transition:width .18s ease-out}
+#stage #hud .hb.hp i{background:linear-gradient(180deg,#ff8a8a,#e8384f 55%,#a81e36)}
+#stage #hud .hb.hp u{position:absolute;inset:0 auto 0 0;border-radius:7px;background:linear-gradient(180deg,#fff1c8,#ffb46a);opacity:.85;transition:width .55s ease-in .35s}
+#stage #hud .hb::after{content:"";position:absolute;left:4px;right:4px;top:1px;height:40%;border-radius:6px;background:linear-gradient(180deg,#ffffff55,#ffffff00);pointer-events:none}
+#stage #hud .hb s{display:block;position:absolute;inset:0;z-index:1;font:800 10px/15px Inter;color:#fff;text-align:center;text-decoration:none;letter-spacing:.3px;text-shadow:0 1px 2px #000,0 0 3px #000}
+#stage #hud .hb.mp{height:11px;margin-top:4px}#stage #hud .hb.mp i{background:linear-gradient(180deg,#a8d8ff,#3a86ef 55%,#2149a8)}#stage #hud .hb.mp s{font-size:8.5px;line-height:11px}
+#stage #hud .hb.hit{animation:hbHit .35s ease}@keyframes hbHit{0%{box-shadow:0 0 0 2px #ff5a6a,0 0 16px #ff5a6a}100%{box-shadow:inset 0 1px 3px #000c}}
+#stage #hud .hb.low i{animation:hbLow 1s ease-in-out infinite}@keyframes hbLow{50%{filter:brightness(1.5) saturate(1.3)}}
+#stage #hud .xb{position:relative;height:5px;margin-top:5px;border-radius:3px;background:#06070bcc;border:1px solid #000;overflow:visible}#stage #hud .xb i{border-radius:3px;background:linear-gradient(90deg,#c8861a,#ffe28a);box-shadow:0 0 6px #ffd46a88}
+#stage #hud .xb s{position:absolute;right:0;top:-1px;transform:translateY(-100%);font:700 8.5px Inter;color:#c9b47a;text-decoration:none;opacity:0;transition:opacity .2s}#stage #hud:hover .xb s{opacity:1}
+#stage #hud #bufs{grid-column:1/-1}#stage #hud #bufs:not(:empty){margin-top:8px}
+/* rastreador */
+#trk{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 84px);z-index:4;width:min(260px,calc(100vw - 24px));padding:0;border-radius:12px;background:linear-gradient(180deg,#1a1f2ce8,#10131be8);border:1px solid #ffffff1c;overflow:hidden}
+#trkH{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;width:100%;padding:6px 9px;font:700 11.5px Inter;color:#d8dde8}
+#trkH img{width:20px;height:20px}#trkS{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#trkS b{font:900 9.5px Inter;letter-spacing:.8px;text-transform:uppercase;color:#9dffb0;margin-right:3px}#trkS .tm{font-style:normal;font-weight:800}
+#trkN{font:900 9.5px/16px Inter;min-width:16px;height:16px;border-radius:8px;text-align:center;background:#e8c46a;color:#1a1024}
+#trkH .cv{width:7px;height:7px;border-right:2px solid #9aa3b8;border-bottom:2px solid #9aa3b8;transform:rotate(-135deg);margin:3px 2px 0;transition:transform .2s}#trk.min #trkH .cv{transform:rotate(45deg);margin-top:-3px}
+#trk:not(.min) #trkH{padding-bottom:2px}
+#trkB{display:grid;gap:6px;padding:2px 9px 9px}#trk.min #trkB{display:none}
+#trk .te{display:grid;grid-template-columns:24px 1fr auto;gap:0 8px;align-items:center;padding:6px 7px;border-radius:9px;background:#ffffff08;border:1px solid #ffffff10}
+#trk .te img{width:24px;height:24px}#trk .te b{display:block;font:900 9.5px Inter;letter-spacing:.8px;text-transform:uppercase;color:#9dffb0}#trk .te .tt{display:block;font:600 11.5px/1.3 Inter;color:#e3e7ef}
+#trk .te>em{font:800 11px Inter;font-style:normal;color:#f3d68a;align-self:end}
+#trk .pb{height:5px;margin-top:4px;border-radius:3px;background:#06070bcc;overflow:hidden}#trk .pb i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#4ec27a,#9dffb0);box-shadow:0 0 6px #9dffb088;transition:width .4s ease}
+#trk .tp{grid-template-columns:24px 1fr}#trk .tp .pb i{background:linear-gradient(90deg,#8a5ad8,#d0a8ff)}
+#trk:not(.hasp) .tp{display:none}
+#stage #trk #pstat{margin:0;padding:0;border:0;font:600 11px/1.3 Inter;color:#e3e7ef}#stage #trk #pstat b{font:900 9.5px Inter;letter-spacing:.8px}#trk #pstat .tm{font-style:normal;font-weight:800}
+#stage #trk #mmap{margin:0;max-height:90px}
+#trkQ.bump{animation:tBump .6s ease}@keyframes tBump{30%{background:#f3d68a22;border-color:#f3d68a88;transform:scale(1.03)}}
+#trk.done{animation:tDone 1.4s ease}@keyframes tDone{0%,60%{border-color:#9dffb0;box-shadow:0 0 0 1px #9dffb0,0 0 22px #9dffb066}}
+#stage>.tf{position:absolute;z-index:5;padding:3px 9px;border-radius:10px;background:#10131bdd;border:1px solid #ffffff22;font:900 11.5px Inter;font-style:normal;text-shadow:0 1px 2px #000;pointer-events:none;animation:tFloat 1.2s ease-out forwards}@keyframes tFloat{0%{opacity:0;transform:translateY(8px)}20%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+/* celular */
+.touch #stage #hud{width:calc(100vw - 24px - 62px);max-width:330px;padding:6px 9px 7px 6px;gap:0 8px;border-radius:12px}
+.touch #hud .seal{width:40px;height:40px}.touch #hud .seal #lvl{font-size:16px}.touch #hud .seal #lvl::before{font-size:7px}.touch #hud .seal #rnk{font-size:8px;padding:2px 5px;bottom:-6px}
+.touch #stage #hud .n{margin-bottom:3px}.touch #hud .n .nm{font-size:12px}.touch #stage #hud .co{font-size:11px}.touch #stage #hud #bBag{font-size:10px;padding:2px 6px}
+.touch #stage #hud .hb{height:12px}.touch #stage #hud .hb s{font-size:8.5px;line-height:12px}.touch #stage #hud .hb.mp{height:9px;margin-top:3px}.touch #stage #hud .hb.mp s{font-size:7.5px;line-height:9px}.touch #stage #hud .xb{height:4px;margin-top:4px}
+.touch #trk{top:calc(max(12px,env(safe-area-inset-top)) + 66px);width:min(300px,calc(100vw - 24px - 62px))}.touch #trkH{padding:5px 8px;font-size:10.5px}.touch #trkH img{width:17px;height:17px}
+.touch #trk .te{padding:5px 6px}.touch #trk .te .tt,.touch #stage #trk #pstat{font-size:10.5px}.touch #stage #trk #mmap{max-height:60px}
 </style>
 </head>
 <body>
 <div id="stage">
  <canvas id="c" aria-label="Cena de vitrine"></canvas>
- <div id="hud" class="pan"><div class="n"><span class="nm">Aren <em id="lvl">Nv 1</em><button id="rnk" class="rk">Rank F</button></span><span id="cName">Espadachim</span></div><div class="hb"><i id="hpI"></i><s id="hpT"></s></div><div class="hb mp"><i id="mpI"></i><s id="mpT"></s></div><div class="xb" title="Experiência"><i id="xpI"></i></div><div class="co">Moedas <b id="coins">0</b><button id="bBag">Bolsa <kbd>I</kbd></button></div><div id="quest" class="q"></div><div id="pstat" class="q"></div><canvas id="mmap" aria-label="Minimapa da masmorra"></canvas><div id="bufs"></div></div>
+ <div id="hud" class="pan"><div class="seal" title="Nível"><em id="lvl">1</em><button id="rnk" class="rk">Rank F</button></div><div class="bars"><div class="n"><span class="nm">Aren</span><span id="cName">Espadachim</span><span class="co"><b id="coins">0</b></span><button id="bBag">Bolsa <kbd>I</kbd></button></div><div class="hb hp"><u id="hpTr"></u><i id="hpI"></i><s id="hpT"></s></div><div class="hb mp"><i id="mpI"></i><s id="mpT"></s></div><div class="xb" title="Experiência"><i id="xpI"></i><s id="xpT"></s></div></div><div id="bufs"></div></div>
+ <div id="trk" class="pan"><button id="trkH" aria-expanded="true" aria-label="Mostrar ou esconder missões"><img src="icones/pintados/pergaminhos.png" alt=""><span id="trkS"></span><b id="trkN">1</b><i class="cv"></i></button><div id="trkB"><div id="trkQ" class="te"></div><div class="te tp"><img src="icones/pintados/portal-violeta.png" alt=""><div><div id="pstat" class="q"></div><div id="pBar" class="pb" hidden><i></i></div></div></div><div id="quest" class="q" hidden></div><canvas id="mmap" aria-label="Minimapa da masmorra"></canvas></div></div>
  <div id="panel" class="pan"><button id="bMin" aria-expanded="true" aria-label="Minimizar painel de personagem"><span>Personagem</span></button><b>Rank Zero</b><p>Caçadores montados em camadas com as peças do seu Estúdio de sprites. O visual fica na bolsa, aba Cosméticos.</p><div class="cls" id="cls"></div><button id="bCos" class="wide">Cosméticos (visual)</button><button id="bMore" aria-expanded="false">Opções</button>
   <div class="btns sys"><button id="bSnd" aria-pressed="true">Som: ligado</button><button id="bNight">Noite</button><button id="bSlow" aria-pressed="false">Câmera lenta</button><button id="bView">Ver sprites</button><button id="bReset">Recomeçar</button></div></div>
  <div id="help" class="pan"><span><kbd>Clique</kbd>atacar · andar</span><span><kbd>1</kbd>–<kbd>4</kbd>habilidades</span><span><kbd>Q</kbd><kbd>E</kbd>poções</span><span><kbd>R</kbd>combo</span><span><kbd>H</kbd>auxiliar</span><span><kbd>B</kbd>Associação</span><span><kbd>I</kbd>bolsa</span><span><kbd>Espaço</kbd>esquiva</span></div>
@@ -283,6 +333,7 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 <script src="js/auto.js"></script>
 <script src="js/items.js"></script>
 <script src="js/dungeon.js"></script>
+<script src="js/hud.js"></script>
 <script src="js/portals.js"></script>
 </body>
 </html>
