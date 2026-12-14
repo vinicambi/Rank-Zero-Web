@@ -22,3 +22,8 @@ Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 - Game design: `game-docs`, `rpg`, `level-design`, `prototype-fast`.
 
 Regras para todas: ver `CLAUDE.md`.
+
+## Notas da sessão Gameplay
+- Feito: contratos diários (3 por dia + bônus) e semanais (3 por semana) no quadro da Associação, código em `jogo/js/rotina.js`; ganchos em `qEvent` (skills.js), `dunKill`/`openChest` (dungeon.js), `save`/`loadSave` (`rot` no save) e um "!" verde no botão de rank quando há prêmio. Teste: `testes/rot.js`. Prévia: https://claude.ai/artifact/T6F78MiYmRv1BwYvwxYy3m
+- Para HUD: o "!" do botão de rank (`#rnk.rdy`) é provisório; pode trocar o visual à vontade.
+- Próximos: coleta (ervas/minérios como materiais, base para o refino da sessão Mecânicas) e evento roxo (Lua Rubra).
