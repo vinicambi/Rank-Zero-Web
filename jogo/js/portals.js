@@ -54,7 +54,7 @@ function riftTick(dt){const R_=RIFT;
 function riftEnd(){const M=MAPS[MAP],S=M.story,w=S.rw,R_=RIFT;HUNT.maps[MAP]='done';riftSync();
  FX.push({k:'ring',x:R_.x,y:R_.y,r:6,grow:420,life:.5,max:.5,c:'#ffffff'});sfx({k:'pillar',x:R_.x,y:R_.y,w:22,max:1.2,c:'255,226,138'});shake=Math.max(shake,8);hitstop=Math.max(hitstop,.12);
  for(let i=0;i<60;i++){const a=rnd(0,TAU);P.push({k:'glow',x:R_.x,y:R_.y-20,z:0,vx:Math.cos(a)*rnd(60,200),vy:Math.sin(a)*rnd(40,160),life:rnd(.7,1.3),max:1.3,c:pick(['#ffe28a','#ffffff','#ff8a9a'])})}
- const r0=rankIdx(),items=[rollItem(6,4),rollItem(6,3),rollRelic(6,2)];HUNT.rp+=w.rp;hero.coins+=w.co;gainXP(w.xp,R_.x,R_.y-30);
+ const r0=rankIdx(),items=[rollItem(6,4),rollItem(6,3),rollRelic(6,2)];HUNT.rp+=w.rp;hero.coins+=w.co;gainXP(w.xp,R_.x,R_.y-30);if(typeof skinFinal==='function')skinFinal();
  for(const it of items){if(BAG.length<BAG_MAX)BAG.push(it);else{const a=rnd(0,TAU);LOOT.push({x:R_.x,y:R_.y+6,z:0,h:4,vx:Math.cos(a)*30,vy:Math.sin(a)*16,vz:90,t:0,it})}}
  items.forEach((it,i)=>dropSnd(it.r,1+i*.35));alertBan('win','Fenda destruída',R_.n,S.by+' agradece');snd('win');dirty=1;save();qEvent('rank',rankIdx());
  after(1.6,()=>{const box=$('#dgBody');$('#dgTitle').textContent='Fim do capítulo · '+M.n;

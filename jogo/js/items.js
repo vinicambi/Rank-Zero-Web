@@ -120,7 +120,27 @@ function sell(it){const i=BAG.indexOf(it);if(i<0)return;BAG.splice(i,1);hero.coi
 /* cosméticos: todas as peças do estúdio ficam liberadas; trocar a arma troca o estilo do golpe */
 const COS_L=[['head','Cabeça'],['chest','Peito'],['legs','Pernas']],COS_R=[['back','Costas'],['wings','Asas'],['weapon','Arma']];
 const COS_OPT=new Set(['back','wings']);
-function setSkin(layer,id){if(id)CUR.pecas[layer]=id;else delete CUR.pecas[layer];if(!id)delete CUR.cores[layer];rebuild();renderInv()}
+/* ---------- coleção de skins (protótipo; SKIN_COLECAO=false volta a liberar tudo) ----------
+   Cada classe sempre pode usar o próprio visual padrão. As outras peças (cabelos, roupas,
+   capas e asas) são ganhas no baú das masmorras e na missão final, ou compradas com moedas do jogo.
+   Armas ficam livres porque definem o estilo do golpe. */
+const SKIN_COLECAO=true;
+const SKIN_FREE=['pl_cabelo','pl_cab_longo','pl_calca','pl_capa'];
+const SKIN_R={pl_cab_espetado:1,pl_cab_topete:1,pl_cab_coque:1,pl_cab_rabo:1,pl_cab_tranca:1,pl_gibao:1,pl_capuz_arq:2,pl_tunica_arq:2,pl_aljava:2,pl_chapeu:2,pl_manto:2,
+ pl_capuz_sombrio:2,pl_tunica_sombria:2,pl_elmo_cav:2,pl_arm_cav:2,pl_pernas_cav:2,pl_elmo_real:3,pl_arm_real:3,pl_pernas_real:3,pl_asa_morcego:3,pl_asa_anjo:4};
+const SKIN_PRECO=[60,150,400,900,2000];
+const SKIN_OWN=new Set(SKIN_FREE);let skinPick=null;
+const skinR=id=>SKIN_R[id]|0;
+const skinLocked=id=>!!(SKIN_COLECAO&&id&&LIB_P[id]&&LIB_P[id].camada!=='weapon'&&!SKIN_OWN.has(id)&&LIBM.classes[CLS]?.pecas[LIB_P[id].camada]!==id);
+function grantSkin(minR=0){if(!SKIN_COLECAO)return null;let pool=LIBM.pecas.filter(p=>p.camada!=='body'&&p.camada!=='weapon'&&!SKIN_OWN.has(p.id));
+ if(pool.some(p=>skinR(p.id)>=minR))pool=pool.filter(p=>skinR(p.id)>=minR);if(!pool.length)return null;const p=pick(pool),r=skinR(p.id);SKIN_OWN.add(p.id);dirty=1;
+ toast('Nova skin: '+pieceShort(p.id),RAR[r].n+' · veja na bolsa (I), aba Cosméticos',RAR[r].c);return p.id}
+/* chamados pelo baú da masmorra (nota 0 = S … 3 = C) e pela missão final */
+function skinChest(gi){if(Math.random()<[.6,.4,.3,.2][gi|0])grantSkin(gi===0?2:0)}
+function skinFinal(){grantSkin(3)}
+function buySkin(id){const pr=SKIN_PRECO[skinR(id)];if(hero.coins<pr){nope('Moedas insuficientes');toast('Moedas insuficientes','Esta skin custa '+pr+' moedas','#ff8a8a');return}
+ hero.coins-=pr;SKIN_OWN.add(id);dirty=1;snd('coin');skinPick=null;setSkin(LIB_P[id].camada,id)}
+function setSkin(layer,id){if(skinLocked(id)){skinPick=id;renderInv();return}skinPick=null;if(id)CUR.pecas[layer]=id;else delete CUR.pecas[layer];if(!id)delete CUR.cores[layer];rebuild();renderInv()}
 function setTone(layer,ti){if(ti)CUR.cores[layer]=ti;else delete CUR.cores[layer];rebuild();renderInv()}
 /* conjuntos salvos: equipamento + visual, por classe */
 const setsOf=k=>SETS[k]||(SETS[k]=[]);
@@ -151,7 +171,9 @@ function sideEq(){const E=eqOf(CLS),S=calcStats(),it=selItem(),pos=invSel?invSel
  <h3>Atributos</h3><ul class="stl"><li>Nível <b>${PROG.lvl}</b></li><li>Vida <b>${hero.mhp}</b></li><li>Mana <b>${PROG.mmp}</b></li>${Object.keys(STATN).filter(k=>!['hp','mp'].includes(k)).map(k=>`<li>${STATN[k][0]} <b>${S[k]?'+'+String(S[k]).replace('.',','):'0'}${STATN[k][1]}</b></li>`).join('')}</ul>`}
 function sideCos(){const L=cosLayer,ids=libPieces(L),cur=CUR.pecas[L]||'',ti=CUR.cores[L]|0,nm=[...COS_L,...COS_R].find(x=>x[0]===L)[1];
  const opts=(COS_OPT.has(L)?['']:[]).concat(ids);
- return`<h3>Visual · ${nm}</h3><div class="skg">${opts.map(id=>`<button class="isl skin${id===cur?' sel':''}" data-skin="${id}" style="--c:${id===cur?'#f3d68a':'#fff3'}" title="${id?LIB_P[id].nome:'Nenhuma'}"><small>${id?pieceShort(id):'nenhuma'}</small></button>`).join('')}</div>
+ return`<h3>Visual · ${nm}</h3><div class="skg">${opts.map(id=>`<button class="isl skin${id===cur||id===skinPick?' sel':''}${skinLocked(id)?' lock':''}" data-skin="${id}" style="--c:${id===cur?'#f3d68a':skinLocked(id)?RAR[skinR(id)].c+'88':'#fff3'}" title="${id?LIB_P[id].nome+(skinLocked(id)?' · trancada':''):'Nenhuma'}"><small>${id?pieceShort(id):'nenhuma'}</small></button>`).join('')}</div>
+ ${skinPick&&LIB_P[skinPick]?.camada===L?`<div class="skbuy"><b style="color:${RAR[skinR(skinPick)].c}">${pieceShort(skinPick)}</b><span>${RAR[skinR(skinPick)].n} · trancada. Ganhe no baú das masmorras ou compre agora.</span><button data-buyskin="${skinPick}">Comprar · ${SKIN_PRECO[skinR(skinPick)]} moedas</button></div>`:''}
+ ${SKIN_COLECAO&&L!=='weapon'?`<p class="note">Coleção: ${libPieces(L).filter(i=>!skinLocked(i)).length}/${libPieces(L).length} liberadas. As trancadas (🔒) saem no baú das masmorras e na missão final.</p>`:''}
  ${L==='weapon'?'<p class="note">A arma do visual também define o estilo do golpe (espada, espadão, arco ou cajado). O dano vem da arma do equipamento.</p>':''}
  <h3>Cor ${cur?'· '+LIB_TONS[ti].n:''}</h3><div class="tones">${cur?LIB_TONS.map((t,i)=>`<button class="tone${i===ti?' sel':''}" data-tone="${i}" title="${t.n}" aria-label="Cor ${t.n}" style="background:${i===0?'conic-gradient(#ff5a5a,#ffd24a,#6fe06f,#4ab8ff,#b06aff,#ff5a5a)':t.dark?'#1c1820':t.light?'#f2efe8':`hsl(${t.h} 70% 55%)`}"></button>`).join(''):'<span class="none">Sem peça nesta parte.</span>'}</div>
  <p class="note">Cosméticos só mudam a aparência. Cada classe guarda o próprio visual.</p>`}
@@ -184,6 +206,7 @@ function renderInv(){const box=$('#invBody');if(!box||$('#invV').hidden)return;c
   b.onclick=()=>{ivSide=null;if(p==='potion'){INVTAB='itm';invSel=null}else invSel={w:'eq',pos:p};renderInv()}});
  qa('[data-cos]').forEach(b=>{const l=b.dataset.cos;b.prepend(CUR.pecas[l]||!ICP[l]?cloneC(skinIcon(l,CUR.pecas[l],CUR.cores[l])):picEl(l,0,mk(40,40),1));b.onclick=()=>{cosLayer=l;ivSide=null;renderInv()}});
  qa('[data-skin]').forEach(b=>{const id=b.dataset.skin;b.prepend(cloneC(skinIcon(cosLayer,id,id===CUR.pecas[cosLayer]?CUR.cores[cosLayer]:0)));b.onclick=()=>setSkin(cosLayer,id)});
+ qa('[data-buyskin]').forEach(b=>b.onclick=()=>buySkin(b.dataset.buyskin));
  qa('[data-tone]').forEach(b=>b.onclick=()=>setTone(cosLayer,+b.dataset.tone));
  qa('[data-bag]').forEach(b=>{const x=BAG.find(i=>i.id===b.dataset.bag);b.prepend(iconEl(x));b.classList.toggle('sel',invSel?.w==='bag'&&invSel.id===x.id);
   b.onclick=()=>{const keep=invSel&&invSel.w==='eq'&&typeOf(invSel.pos)===x.slot?invSel.pos:null;invSel={w:'bag',id:x.id,pos:keep};renderInv()};b.ondblclick=()=>equip(x)});
@@ -213,8 +236,9 @@ const OLDPOS={ring:'ring1',back:'shoulder'};
 function cleanItem(it,slot){slot=OLDPOS[slot]&&slot!=='ring'?OLDPOS[slot]:slot;if(!ITYPE[slot]||!it.st||typeof it.st!=='object')return null;
  const o={id:String(it.id||rid()).slice(0,12),slot,r:clamp(it.r|0,0,4),lv:clamp(it.lv|0,0,6),st:{}};if(slot==='weapon')o.ic=WNAME[it.ic]?it.ic:'sword';
  for(const k in it.st)if(STATN[k])o.st[k]=+it.st[k]||0;if(!Object.keys(o.st).length)return null;o.nome=itemName(o);return o}
-function gearSave(){return{bag:BAG,eq:GEAR,sets:SETS}}
-function gearLoad(g,fresh){BAG=[];GEAR={};SETS={};
+function gearSave(){return{bag:BAG,eq:GEAR,sets:SETS,skins:[...SKIN_OWN]}}
+function gearLoad(g,fresh){BAG=[];GEAR={};SETS={};SKIN_OWN.clear();SKIN_FREE.forEach(i=>SKIN_OWN.add(i));
+ if(g&&Array.isArray(g.skins))g.skins.forEach(i=>LIB_P[i]&&SKIN_OWN.add(i));else if(g)for(const k in CLASSES)for(const l in CLASSES[k].pecas){const i=CLASSES[k].pecas[l];if(LIB_P[i])SKIN_OWN.add(i)}
  if(g){for(const it of g.bag||[]){const c=it&&cleanItem(it,it.slot);if(c&&BAG.length<BAG_MAX)BAG.push(c)}
   for(const k in g.eq||{}){if(!CLASSES[k])continue;const E=eqOf(k);for(const p in g.eq[k]){const it=g.eq[k][p];if(!it)continue;const np=OLDPOS[p]||p;if(!POS_ALL.includes(np))continue;const c=cleanItem(it,it.slot);if(c&&typeOf(np)===c.slot)E[np]=c}}
   for(const k in g.sets||{}){if(!CLASSES[k]||!Array.isArray(g.sets[k]))continue;SETS[k]=g.sets[k].slice(0,6).filter(S=>S&&typeof S==='object').map((S,i)=>{const eq={};for(const p in S.eq||{})if(POS_ALL.includes(p))eq[p]=String(S.eq[p]).slice(0,12);
