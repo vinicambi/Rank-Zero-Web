@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Rank Zero: kit para artista</title>
+<meta name="claude:search" content="Kit para artista de pixel art do jogo Rank Zero: pedido resumido, estilo-alvo com paleta de cores, folhas de sprites das 4 classes feitas por código para servir de base, especificações técnicas, tempos de animação, sistema de camadas de equipamento, entregas por fase e combinados de contrato. Um briefing de arte, como um art brief ou style guide de RPG pixel art.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7ead9,#1d1719);--ink:light-dark(#241d1d,#f3e3cf);--mut:light-dark(#6d4d54,#cdb3a8);--sand:light-dark(#e4ba97,#3a2a2c);--card:light-dark(#fff8ef,#2a2124);--line:light-dark(#e2c9ad,#4a3a3c);--acc:light-dark(#b93738,#ff7a6b);--z:2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans","Work Sans",sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:10px}
+h3{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc)}
+img{image-rendering:pixelated;display:block;height:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#e4ba97;color:#241d1d;border-bottom:3px solid #241d1d}
+header .wrap{padding-top:34px;padding-bottom:30px;display:grid;gap:22px}
+header .lead{font-size:18px;max-width:62ch}
+.stage{background:#d9a583;border:3px solid #241d1d;border-radius:6px;padding:18px 10px 10px;overflow-x:auto}
+.stage img{width:calc(384px*3);max-width:none;margin:0 auto}
+.names{display:grid;grid-template-columns:repeat(4,calc(96px*3));justify-content:center;font:700 15px "Pixelify Sans";text-align:center;margin-top:4px;width:max-content;margin-inline:auto}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
+nav a{flex:none;font:600 14px "Work Sans";color:var(--ink);text-decoration:none;border:2px solid var(--line);padding:6px 11px;border-radius:999px;background:var(--card)}
+@media(min-width:900px){nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}}
+section{padding:38px 0;border-bottom:1px solid var(--line)}
+.ask{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
+.ask div{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:14px}
+.ask b{display:block;font:700 19px "Pixelify Sans";margin-bottom:4px;color:var(--acc)}
+ul{margin:0 0 12px;padding-left:20px;max-width:75ch}li{margin:4px 0}
+.scroll{overflow-x:auto}
+.sheet{background:#e4ba97;border:2px solid #241d1d;border-radius:6px;padding:8px;width:max-content}
+.sheet .row{display:flex;align-items:stretch}
+.sheet .lab{writing-mode:vertical-rl;transform:rotate(180deg);font:700 12px "Work Sans";color:#241d1d;display:grid;place-items:center;width:22px}
+.cols{display:flex;margin-left:22px;font:700 12px "Work Sans";color:#241d1d}
+.cols span{border-left:2px solid #241d1d55;padding:0 4px 4px;white-space:nowrap;overflow:hidden}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin:10px 0 18px}
+.sw{border:2px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card);font:600 13px "Work Sans"}
+.sw i{display:block;height:44px}.sw span{display:block;padding:4px 6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.cls div{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:14px}
+.cls h3{margin:0 0 6px}.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:22px;height:22px;border-radius:4px;border:2px solid #241d1d}
+table{border-collapse:collapse;width:100%;background:var(--card);border:2px solid var(--line);border-radius:8px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font:700 14px "Work Sans";color:var(--mut)}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps div{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:12px 14px}
+.steps div::before{counter-increment:s;content:counter(s);font:700 22px "Pixelify Sans";width:36px;height:36px;display:grid;place-items:center;background:var(--acc);color:#fff;border-radius:6px}
+.steps b{display:block}.steps small{color:var(--mut);font-size:14px}.steps em{font-style:normal;font:700 15px "Pixelify Sans";white-space:nowrap}
+.note{border-left:4px solid var(--acc);padding:8px 14px;background:var(--card);border-radius:0 8px 8px 0;max-width:80ch;margin:12px 0}
+.files{columns:2 260px;padding-left:20px}
+footer{padding:28px 0 48px;color:var(--mut);font-size:14px}
+@media(max-width:600px){:root{--z:2}.stage img{width:calc(384px*2)}.names{grid-template-columns:repeat(4,calc(96px*2));font-size:13px}table{font-size:14px}.steps div{grid-template-columns:auto 1fr}.steps em{grid-column:2}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-weight:700;color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>Rank Zero: kit para artista de pixel art</h1>
+ <p class="lead">Procuramos quem redesenhe à mão os personagens do jogo, em camadas de equipamento, no estilo de RPGs pixel art modernos: contorno escuro quente, cores chapadas e silhuetas marcantes. As poses, o tamanho e o tempo de cada animação já estão prontos em rascunhos feitos por código, que servem de base.</p>
+ <div class="stage"><img src="img/elenco.png" alt="As 4 classes em rascunho: Espadachim, Arqueira, Mago e Assassino, vistos de frente e de lado" width="384" height="52"><div class="names"><span>Espadachim</span><span>Arqueira</span><span>Mago</span><span>Assassino</span></div></div>
+</div></header>
+<nav class="scroll bar wrap" aria-label="Seções"><a href="#pedido">Pedido</a><a href="#estilo">Estilo</a><a href="#classes">Classes</a><a href="#tecnico">Técnico</a><a href="#animacoes">Animações</a><a href="#camadas">Camadas</a><a href="#base">Corpo base</a><a href="#mundo">Monstros e cenário</a><a href="#fases">Fases</a><a href="#combinados">Combinados</a><a href="#arquivos">Arquivos</a></nav>
+<main class="wrap">
+
+<section id="pedido">
+ <h2>O pedido: personagens em camadas, começando por um teste pago</h2>
+ <p>Rank Zero é um RPG de ação online com câmera de cima, em um mundo medieval invadido por monstros que saem de portais. O jogador escolhe uma de 4 classes e troca roupa, cabelo, chapéu e arma livremente, então cada peça precisa ser uma camada separada que encaixa sobre o mesmo corpo animado.</p>
+ <div class="ask">
+  <div><b>1. Teste pago</b>Corpo base de lado, parado (4 quadros) e correndo (6 quadros). Serve para aprovar o traço antes de tudo.</div>
+  <div><b>2. Corpo base completo</b>31 quadros em 3 direções. Toda roupa e arma é desenhada em cima dele.</div>
+  <div><b>3. As 4 classes</b>Camadas de roupa, cabelo, chapéu e arma de cada classe sobre o corpo base.</div>
+  <div><b>Depois</b>Monstros, cenário, ícones e retratos, em fases separadas.</div>
+ </div>
+</section>
+
+<section id="estilo">
+ <h2>Estilo-alvo: pixel art quente, contornado e com silhuetas fortes</h2>
+ <p>A direção é a de RPGs pixel art modernos de câmera de cima, como Soulbound. Use como referência de traço e acabamento; personagens, roupas, monstros e cenários do Rank Zero devem ser criações originais, sem copiar desenhos de outro jogo.</p>
+ <div class="grid2">
+  <div>
+   <h3>Personagens</h3>
+   <ul>
+    <li>Cabeça grande (cerca de um terço da altura), corpo esguio e pernas finas.</li>
+    <li>Contorno de 1 px em marrom-arroxeado escuro, nunca preto puro. Linhas escuras também separam peças sobrepostas, como braço na frente do tronco.</li>
+    <li>3 a 4 tons por material. Sombras puxam para roxo e malva; luzes, para creme e amarelo. Luz vindo de cima à esquerda.</li>
+    <li>Roupas saturadas e cheias de acessórios (chapéus, capas, golas, ombreiras) contra um chão de cores suaves. Cada classe precisa ser reconhecida só pela silhueta.</li>
+    <li>Olhos de 2 px, sem boca. Expressão vem da postura.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Cenário</h3>
+   <ul>
+    <li>Chão em tons pastel quentes (areia, terra, grama dessaturada), com manchas grandes e pouco ruído.</li>
+    <li>Rochas em lajes empilhadas com topo claro; madeira com amarrações; ruínas com musgo.</li>
+    <li>Objetos do cenário com contorno escuro do próprio material (marrom, vinho), mais suave que o dos personagens.</li>
+    <li>Sem antisserrilhado, sem degradê. Pontilhado só em transições de chão, e com moderação.</li>
+   </ul>
+  </div>
+ </div>
+ <h3>O que observar nas imagens de referência</h3>
+ <ul>
+  <li><b>Chão de areia com lajotas rachadas:</b> linhas de rachadura finas e claras sobre a areia, e manchas grandes de terra avermelhada com borda pontilhada.</li>
+  <li><b>Cidade de pedra arenito:</b> tijolos grandes com topo claro, toldos e bandeiras de pano vermelho, canos e peças de metal envelhecido.</li>
+  <li><b>Luz de fim de tarde:</b> o cenário inteiro puxa para laranja e rosa, com faíscas de luz flutuando. A iluminação muda a paleta do mapa, não o desenho.</li>
+  <li><b>Água verde-azulada</b> em poças com borda de pedra rachada e reflexos claros em linhas curtas.</li>
+  <li><b>Sombra no chão</b> como uma mancha escura e suave sob cada personagem.</li>
+  <li><b>Cosméticos que mudam a silhueta inteira:</b> asas, auréolas, chapéu de bruxa gigante, coroa de sol, cauda, patas mecânicas nas costas. É isso que faz cada jogador parecer único.</li>
+ </ul>
+ <h3>Paleta de referência: deserto de dia</h3>
+ <p>Cores tiradas das imagens de referência de estilo. Servem como ponto de partida, não como regra fechada.</p>
+ <div class="pal" id="pal"></div>
+ <h3>Paleta de referência: cidade ao entardecer</h3>
+ <div class="pal" id="pal2"></div>
+</section>
+
+<section id="classes">
+ <h2>As 4 classes e o que define cada silhueta</h2>
+ <p>Os rascunhos abaixo mostram a ideia. Pode propor melhorias de design, desde que a silhueta e as cores principais continuem reconhecíveis.</p>
+ <div class="cls" id="cls"></div>
+</section>
+
+<section id="tecnico">
+ <h2>Especificações técnicas</h2>
+ <table class="stack"><thead><tr><th>Item</th><th>Regra</th></tr></thead><tbody id="spec"></tbody></table>
+ <h3>Guia de pivô e proporções</h3>
+ <p>Quadro de 64×64 ampliado 8 vezes. Os pés tocam a linha vermelha em todos os quadros; é assim que o jogo alinha o personagem ao chão.</p>
+ <div class="scroll"><img src="img/guia_pivo.png" alt="Guia ampliado com grade de pixels, pivô em 32,56 e alturas de quadril, ombros, olhos e cabeça" width="702" height="512" style="width:702px;max-width:none"></div>
+</section>
+
+<section id="animacoes">
+ <h2>Animações: 31 quadros por direção, com tempos já testados</h2>
+ <p>O combate já está ajustado a estes tempos. Pode melhorar as poses, mas mantenha a contagem de quadros e o quadro em que o golpe acerta.</p>
+ <table class="stack"><thead><tr><th>Animação</th><th>Quadros</th><th>Tempo</th><th>Observação</th></tr></thead><tbody id="anim"></tbody></table>
+ <h3>Folha de referência: Espadachim</h3>
+ <p>Uma linha por direção. É a mesma organização pedida na entrega.</p>
+ <div class="scroll" id="sheetEsp"></div>
+</section>
+
+<section id="camadas">
+ <h2>Camadas: cada peça desenhada sozinha, sobre o mesmo corpo</h2>
+ <p>Em cima, o personagem montado peça por peça; embaixo, cada peça isolada. A ordem das camadas muda com a direção: de costas, por exemplo, a arma e os braços ficam atrás do tronco.</p>
+ <div class="grid2">
+  <div><h3>De frente</h3><div class="scroll" id="layF"></div></div>
+  <div><h3>De lado</h3><div class="scroll" id="layL"></div></div>
+ </div>
+ <h3>Ordem das camadas, de trás para frente</h3>
+ <table class="stack"><thead><tr><th>Direção</th><th>Ordem</th></tr></thead><tbody>
+  <tr><td>Frente</td><td>cabelo de trás · pernas · tronco · saia ou manto · braços · arma · cabeça · cabelo · chapéu</td></tr>
+  <tr><td>Costas</td><td>arma · braços · pernas · tronco · saia ou manto · cabeça · cabelo · chapéu · acessório de costas (aljava, capa)</td></tr>
+  <tr><td>Lado</td><td>braço e perna de trás · tronco · perna da frente · saia ou manto · braço da frente · arma · cabeça · cabelo · chapéu</td></tr>
+ </tbody></table>
+ <h3>Encaixes para cosméticos grandes</h3>
+ <p>Além da roupa da classe, o jogo terá cosméticos que passam do contorno do corpo. Cada um é uma camada própria, presa a um ponto do esqueleto, e acompanha as mesmas animações.</p>
+ <table class="stack"><thead><tr><th>Encaixe</th><th>Exemplos</th><th>Onde fica</th></tr></thead><tbody>
+  <tr><td><b>Costas</b></td><td>asas, capa, aljava, mochila, patas mecânicas</td><td>atrás do corpo de frente e de lado; na frente de tudo de costas</td></tr>
+  <tr><td><b>Acima da cabeça</b></td><td>auréola, coroa de sol, chifres, orelhas</td><td>sempre na frente; de costas, atrás do cabelo</td></tr>
+  <tr><td><b>Cintura</b></td><td>cauda, faixa, tentáculos</td><td>atrás das pernas de frente; na frente de costas</td></tr>
+  <tr><td><b>Ombro</b></td><td>bicho de estimação, corvo, fada</td><td>flutua ao lado da cabeça e balança sozinho</td></tr>
+ </tbody></table>
+ <div class="note">Cosméticos grandes podem usar quadro de 96×96 com o pivô em (48, 72), que é o mesmo ponto do quadro de 64×64 com 16 px de margem em volta.</div>
+ <div class="note">Roupas que mudam a forma do corpo, como um manto longo, cobrem as pernas e substituem a camada de calça. Cabelos longos têm duas partes: a da frente e a que fica atrás do corpo.</div>
+</section>
+
+<section id="base">
+ <h2>Corpo base primeiro: se ele estiver certo, todo o resto encaixa</h2>
+ <p>O corpo base define esqueleto, proporção e número de quadros de todas as roupas. Por isso ele é a primeira entrega depois do teste e precisa ser aprovado antes das classes.</p>
+ <div class="scroll" id="sheetBase"></div>
+</section>
+
+<section id="mundo">
+ <h2>Monstros e cenário: escala e rascunhos atuais</h2>
+ <p>Escala real no jogo: árvore, coluna, Espadachim, Mago, slimes e boneco de treino lado a lado.</p>
+ <div class="scroll"><img src="img/escala.png" alt="Comparação de escala entre árvore, coluna, personagens, slimes e boneco" width="300" height="90" style="width:900px;max-width:none;border:2px solid #241d1d;border-radius:6px"></div>
+ <h3>Slime: 10 quadros (parado 4, pulo 5, dano 1), em 3 cores</h3>
+ <div class="scroll"><img src="img/slimes.png" alt="Folha dos slimes azul-esverdeado, rosa e dourado" width="440" height="126" style="width:880px;max-width:none;background:#e4ba97;border:2px solid #241d1d;border-radius:6px"></div>
+ <h3>Objetos de cenário atuais</h3>
+ <div class="scroll"><img src="img/cenario.png" alt="Árvores, arbustos, pedras, colunas, arco, pedestal, cristal, cerca, placa, boneco, moeda e slimes" width="1068" height="84" style="width:2136px;max-width:none;background:#e4ba97;border:2px solid #241d1d;border-radius:6px"></div>
+</section>
+
+<section id="fases">
+ <h2>Entregas por fase, com contagem de quadros</h2>
+ <div class="steps" id="steps"></div>
+ <div class="note">Peça orçamento por fase. Uma camada de roupa costuma ser mais rápida que o corpo base, porque segue os mesmos quadros.</div>
+</section>
+
+<section id="combinados">
+ <h2>Combinados</h2>
+ <ul>
+  <li>Teste pago antes de fechar o restante.</li>
+  <li>Pagamento por fase, depois da aprovação de cada uma.</li>
+  <li>Até 2 rodadas de ajustes por fase.</li>
+  <li>Cessão total dos direitos comerciais da arte, incluindo os arquivos-fonte (.aseprite).</li>
+  <li>Arte 100% original: nada copiado ou redesenhado de outro jogo, filme ou anime.</li>
+  <li>Crédito do artista nos créditos do jogo.</li>
+  <li>Prazo combinado por fase, com uma prévia no meio de cada uma.</li>
+ </ul>
+</section>
+
+<section id="arquivos">
+ <h2>Arquivos anexos</h2>
+ <p>PNG em tamanho real (1 pixel = 1 pixel do jogo), com fundo transparente. Prontos para abrir no Aseprite e desenhar por cima.</p>
+ <ul class="files" id="files"></ul>
+</section>
+</main>
+<footer class="wrap">Rascunhos gerados por código para Rank Zero. Paleta de referência extraída de uma imagem de estilo; os valores são aproximados.</footer>
+<script>
+{
+const PAL=[['Areia luz','#efdca8'],['Areia','#e4ba97'],['Areia 2','#e1b295'],['Areia sombra','#c88c71'],['Sombra fria','#97777f'],['Sombra funda','#9c7566'],
+ ['Rocha luz','#da9d82'],['Rocha','#b98674'],['Rocha sombra','#936f6e'],['Rocha funda','#6d4d54'],['Madeira','#c28f75'],['Madeira sombra','#9d605a'],['Madeira funda','#764953'],['Amarração','#cebfb5'],
+ ['Contorno','#3a2632'],['Contorno forte','#241d1d'],['Vermelho','#b93738'],['Vinho','#8c3a47'],['Coral','#c85f55'],['Laranja','#e39c4a'],['Ouro','#f2ba37'],['Creme','#f1db9c'],['Magenta','#d68bda'],['Roxo','#502544'],['Roxo fundo','#361e42'],['Água','#59a0a5'],['Verde fundo','#395b50']];
+const sw=a=>a.map(([n,h])=>`<div class="sw"><i style="background:${h}"></i><span>${n}<br>${h}</span></div>`).join('');
+document.getElementById('pal').innerHTML=sw(PAL);
+document.getElementById('pal2').innerHTML=sw([['Luz do sol','#fdc798'],['Areia quente','#f9b284'],['Areia rosada','#e09e82'],['Terra','#c2735d'],['Pedra','#c1a78b'],['Pedra sombra','#988477'],['Metal','#70605b'],['Telha','#a8564d'],['Sombra quente','#96594c'],['Sombra funda','#6f4546'],['Contorno','#572e34']]);
+const CL=[['Espadachim','Espada longa','Jaqueta curta vermelha com gola branca, ombreira de aço numa só ombro, cabelo preto espetado. Silhueta: ombreira e espada.',['#c8423e','#efc14e','#f2eee6','#2e2d4f','#36324e']],
+ ['Arqueira','Arco curto e aljava','Capuz e túnica verdes, faixa de couro na diagonal, rabo de cavalo loiro. Silhueta: capuz pontudo e arco.',['#4f9a4a','#3e7a44','#8a5a34','#f0c75e','#9a7650']],
+ ['Mago','Cajado com orbe','Chapéu de ponta caída, manto roxo até o chão com barra dourada, cabelo prateado longo. Silhueta: chapéu e cajado mais alto que ele.',['#6b4bc4','#5839ad','#f0c24e','#dcdff2','#62e3ff']],
+ ['Assassino','Duas adagas','Capuz azul-marinho, cachecol vermelho que cobre a boca e esvoaça, luvas escuras. Silhueta: cachecol ao vento.',['#2f3a5c','#252e4b','#d23c44','#1d2030','#ffcf4a']]];
+document.getElementById('cls').innerHTML=CL.map(([n,a,d,c])=>`<div><h3>${n}</h3><b>${a}</b><p>${d}</p><div class="dots">${c.map(h=>`<i style="background:${h}" title="${h}"></i>`).join('')}</div></div>`).join('');
+const SPEC=[['Quadro','64×64 px por pose. Armas muito grandes podem usar 96×96 com o mesmo pivô.'],['Pivô','(32, 56): o ponto entre os pés, no chão. Igual em todos os quadros.'],['Altura','Cerca de 32 px até o topo da cabeça; cabelo e chapéu podem ir até 38 px.'],
+ ['Direções','Frente, costas e lado direito. O lado esquerdo é o direito espelhado pelo jogo, então evite detalhes que só funcionam de um lado.'],['Contorno','1 px, marrom-arroxeado escuro (#241d1d a #3a2632). Também entre peças sobrepostas.'],
+ ['Cores','3 a 4 tons por material. Sem antisserrilhado, sem semitransparência (exceto efeitos), sem degradê.'],['Sombra no chão','Não desenhar: o jogo cria.'],
+ ['Arquivo-fonte','.aseprite com uma camada por peça, nomeada como na lista de camadas, e tags por animação.'],['Exportação','PNG por camada em folha: uma linha por direção (frente, costas, lado), animações na ordem da tabela de animações.'],
+ ['Nomes','classe_camada_direcao.png, por exemplo espadachim_cabelo_frente.png.']];
+document.getElementById('spec').innerHTML=SPEC.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+const AN=[['Parado','4','240 ms cada','Respiração: tronco e cabeça descem 1 px nos quadros 3 e 4.'],['Corrida','6','75 ms cada','Corpo inclinado para frente.'],['Golpe 1 e golpe 2','3 cada','70 · 80 · 150 ms','Acerta no quadro 2. Golpes em direções opostas.'],
+ ['Golpe 3 (finalizador)','3','70 · 130 · 220 ms','Golpe de cima para baixo, mais pesado. Acerta no quadro 2.'],['Investida','1','170 ms','Corpo bem inclinado, perna de trás no ar.'],['Carga do giro','2','140 ms, alternando','Agachado, arma para trás.'],
+ ['Dano','1','300 ms','Corpo jogado para trás.'],['Morte (nova)','4','120 ms','O último quadro fica parado.'],['Lançar habilidade (nova)','4','90 ms','Mãos para frente ou para cima.']];
+document.getElementById('anim').innerHTML=AN.map(r=>`<tr>${r.map((c,i)=>`<td>${i?c:'<b>'+c+'</b>'}</td>`).join('')}</tr>`).join('');
+const GR=[['Parado',4],['Corrida',6],['Golpe 1',3],['Golpe 2',3],['Golpe 3',3],['Inv.',1],['Carga',2],['Dano',1]];
+const sheet=(src,alt)=>`<div class="sheet"><div class="cols">${GR.map(([n,k])=>`<span style="width:calc(${k*64}px*var(--z))">${n}</span>`).join('')}</div><div class="row"><div style="display:grid">${['Frente','Costas','Lado'].map(t=>`<div class="lab" style="height:calc(64px*var(--z))">${t}</div>`).join('')}</div><img src="${src}" alt="${alt}" width="1472" height="192" style="width:calc(1472px*var(--z));max-width:none"></div></div>`;
+document.getElementById('sheetEsp').innerHTML=sheet('img/espadachim_folha.png','Folha do Espadachim com todas as animações nas 3 direções');
+document.getElementById('sheetBase').innerHTML=sheet('img/base_folha.png','Folha do corpo base com todas as animações nas 3 direções');
+const NM=['Pernas','Tronco','Roupa e costas','Braços e arma','Cabeça','Cabelo'];
+const lay=(src,alt)=>`<div class="sheet"><div class="cols" style="margin-left:0">${NM.map(n=>`<span style="width:calc(64px*var(--z))">${n}</span>`).join('')}</div><img src="${src}" alt="${alt}" width="384" height="128" style="width:calc(384px*var(--z));max-width:none"></div>`;
+document.getElementById('layF').innerHTML=lay('img/espadachim_camadas_frente.png','Espadachim de frente montado camada por camada');
+document.getElementById('layL').innerHTML=lay('img/espadachim_camadas_lado.png','Espadachim de lado montado camada por camada');
+const ST=[['Teste pago','Corpo base de lado: parado e corrida.','10 quadros'],['Corpo base completo','Todas as animações nas 3 direções.','93 quadros'],['Espadachim','Jaqueta, ombreira, calça, botas, cabelo e espada sobre o corpo base.','camadas × 93'],
+ ['Arqueira, Mago e Assassino','Mesmo esquema da fase anterior, uma classe por vez.','camadas × 93 cada'],['Cabelos e chapéus extras','3 cabelos (curto, rabo de cavalo, longo) e variações de chapéu.','camadas × 93'],
+ ['Cosméticos','Primeiro lote: asas, auréola, cauda e um chapéu grande, nos encaixes da seção de camadas.','camadas × 93'],
+ ['Monstros','Slime em 3 cores e um chefe de masmorra.','10 + a combinar'],['Cenário e interface','Chão de areia com rachaduras, cidade de arenito com toldos, poças de água, rochas, cerca de madeira, ícones de 32×32 e retratos de diálogo.','a combinar']];
+document.getElementById('steps').innerHTML=ST.map(([a,b,c])=>`<div><span><b>${a}</b><small>${b}</small></span><em>${c}</em></div>`).join('');
+const FL=['elenco','guia_pivo','escala','base_folha','base_camadas_frente','base_camadas_lado',...['espadachim','arqueira','mago','assassino'].flatMap(k=>[k+'_folha',k+'_camadas_frente',k+'_camadas_lado']),'slimes','cenario'];
+document.getElementById('files').innerHTML=FL.map(f=>`<li><a href="img/${f}.png">${f}.png</a></li>`).join('');
+}
+</script>
+</body>
+</html>

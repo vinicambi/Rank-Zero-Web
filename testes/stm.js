@@ -1,0 +1,11 @@
+const {chromium,devices}=require('playwright');const S='./capturas/';
+(async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({...devices['iPhone 13']});const p=await c.newPage();
+p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8765/index.html');await p.waitForFunction(()=>ready,null,{timeout:90000});
+await p.evaluate(()=>{HUNT.rp=3000;hero.hp=hero.mhp=99999;openPortal(4)});await p.waitForTimeout(1000);
+await p.evaluate(()=>{hero.inv=3;hero.st='move';hero.x=PORTAL.x;hero.y=PORTAL.y+3});await p.waitForFunction(()=>!!DUN,null,{timeout:8000});await p.waitForTimeout(1500);
+await p.screenshot({path:S+'stm1.png'});
+const mi=await p.evaluate(()=>DUN.rooms.find(r=>r.mini).i);
+await p.evaluate(i=>{for(const r of DUN.rooms)if(r.i<i&&r.i>0){r.on=1;r.clear=1;for(const m of r.mobs)m.dead=1;DUN.doors[r.i].open=1;DUN.doors[r.i-1].open=1}const r=DUN.rooms[i];hero.x=(r.x+3)*TS;hero.y=(r.y+r.h/2)*TS},mi);
+await p.waitForTimeout(900);await p.screenshot({path:S+'stm2.png'});
+await b.close();console.log('erros',errs)})();

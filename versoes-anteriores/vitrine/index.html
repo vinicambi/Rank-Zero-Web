@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vitrine de arte por código</title>
+<meta name="claude:search" content="Vitrine de arte por código para o jogo Caçadores da Fenda: personagem em pixel art gerado a partir de um modelo 3D simples, 8 direções, combo de espada, cenário com penhasco, lago, grama que corta e dia e noite.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d1512;color:#eef2ea;font:500 14px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;overflow:hidden}
+#c{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:none}
+.pan{background:linear-gradient(180deg,#17201dee,#0f1513ee);border:1px solid #4a3c26;border-radius:10px;box-shadow:0 8px 24px #0008,inset 0 1px 0 #ffffff10}
+#hud{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));padding:9px 12px;width:min(240px,48vw)}
+#hud .n{display:flex;justify-content:space-between;font:800 13px Inter}#hud .n span{color:#9fb0a6;font-weight:700;font-size:12px}
+.hb{position:relative;height:10px;margin-top:6px;background:#0a0e0d;border:1px solid #000;border-radius:3px;overflow:hidden}
+#hpI{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(180deg,#ff8a8a,#d33a3a 60%,#a82525);transition:width .15s}
+#hud .co{margin-top:6px;font:700 12px Inter;color:#f3d68a}#hud .co::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#d8a02a 60%,#8a5a10);margin-right:6px}
+#panel{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:min(300px,46vw);padding:11px 13px}
+#panel b{display:block;font:800 14px Inter;color:#f3d68a}#panel p{font-size:12px;color:#b9c4bd;margin:4px 0 9px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{padding:7px 10px;border-radius:7px;background:linear-gradient(180deg,#2c3733,#1a2220);border:1px solid #57472c;font:700 12px Inter}
+.btns button:hover,.btns button[aria-pressed=true]{border-color:#d8b04a;color:#f3d68a}
+#help{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));padding:8px 12px;font-size:12px;color:#d6ddd6}
+#help kbd{font:800 10.5px Inter;background:#0007;border:1px solid #fff3;border-radius:4px;padding:1px 5px;margin-right:3px;color:#fff}
+#help span{margin-right:12px;white-space:nowrap}
+#touch{display:none}
+.touch #help{display:none}
+.touch #touch{display:grid;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));grid-template-columns:64px 84px;grid-template-rows:64px 84px;gap:10px}
+#touch button{border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a4842,#141c19);border:2px solid #7a6238;font:800 11px Inter;opacity:.92}
+#tAtk{grid-column:2;grid-row:2;border-color:#e8c46a!important;font-size:13px!important}
+#tSp{grid-column:2;grid-row:1;width:64px;height:64px;justify-self:center;align-self:end}
+#tDash{grid-column:1;grid-row:2;width:64px;height:64px;align-self:end}
+.touch #panel p{display:none}.touch #panel{width:auto;max-width:62vw}
+@media (max-width:600px){#panel{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(max(12px,env(safe-area-inset-top)) + 76px);max-width:none!important;width:auto;padding:8px 10px}#panel p{display:none}#panel b{font-size:12px}#panel button{padding:6px 9px;font-size:12px}#hud{width:min(240px,62vw)}}
+#loading{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1d2b3a,#06090c 70%);transition:opacity .6s}
+#loading.done{opacity:0;pointer-events:none}
+#loading .box{width:min(420px,84vw);text-align:center}
+#loading h1{font:800 clamp(22px,4vw,30px) Inter;background:linear-gradient(180deg,#fff6d6,#e0b450 60%,#9a6a1e);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+#loading p{color:#a9b6ae;font-size:13px;margin-bottom:16px}
+.lb{height:8px;background:#0a0e0d;border:1px solid #4a3c26;border-radius:5px;overflow:hidden}#ldBar{height:100%;width:0;background:linear-gradient(90deg,#3c6ed8,#7fe8ff)}
+#ldTxt{margin-top:10px;font:700 12px Inter;color:#7fe8ff}
+#viewer{position:fixed;inset:0;z-index:8;background:#050807d0;display:grid;place-items:center;padding:12px}
+#vWin{width:min(1000px,100%);max-height:100%;overflow:auto;padding:16px 18px}
+#vWin header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#vWin header b{font:800 16px Inter;color:#f3d68a}
+#vClose{width:34px;height:34px;border-radius:7px;font:800 18px Inter;color:#9fb0a6}#vClose:hover{background:#fff1;color:#fff}
+#vBody h3{font:800 12px Inter;text-transform:uppercase;letter-spacing:1px;color:#d8b04a;margin:14px 0 2px}#vBody p{font-size:12.5px;color:#a9b6ae;margin-bottom:8px}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.vrow canvas{image-rendering:pixelated;background:radial-gradient(circle at 50% 70%,#2c4a35,#16241c);border:1px solid #2f3d36;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="stage">
+ <canvas id="c" aria-label="Cena de vitrine"></canvas>
+ <div id="hud" class="pan"><div class="n">Aren<span>Espadachim</span></div><div class="hb"><i id="hpI"></i></div><div class="co">Moedas <b id="coins">0</b></div></div>
+ <div id="panel" class="pan"><b>Vitrine de arte por código</b><p>Nenhuma imagem pronta: personagem, cenário e efeitos são gerados pelo código quando a página abre.</p>
+  <div class="btns"><button id="bNight">Noite</button><button id="bSlow" aria-pressed="false">Câmera lenta</button><button id="bView">Ver sprites</button></div></div>
+ <div id="help" class="pan"><span><kbd>WASD</kbd>mover</span><span><kbd>J</kbd>ou clique: combo</span><span><kbd>K</kbd>segure e solte: giro</span><span><kbd>Espaço</kbd>investida</span></div>
+ <div id="touch"><button id="tSp">Giro</button><button id="tDash">Investida</button><button id="tAtk">Atacar</button></div>
+</div>
+<div id="viewer" hidden><div id="vWin" class="pan" role="dialog" aria-label="Sprites gerados"><header><b>Sprites gerados pelo código</b><button id="vClose" aria-label="Fechar">✕</button></header><div id="vBody"></div></div></div>
+<div id="loading"><div class="box"><h1>Caçadores da Fenda</h1><p>Vitrine de arte feita só com código</p><div class="lb"><div id="ldBar"></div></div><div id="ldTxt">Preparando…</div></div></div>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/models.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

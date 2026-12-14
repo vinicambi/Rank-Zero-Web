@@ -1,0 +1,1099 @@
+{
+ "terrenos": [
+  {
+   "id": "grama",
+   "name": "Grama",
+   "walk": true
+  },
+  {
+   "id": "madeira",
+   "name": "Piso de madeira",
+   "walk": true
+  },
+  {
+   "id": "terra",
+   "name": "Terra batida",
+   "hub": "grama",
+   "walk": true
+  },
+  {
+   "id": "pedra",
+   "name": "Calçamento de pedra",
+   "hub": "grama",
+   "walk": true
+  },
+  {
+   "id": "agua",
+   "name": "Água",
+   "hub": "grama",
+   "walk": false
+  },
+  {
+   "id": "areia",
+   "name": "Areia",
+   "hub": "grama",
+   "walk": true
+  },
+  {
+   "id": "flores",
+   "name": "Grama com flores",
+   "hub": "grama",
+   "walk": true
+  },
+  {
+   "id": "interior",
+   "name": "Piso de pedra (interior)",
+   "hub": "madeira",
+   "walk": true
+  },
+  {
+   "id": "deserto",
+   "name": "Areia do deserto",
+   "hub": "grama",
+   "walk": true,
+   "tex": true
+  },
+  {
+   "id": "terra_vermelha",
+   "name": "Terra vermelha",
+   "hub": "grama",
+   "walk": true,
+   "tex": true
+  },
+  {
+   "id": "musgo_roxo",
+   "name": "Musgo roxo",
+   "hub": "grama",
+   "walk": true,
+   "tex": true
+  },
+  {
+   "id": "arenito",
+   "name": "Lajes de arenito",
+   "hub": "deserto",
+   "walk": true
+  },
+  {
+   "id": "calcada_vermelha",
+   "name": "Pedras vermelhas",
+   "hub": "terra_vermelha",
+   "walk": true
+  },
+  {
+   "id": "pedra_roxa",
+   "name": "Pedra roxa",
+   "hub": "musgo_roxo",
+   "walk": true
+  }
+ ],
+ "objetos": [
+  {
+   "id": "arvore_carvalho",
+   "name": "Carvalho",
+   "cat": "Natureza",
+   "w": 72,
+   "h": 102,
+   "flat": false,
+   "col": [
+    20,
+    8
+   ]
+  },
+  {
+   "id": "arvore_pinheiro",
+   "name": "Pinheiro",
+   "cat": "Natureza",
+   "w": 50,
+   "h": 104,
+   "flat": false,
+   "col": [
+    12,
+    8
+   ]
+  },
+  {
+   "id": "arbusto",
+   "name": "Arbusto",
+   "cat": "Natureza",
+   "w": 24,
+   "h": 24,
+   "flat": false,
+   "col": [
+    17,
+    8
+   ]
+  },
+  {
+   "id": "rocha_grande",
+   "name": "Rocha grande",
+   "cat": "Natureza",
+   "w": 41,
+   "h": 34,
+   "flat": false,
+   "col": [
+    33,
+    12
+   ]
+  },
+  {
+   "id": "pedras",
+   "name": "Pedrinhas",
+   "cat": "Natureza",
+   "w": 26,
+   "h": 24,
+   "flat": true
+  },
+  {
+   "id": "flores",
+   "name": "Flores",
+   "cat": "Natureza",
+   "w": 28,
+   "h": 28,
+   "flat": true
+  },
+  {
+   "id": "tufo_grama",
+   "name": "Tufo de grama",
+   "cat": "Natureza",
+   "w": 26,
+   "h": 19,
+   "flat": true
+  },
+  {
+   "id": "toco",
+   "name": "Toco",
+   "cat": "Natureza",
+   "w": 28,
+   "h": 28,
+   "flat": false,
+   "col": [
+    20,
+    8
+   ]
+  },
+  {
+   "id": "cogumelos",
+   "name": "Cogumelos",
+   "cat": "Natureza",
+   "w": 28,
+   "h": 28,
+   "flat": true
+  },
+  {
+   "id": "tronco",
+   "name": "Tronco caído",
+   "cat": "Natureza",
+   "w": 24,
+   "h": 23,
+   "flat": false,
+   "col": [
+    22,
+    10
+   ]
+  },
+  {
+   "id": "abobora",
+   "name": "Abóbora",
+   "cat": "Natureza",
+   "w": 24,
+   "h": 22,
+   "flat": false,
+   "col": [
+    17,
+    8
+   ]
+  },
+  {
+   "id": "poste_rua",
+   "name": "Poste de rua",
+   "cat": "Luz",
+   "w": 14,
+   "h": 83,
+   "flat": false,
+   "col": [
+    4,
+    6
+   ],
+   "light": {
+    "dx": -2,
+    "dy": -66,
+    "c": "#ffbf66",
+    "r": 120,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "lanterna_poste",
+   "name": "Poste com lanterna",
+   "cat": "Luz",
+   "w": 27,
+   "h": 67,
+   "flat": false,
+   "col": [
+    8,
+    6
+   ],
+   "light": {
+    "dx": 5,
+    "dy": -45,
+    "c": "#ffb050",
+    "r": 100,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "tocha",
+   "name": "Tocha",
+   "cat": "Luz",
+   "w": 15,
+   "h": 56,
+   "flat": false,
+   "col": [
+    6,
+    6
+   ],
+   "light": {
+    "dx": -1,
+    "dy": -41,
+    "c": "#ff9a3c",
+    "r": 90,
+    "i": 0.9,
+    "f": 1
+   }
+  },
+  {
+   "id": "fogueira",
+   "name": "Fogueira",
+   "cat": "Luz",
+   "w": 34,
+   "h": 37,
+   "flat": false,
+   "col": [
+    24,
+    14
+   ],
+   "light": {
+    "dx": -1,
+    "dy": -17,
+    "c": "#ff8a2a",
+    "r": 150,
+    "i": 0.9,
+    "f": 1
+   }
+  },
+  {
+   "id": "barril",
+   "name": "Barril",
+   "cat": "Vila",
+   "w": 24,
+   "h": 32,
+   "flat": false,
+   "col": [
+    19,
+    10
+   ]
+  },
+  {
+   "id": "caixa",
+   "name": "Caixote",
+   "cat": "Vila",
+   "w": 26,
+   "h": 26,
+   "flat": false,
+   "col": [
+    23,
+    12
+   ]
+  },
+  {
+   "id": "cerca",
+   "name": "Cerca",
+   "cat": "Vila",
+   "w": 48,
+   "h": 18,
+   "flat": false,
+   "col": [
+    48,
+    6
+   ]
+  },
+  {
+   "id": "banco",
+   "name": "Banco",
+   "cat": "Vila",
+   "w": 34,
+   "h": 20,
+   "flat": false,
+   "col": [
+    31,
+    8
+   ]
+  },
+  {
+   "id": "poco",
+   "name": "Poço",
+   "cat": "Vila",
+   "w": 50,
+   "h": 58,
+   "flat": false,
+   "col": [
+    40,
+    20
+   ]
+  },
+  {
+   "id": "barraca",
+   "name": "Barraca de feira",
+   "cat": "Vila",
+   "w": 84,
+   "h": 82,
+   "flat": false,
+   "col": [
+    71,
+    22
+   ]
+  },
+  {
+   "id": "placa",
+   "name": "Placa",
+   "cat": "Vila",
+   "w": 22,
+   "h": 45,
+   "flat": false,
+   "col": [
+    7,
+    6
+   ]
+  },
+  {
+   "id": "carroca",
+   "name": "Carroça",
+   "cat": "Vila",
+   "w": 45,
+   "h": 31,
+   "flat": false,
+   "col": [
+    36,
+    14
+   ]
+  },
+  {
+   "id": "feno",
+   "name": "Fardo de feno",
+   "cat": "Vila",
+   "w": 42,
+   "h": 30,
+   "flat": false,
+   "col": [
+    36,
+    10
+   ]
+  },
+  {
+   "id": "casa_chale",
+   "name": "Chalé",
+   "cat": "Construções",
+   "w": 114,
+   "h": 98,
+   "flat": false,
+   "col": [
+    98,
+    34
+   ],
+   "light": {
+    "dx": -6,
+    "dy": -58,
+    "c": "#ffc070",
+    "r": 70,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "casa_loja",
+   "name": "Loja de dois andares",
+   "cat": "Construções",
+   "w": 114,
+   "h": 128,
+   "flat": false,
+   "col": [
+    98,
+    36
+   ],
+   "light": {
+    "dx": -14,
+    "dy": -63,
+    "c": "#ffc070",
+    "r": 70,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "taverna",
+   "name": "Taverna",
+   "cat": "Construções",
+   "w": 139,
+   "h": 158,
+   "flat": false,
+   "col": [
+    120,
+    44
+   ],
+   "light": {
+    "dx": 5,
+    "dy": -61,
+    "c": "#ffb860",
+    "r": 90,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "mesa",
+   "name": "Mesa redonda",
+   "cat": "Interior",
+   "w": 36,
+   "h": 34,
+   "flat": false,
+   "col": [
+    29,
+    12
+   ]
+  },
+  {
+   "id": "cadeira",
+   "name": "Cadeira",
+   "cat": "Interior",
+   "w": 22,
+   "h": 31,
+   "flat": false,
+   "col": [
+    13,
+    8
+   ]
+  },
+  {
+   "id": "banqueta",
+   "name": "Banqueta",
+   "cat": "Interior",
+   "w": 17,
+   "h": 28,
+   "flat": false,
+   "col": [
+    8,
+    6
+   ]
+  },
+  {
+   "id": "estante",
+   "name": "Estante",
+   "cat": "Interior",
+   "w": 39,
+   "h": 54,
+   "flat": false,
+   "col": [
+    35,
+    12
+   ]
+  },
+  {
+   "id": "cama",
+   "name": "Cama",
+   "cat": "Interior",
+   "w": 34,
+   "h": 38,
+   "flat": false,
+   "col": [
+    31,
+    30
+   ]
+  },
+  {
+   "id": "lareira",
+   "name": "Lareira",
+   "cat": "Luz",
+   "w": 58,
+   "h": 60,
+   "flat": false,
+   "col": [
+    52,
+    16
+   ],
+   "light": {
+    "dx": 1,
+    "dy": -23,
+    "c": "#ff8a2a",
+    "r": 140,
+    "i": 0.9,
+    "f": 1
+   }
+  },
+  {
+   "id": "vela",
+   "name": "Velas",
+   "cat": "Luz",
+   "w": 14,
+   "h": 28,
+   "flat": false,
+   "col": [
+    7,
+    6
+   ],
+   "light": {
+    "dx": -1,
+    "dy": -20,
+    "c": "#ffcf7a",
+    "r": 70,
+    "i": 0.9,
+    "f": 1
+   }
+  },
+  {
+   "id": "tapete",
+   "name": "Tapete",
+   "cat": "Interior",
+   "w": 58,
+   "h": 40,
+   "flat": true
+  },
+  {
+   "id": "lampiao_teto",
+   "name": "Lampião pendurado",
+   "cat": "Luz",
+   "w": 16,
+   "h": 42,
+   "flat": false,
+   "light": {
+    "dx": 0,
+    "dy": -17,
+    "c": "#ffc46a",
+    "r": 110,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "balcao",
+   "name": "Balcão",
+   "cat": "Interior",
+   "w": 58,
+   "h": 16,
+   "flat": false,
+   "col": [
+    58,
+    12
+   ]
+  },
+  {
+   "id": "parede_pedra",
+   "name": "Muro de pedra",
+   "cat": "Construções",
+   "w": 54,
+   "h": 15,
+   "flat": false,
+   "col": [
+    54,
+    10
+   ]
+  },
+  {
+   "id": "janela_luz",
+   "name": "Janela acesa",
+   "cat": "Luz",
+   "w": 22,
+   "h": 27,
+   "flat": false,
+   "col": [
+    22,
+    8
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -13,
+    "c": "#ffc070",
+    "r": 80,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "casa_adobe",
+   "name": "Casa de adobe",
+   "cat": "Deserto",
+   "w": 96,
+   "h": 96,
+   "flat": false,
+   "col": [
+    83,
+    34
+   ]
+  },
+  {
+   "id": "muro_arenito",
+   "name": "Muro de arenito",
+   "cat": "Deserto",
+   "w": 60,
+   "h": 18,
+   "flat": false,
+   "col": [
+    60,
+    8
+   ]
+  },
+  {
+   "id": "barraca_tecido",
+   "name": "Barraca de feira (tecido)",
+   "cat": "Deserto",
+   "w": 72,
+   "h": 69,
+   "flat": false,
+   "col": [
+    61,
+    20
+   ]
+  },
+  {
+   "id": "cordao_lanternas",
+   "name": "Cordão de lanternas",
+   "cat": "Deserto",
+   "w": 102,
+   "h": 49,
+   "flat": false,
+   "col": [
+    20,
+    4
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -27,
+    "c": "#ffc46a",
+    "r": 120,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "lanterna_pendurada",
+   "name": "Lanterna pendurada",
+   "cat": "Deserto",
+   "w": 16,
+   "h": 24,
+   "flat": false,
+   "col": [
+    6,
+    5
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -8,
+    "c": "#ffc46a",
+    "r": 90,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "palmeira",
+   "name": "Palmeira",
+   "cat": "Deserto",
+   "w": 59,
+   "h": 97,
+   "flat": false,
+   "col": [
+    13,
+    8
+   ]
+  },
+  {
+   "id": "cacto",
+   "name": "Cacto",
+   "cat": "Deserto",
+   "w": 24,
+   "h": 48,
+   "flat": false,
+   "col": [
+    14,
+    6
+   ]
+  },
+  {
+   "id": "jarros_barro",
+   "name": "Jarros de barro",
+   "cat": "Deserto",
+   "w": 37,
+   "h": 30,
+   "flat": false,
+   "col": [
+    30,
+    10
+   ]
+  },
+  {
+   "id": "caixotes_tapete",
+   "name": "Caixotes com tapete",
+   "cat": "Deserto",
+   "w": 47,
+   "h": 39,
+   "flat": false,
+   "col": [
+    42,
+    12
+   ]
+  },
+  {
+   "id": "estandarte",
+   "name": "Estandarte",
+   "cat": "Deserto",
+   "w": 35,
+   "h": 90,
+   "flat": false,
+   "col": [
+    10,
+    5
+   ]
+  },
+  {
+   "id": "catavento",
+   "name": "Catavento",
+   "cat": "Deserto",
+   "w": 30,
+   "h": 56,
+   "flat": false,
+   "col": [
+    9,
+    5
+   ]
+  },
+  {
+   "id": "canos_metal",
+   "name": "Canos de metal",
+   "cat": "Deserto",
+   "w": 62,
+   "h": 20,
+   "flat": false,
+   "col": [
+    62,
+    8
+   ]
+  },
+  {
+   "id": "bau_madeira",
+   "name": "Baú",
+   "cat": "Deserto",
+   "w": 32,
+   "h": 28,
+   "flat": false,
+   "col": [
+    29,
+    10
+   ]
+  },
+  {
+   "id": "escada_madeira",
+   "name": "Degraus de madeira",
+   "cat": "Deserto",
+   "w": 28,
+   "h": 34,
+   "flat": false
+  },
+  {
+   "id": "arbusto_seco",
+   "name": "Arbusto seco",
+   "cat": "Deserto",
+   "w": 31,
+   "h": 25,
+   "flat": false,
+   "col": [
+    19,
+    6
+   ]
+  },
+  {
+   "id": "pinaculo_rocha",
+   "name": "Pináculo de rocha",
+   "cat": "Ermo",
+   "w": 38,
+   "h": 85,
+   "flat": false,
+   "col": [
+    27,
+    12
+   ]
+  },
+  {
+   "id": "arvore_morta",
+   "name": "Árvore morta",
+   "cat": "Ermo",
+   "w": 57,
+   "h": 85,
+   "flat": false,
+   "col": [
+    14,
+    8
+   ]
+  },
+  {
+   "id": "rachadura_lava",
+   "name": "Rachadura de lava",
+   "cat": "Ermo",
+   "w": 54,
+   "h": 39,
+   "flat": true,
+   "light": {
+    "dx": -1,
+    "dy": -15,
+    "c": "#ff7a2a",
+    "r": 90,
+    "i": 0.9,
+    "f": 1
+   }
+  },
+  {
+   "id": "gerador_sucata",
+   "name": "Gerador de sucata",
+   "cat": "Ermo",
+   "w": 77,
+   "h": 81,
+   "flat": false,
+   "col": [
+    66,
+    22
+   ]
+  },
+  {
+   "id": "barreira_metal",
+   "name": "Barreira de metal",
+   "cat": "Ermo",
+   "w": 78,
+   "h": 28,
+   "flat": false,
+   "col": [
+    78,
+    6
+   ]
+  },
+  {
+   "id": "pedregulho_vermelho",
+   "name": "Pedregulho vermelho",
+   "cat": "Ermo",
+   "w": 43,
+   "h": 33,
+   "flat": false,
+   "col": [
+    34,
+    12
+   ]
+  },
+  {
+   "id": "coluna_quebrada",
+   "name": "Coluna quebrada",
+   "cat": "Ermo",
+   "w": 32,
+   "h": 57,
+   "flat": false,
+   "col": [
+    22,
+    8
+   ]
+  },
+  {
+   "id": "cristais_roxos",
+   "name": "Cristais roxos",
+   "cat": "Mina",
+   "w": 40,
+   "h": 48,
+   "flat": false,
+   "col": [
+    28,
+    10
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -34,
+    "c": "#b46bff",
+    "r": 100,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "cristal_grande",
+   "name": "Cristal grande",
+   "cat": "Mina",
+   "w": 38,
+   "h": 78,
+   "flat": false,
+   "col": [
+    23,
+    12
+   ],
+   "light": {
+    "dx": -3,
+    "dy": -58,
+    "c": "#ff5ad8",
+    "r": 140,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "minerio_brilhante",
+   "name": "Monte de minério brilhante",
+   "cat": "Mina",
+   "w": 106,
+   "h": 69,
+   "flat": false,
+   "col": [
+    90,
+    30
+   ],
+   "light": {
+    "dx": 3,
+    "dy": -43,
+    "c": "#ff9a3a",
+    "r": 170,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "perfuratriz",
+   "name": "Máquina de cristal",
+   "cat": "Mina",
+   "w": 110,
+   "h": 117,
+   "flat": false,
+   "col": [
+    88,
+    40
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -77,
+    "c": "#ff9a3a",
+    "r": 110,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "carrinho_mina",
+   "name": "Carrinho de mina",
+   "cat": "Mina",
+   "w": 26,
+   "h": 28,
+   "flat": false,
+   "col": [
+    21,
+    10
+   ]
+  },
+  {
+   "id": "barris_metal",
+   "name": "Barris de metal",
+   "cat": "Mina",
+   "w": 36,
+   "h": 28,
+   "flat": false,
+   "col": [
+    31,
+    10
+   ]
+  },
+  {
+   "id": "planta_brilhante",
+   "name": "Planta brilhante",
+   "cat": "Mina",
+   "w": 17,
+   "h": 24,
+   "flat": false,
+   "col": [
+    8,
+    5
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -16,
+    "c": "#ff7ad0",
+    "r": 60,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "casa_mineiro",
+   "name": "Casa de mineiro",
+   "cat": "Mina",
+   "w": 77,
+   "h": 78,
+   "flat": false,
+   "col": [
+    66,
+    32
+   ],
+   "light": {
+    "dx": -12,
+    "dy": -28,
+    "c": "#ffc070",
+    "r": 80,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "antena",
+   "name": "Antena",
+   "cat": "Mina",
+   "w": 22,
+   "h": 38,
+   "flat": false,
+   "col": [
+    9,
+    6
+   ]
+  },
+  {
+   "id": "poste_neon",
+   "name": "Poste de neon",
+   "cat": "Mina",
+   "w": 15,
+   "h": 63,
+   "flat": false,
+   "col": [
+    6,
+    5
+   ],
+   "light": {
+    "dx": 0,
+    "dy": -51,
+    "c": "#3ff0ff",
+    "r": 120,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "tochas_cristal",
+   "name": "Tocha de cristal",
+   "cat": "Mina",
+   "w": 13,
+   "h": 48,
+   "flat": false,
+   "col": [
+    5,
+    5
+   ],
+   "light": {
+    "dx": -1,
+    "dy": -40,
+    "c": "#6fb8ff",
+    "r": 95,
+    "i": 0.9,
+    "f": 1
+   }
+  }
+ ]
+}

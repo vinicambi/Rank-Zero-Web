@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de mapas</title>
+<meta name="claude:search" content="Editor de mapas em pixel art para jogo top-down: pinta terrenos que se encaixam sozinhos (grama, terra, pedra, areia, água, piso), coloca árvores, casas, móveis e postes de um banco de peças, e acende luzes com ciclo de dia e noite. Dá para testar andando com o personagem, adicionar peças próprias e exportar o mapa para o jogo. Parecido com um editor de tilemap estilo Tiled ou RPG Maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14111a;--panel:#1f1a28;--panel2:#2a2435;--line:#3a3247;--ink:#f1ecf7;--mute:#ada3bd;--acc:#ffb347;--acc2:#3fd6b5;--bad:#ff5b6e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:hover{border-color:#5a4f6b}button.on{background:#3b2f1c;border-color:var(--acc);color:#ffe2b8}
+button.pri{background:var(--acc);border-color:var(--acc);color:#241500;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+input,select{background:#120f18;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px;font-size:16px}
+input[type=range]{padding:0;min-height:28px;accent-color:var(--acc)}input[type=color]{padding:2px;width:44px}
+input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:var(--acc)}
+h1{font:700 22px/1 'Pixelify Sans',sans-serif;margin:0;letter-spacing:.3px}
+h2{font:600 13px/1.2 Inter;margin:14px 0 8px;color:var(--mute)}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header .sp{flex:1}
+#mname{width:200px}
+.main{display:grid;grid-template-columns:62px minmax(0,1fr) 330px;min-height:0}
+#tools{display:flex;flex-direction:column;gap:6px;padding:8px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+#tools button{width:46px;height:46px;padding:0;display:grid;place-items:center}
+#tools svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools .sep{height:1px;background:var(--line);margin:4px 0}
+#view{position:relative;overflow:hidden;background:#0d0b12;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
+#hud{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#hud>*{pointer-events:auto}
+.chip{background:#1b1724e6;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--mute)}
+#zoomb{display:flex;gap:4px}#zoomb button{min-height:32px;padding:3px 10px}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:92%;text-align:center}
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{flex:1;min-width:60px;padding:7px 6px}
+.pane{padding:4px 12px 16px;overflow:auto;flex:1}
+.hide{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row label{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 3px;min-height:86px;font-size:11.5px;line-height:1.15;text-align:center}
+.item canvas{width:52px;height:52px;image-rendering:pixelated}
+.cats{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.cats button{min-height:30px;padding:3px 9px;font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:6px 0}
+.field{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center;margin:6px 0}
+.field label{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2b2436;border:1px solid var(--acc);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:8;padding:16px}
+.modal>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;width:min(460px,100%);max-height:92vh;overflow:auto}
+.modal canvas{image-rendering:pixelated;background:repeating-conic-gradient(#2a2435 0 25%,#221d2b 0 50%) 0 0/16px 16px;max-width:100%;cursor:crosshair}
+.play{position:absolute;right:10px;top:10px}
+@media(max-width:900px){.main{grid-template-columns:54px minmax(0,1fr)}aside{position:fixed;right:0;top:auto;bottom:0;width:100%;height:46%;z-index:5;border-top:1px solid var(--line)}#tools button{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Editor de mapas</h1>
+  <input id="mname" aria-label="Nome do mapa" value="Vila da colina">
+  <button id="bUndo" title="Desfazer (Ctrl+Z)">Desfazer</button><button id="bRedo" title="Refazer (Ctrl+Y)">Refazer</button>
+  <span class="sp"></span>
+  <button id="bPlay" class="pri" title="Andar pelo mapa com o personagem (P)">▶ Testar andando</button>
+</header>
+<div class="main">
+  <nav id="tools" aria-label="Ferramentas"></nav>
+  <section id="view">
+    <canvas id="cv" aria-label="Mapa"></canvas>
+    <div id="hint" class="chip"></div>
+    <div id="hud"><span id="pos" class="chip">0, 0</span><span id="zoomb"><button id="zOut" aria-label="Diminuir zoom">−</button><button id="zIn" aria-label="Aumentar zoom">+</button></span></div>
+  </section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button data-tab="bank" class="on">Peças</button><button data-tab="prop">Editar</button><button data-tab="amb">Luz</button><button data-tab="file">Mapa</button>
+    </div>
+    <div id="p-bank" class="pane">
+      <div class="cats" id="btabs"><button data-b="ter" class="on">Terrenos</button><button data-b="obj">Objetos</button><button data-b="luz">Luzes</button></div>
+      <input id="q" placeholder="Buscar peça…" aria-label="Buscar peça" style="width:100%">
+      <div class="cats" id="ocats"></div>
+      <div class="grid" id="items"></div>
+      <div class="row" style="margin-top:12px"><button id="bAddObj">+ Minha peça (PNG ou zip)</button><button id="bAddTer">+ Meu terreno</button></div>
+      <div class="row" id="ownAct"></div><p class="note" id="bankNote"></p>
+    </div>
+    <div id="p-prop" class="pane hide"></div>
+    <div id="p-amb" class="pane hide">
+      <h2>Hora do dia / ambiente</h2>
+      <div class="cats" id="ambs"></div>
+      <div class="field"><label for="ambK">Escuridão</label><input type="range" id="ambK" min="0" max="1" step="0.05"></div>
+      <div class="field"><label for="ambC">Cor do ambiente</label><input type="color" id="ambC"></div>
+      <div class="row"><label><input type="checkbox" id="showLight"> Ver a iluminação enquanto edito</label></div>
+      <div class="row"><label><input type="checkbox" id="showShadow"> Sombra no pé dos objetos</label></div>
+      <div class="row"><label><input type="checkbox" id="lampsOn"> Luzes dos objetos acesas</label></div>
+      <p class="note">Cada luz soma a sua cor por cima da escuridão do ambiente; o centro brilha um pouco a mais (brilho suave). Luzes de fogo e vela tremulam.</p>
+    </div>
+    <div id="p-file" class="pane hide">
+      <h2>Este mapa</h2>
+      <div class="field"><label>Tamanho</label><div class="row" style="margin:0"><input id="mw" type="number" min="8" max="200" style="width:76px" aria-label="Largura em blocos"> × <input id="mh" type="number" min="8" max="200" style="width:76px" aria-label="Altura em blocos"><button id="bResize">Aplicar</button></div></div>
+      <p class="note">Medida em blocos de 16 px. O personagem tem cerca de 2 blocos de altura.</p>
+      <div class="row"><button id="bNew">Novo mapa vazio</button></div>
+      <div class="row"><span class="note" style="margin:0">Exemplos:</span><button data-ex="vila">Vila</button><button data-ex="deserto">Deserto</button><button data-ex="mina">Mina de cristal</button></div>
+      <div class="field"><label for="mcliff">Penhascos</label><select id="mcliff"></select></div>
+      <h2>Salvar e levar para o jogo</h2>
+      <div class="row"><button id="bAgent" class="pri">Pacote para o agente (.zip)</button></div>
+      <div class="row"><button id="bExpJson">Exportar mapa (.json)</button><button id="bImpJson">Importar mapa</button></div>
+      <div class="row"><button id="bExpPng">Imagem do mapa (.png)</button><button id="bCopy">Copiar JSON</button></div>
+      <h2>Banco de peças</h2>
+      <div class="row"><button id="bExpBank">Exportar minhas peças</button><button id="bImpBank">Importar peças</button></div>
+      <h2>Personagem do teste</h2>
+      <div class="row"><button id="bChar">Trocar personagem (PNG + JSON do estúdio)</button></div>
+      <p class="note">Use a imagem e o JSON de “personagens_prontos” da biblioteca do estúdio, ou o atlas exportado na aba Exportar do estúdio. O mapa fica salvo neste navegador automaticamente.</p>
+    </div>
+  </aside>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<input type="file" id="fIn" class="hide" multiple>
+<script>
+{
+const BANK=/*BANK*/null, CHAR=/*CHAR*/null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=16,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const toast=(m,ms=2200)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),ms)};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const hex2=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+
+/* ---------- bank: terrains, objects, light presets ---------- */
+const TER=new Map(),OBJ=new Map();let ATL=null,ATLA=null;
+const LIGHTS=[{id:'lampiao',name:'Lampião quente',c:'#ffbf66',r:110,i:.9,f:0},{id:'tocha',name:'Tocha',c:'#ff8a2a',r:95,i:.95,f:1},{id:'vela',name:'Vela',c:'#ffd38a',r:55,i:.85,f:1},
+ {id:'fogo',name:'Fogueira grande',c:'#ff7a1a',r:170,i:1,f:1},{id:'janela',name:'Janela',c:'#ffc070',r:70,i:.7,f:0},{id:'lua',name:'Luar azul',c:'#8fb4ff',r:220,i:.55,f:0},
+ {id:'magia',name:'Magia roxa',c:'#b46bff',r:120,i:.9,f:1},{id:'neon',name:'Neon ciano',c:'#3ff0ff',r:120,i:.9,f:0},{id:'cura',name:'Brilho verde',c:'#7dff9a',r:100,i:.8,f:0}];
+const AMBS=[{id:'dia',name:'Dia',c:'#ffffff',k:0},{id:'tarde',name:'Fim de tarde',c:'#f0a070',k:.35},{id:'noite',name:'Noite',c:'#2c3a78',k:.78},
+ {id:'madrugada',name:'Madrugada',c:'#141a3a',k:.9},{id:'interior',name:'Interior',c:'#4a3540',k:.7},{id:'caverna',name:'Caverna',c:'#0e0b16',k:.95}];
+const CATS=['Todos','Natureza','Vila','Construções','Interior','Luz','Deserto','Ermo','Mina','Minhas'];
+let ORDER=[];
+async function loadBank(){
+ for(const b of BANK.bases){TER.set(b.id,{...b,base:true,img:await loadImg(b.tile)})}
+ for(const t of BANK.terrains){const im=await loadImg(t.sheet);if(t.tex){const r=makeTex(im);TER.set(t.id,{...t,img:r.img,tex:r.tex})}else TER.set(t.id,{...t,img:im})}
+ ATL=await loadImg(BANK.objects.atlas);const c=mk(ATL.width,ATL.height),x=c.getContext('2d');x.drawImage(ATL,0,0);ATLA=x.getImageData(0,0,c.width,c.height).data;
+ for(const o of BANK.objects.list)OBJ.set(o.id,{...o,img:ATL});
+ await loadCustom();
+ ORDER=['agua','areia','terra','flores','pedra','interior',...[...TER.keys()].filter(k=>!['agua','areia','terra','flores','pedra','interior'].includes(k))].filter(k=>TER.has(k)&&!TER.get(k).base)}
+/* custom pieces live in IndexedDB */
+let db=null;
+function dbOpen(){return new Promise(r=>{try{const q=indexedDB.open('editorMapas',1);q.onupgradeneeded=()=>q.result.createObjectStore('pecas',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const dbAll=()=>new Promise(r=>{try{const q=db.transaction('pecas').objectStore('pecas').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}});
+const dbPut=v=>new Promise(r=>{try{const t=db.transaction('pecas','readwrite');t.objectStore('pecas').put(v);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}});
+const dbDel=id=>new Promise(r=>{try{const t=db.transaction('pecas','readwrite');t.objectStore('pecas').delete(id);t.oncomplete=()=>r(true)}catch(e){r(false)}});
+async function addCustom(p){
+ const img=await loadImg(p.src);if(!img)return;
+ if(p.kind==='ter'){if(p.tex){const r=makeTex(img);TER.set(p.id,{id:p.id,name:p.name,hub:p.hub,walk:p.walk,img:r.img,tex:r.tex,custom:true,sheet:p.src})}else TER.set(p.id,{id:p.id,name:p.name,hub:p.hub,walk:p.walk,img,custom:true,sheet:p.src})}
+ else{const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);OBJ.set(p.id,{id:p.id,name:p.name,cat:p.cat||'Minhas',w:img.width,h:img.height,flat:p.flat,col:p.col,light:p.light,bridge:!!p.bridge,img,x:0,y:0,alpha:x.getImageData(0,0,c.width,c.height).data,custom:true,src:p.src})}}
+async function loadCustom(){db=await dbOpen();if(!db)return;for(const p of await dbAll())await addCustom(p)}
+
+/* ---------- map state ---------- */
+let M=null;
+const V=()=>M.v;
+const vi=(x,y)=>y*(M.w+1)+x;
+function blank(w,h,base='grama'){return ensureH({fmt:'editor-mapas',ver:1,name:'Novo mapa',w,h,pal:[base],v:new Array((w+1)*(h+1)).fill(0),objs:[],lights:[],block:[],amb:{p:'dia',c:'#ffffff',k:0},spawn:null})}
+const palIdx=id=>{let i=M.pal.indexOf(id);if(i<0){M.pal.push(id);i=M.pal.length-1}return i};
+const terAt=(x,y)=>M.pal[M.v[vi(clamp(x,0,M.w),clamp(y,0,M.h))]];
+
+/* ---------- terrain rendering (corner autotile) ---------- */
+let tc=null,tx=null;
+/* simple textures (one repeating tile) get automatic edges: 16 corner masks with a wavy border and a darker rim */
+const TMASK=(()=>{const P=2*Math.PI,out=[];for(let b=0;b<16;b++){const NW=b>>3&1,NE=b>>2&1,SW=b>>1&1,SE=b&1;
+ const f=(x,y)=>{const u=clamp((x+.5)/16,0,1),v=clamp((y+.5)/16,0,1),val=NW*(1-u)*(1-v)+NE*u*(1-v)+SW*(1-u)*v+SE*u*v;if(val>=.999)return 1;if(val<=.001)return 0;
+  return val+.09*Math.sin(P*(2*x+y+.5)/16)+.07*Math.sin(P*(3*y-x+.3)/16)+.05*Math.sin(P*(x+4*y)/16)>.5?1:0};
+ const m=new Uint8Array(256);for(let y=0;y<16;y++)for(let x=0;x<16;x++)m[y*16+x]=!f(x,y)?0:(f(x-1,y)&&f(x+1,y)&&f(x,y-1)&&f(x,y+1))?2:1;out.push(m)}return out})();
+function makeTex(img){const W=Math.max(16,Math.round(img.width/16)*16),H=Math.max(16,Math.round(img.height/16)*16),sc_=mk(W,H),sx=sc_.getContext('2d');sx.imageSmoothingEnabled=false;sx.drawImage(img,0,0,W,H);
+ const px=W/16,py=H/16,c=mk(256,16*px*py),g=c.getContext('2d'),S=sx.getImageData(0,0,W,H).data,O=g.createImageData(256,16*px*py),D=O.data;
+ for(let ph=0;ph<px*py;ph++){const ox=(ph%px)*16,oy=Math.floor(ph/px)*16;for(let b=0;b<16;b++){const m=TMASK[b];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const k=m[y*16+x];if(!k)continue;
+  const si=((oy+y)*W+ox+x)*4,di=((ph*16+y)*256+b*16+x)*4,f=k===1?.68:1;D[di]=S[si]*f;D[di+1]=S[si+1]*f;D[di+2]=S[si+2]*f;D[di+3]=255}}}
+ g.putImageData(O,0,0);return{img:c,tex:{px,py}}}
+const mod=(a,n)=>((a%n)+n)%n;
+function drawTerTile(g,t,b,cx,cy,X,Y){if(t.tex){const ph=mod(cy,t.tex.py)*t.tex.px+mod(cx,t.tex.px);g.drawImage(t.img,b*T,ph*T,T,T,X,Y,T,T)}else g.drawImage(t.img,(b%4)*T,(b>>2)*T,T,T,X,Y,T,T)}
+function fullTile(g,id,X,Y,cx=Math.floor(X/T),cy=Math.floor(Y/T)){const t=TER.get(id);if(!t)return;if(t.base)g.drawImage(t.img,0,0,T,T,X,Y,T,T);else{if(t.hub&&TER.has(t.hub))fullTile(g,t.hub,X,Y,cx,cy);drawTerTile(g,t,15,cx,cy,X,Y)}}
+function drawCell(cx,cy){
+ const c=[terAt(cx,cy),terAt(cx+1,cy),terAt(cx,cy+1),terAt(cx+1,cy+1)],X=cx*T,Y=cy*T;
+ let base=c.find(id=>TER.get(id)?.base);if(!base)base=ORDER.find(id=>c.includes(id))||'grama';
+ fullTile(tx,base,X,Y,cx,cy);
+ for(const id of ORDER){if(!c.includes(id)||id===base)continue;const t=TER.get(id);
+  const b=(c[0]===id?8:0)|(c[1]===id?4:0)|(c[2]===id?2:0)|(c[3]===id?1:0);drawTerTile(tx,t,b,cx,cy,X,Y)}
+ for(const id of new Set(c))if(!TER.has(id)){tx.fillStyle='#ff00ff';tx.fillRect(X,Y,T,T)}
+ const f=faceAt(cx,cy);if(f)drawFace(cx,cy,f,X,Y);else heightDeco(cx,cy,X,Y)}
+/* ---------- height: plateaus, cliffs and stairs ---------- */
+const FB=2;  // blocos de penhasco por nível de altura
+const CLIFFS=[{id:'terra',name:'Terra',c:'#a28d7c'},{id:'cinza',name:'Pedra cinza',c:'#8e8c98'},{id:'arenito',name:'Arenito',c:'#d29a62'},{id:'vermelha',name:'Rocha vermelha',c:'#9d5c4c'},{id:'roxa',name:'Rocha roxa',c:'#71609a'},{id:'escura',name:'Rocha escura',c:'#5b5662'}];
+const rampOf=(h,F=[.5,.66,.82,1,1.13,1.27])=>{const n=parseInt(h.slice(1),16);return F.map(f=>[clamp((n>>16)*f,0,255)|0,clamp((n>>8&255)*f,0,255)|0,clamp((n&255)*f,0,255)|0])};
+const STONE=rampOf('#b4aca4');
+const hsh=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+const vn1=(x,s)=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return hsh(i,s)*(1-u)+hsh(i+1,s)*u};
+function ensureH(m){if(!m.hgt||m.hgt.length!==m.w*m.h)m.hgt=new Array(m.w*m.h).fill(0);if(!m.stairs)m.stairs=[];if(!m.cliff)m.cliff='terra';return m}
+const HH=(x,y)=>M.hgt[clamp(y,0,M.h-1)*M.w+clamp(x,0,M.w-1)];
+const stairSet=()=>{if(!M._ss)M._ss=new Set(M.stairs);return M._ss};
+const isStair=(x,y)=>stairSet().has(y*M.w+x);
+function faceAt(x,y){if(x<0||y<0||x>=M.w||y>=M.h)return null;const h0=HH(x,y);
+ for(let j=1;j<=3*FB+1;j++){if(y-j<0)return null;const h=HH(x,y-j);if(h===h0)continue;if(h<h0)return null;const D=(h-h0)*FB;return j<=D?{k:j-1,D,top:h,low:h0,ty:y-j}:null}return null}
+const AVG={};function avgCol(id){if(AVG[id])return AVG[id];const c=mk(T,T),x=c.getContext('2d');fullTile(x,id,0,0,0,0);const d=x.getImageData(0,0,T,T).data;let r=0,g_=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g_+=d[i+1];b+=d[i+2]}const n=d.length/4;
+ const h='#'+[r/n,g_/n,b/n].map(v=>(v|0).toString(16).padStart(2,'0')).join('');return AVG[id]=rampOf(h,[.45,.72,.9,1.08])}
+function rockCell(x,y){const sx=7.5,sy=5.5,gx=Math.floor(x/sx),gy=Math.floor(y/sy);let d1=1e9,d2=1e9,cx_=0,cy_=0,id=0;
+ for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const a=gx+k,b=gy+j,px=(a+.15+.7*hsh(a*7.3+b*13.1,31))*sx,py=(b+.15+.7*hsh(a*5.1+b*17.7,32))*sy,d=Math.hypot((x-px)/1.3,y-py);
+  if(d<d1){d2=d1;d1=d;cx_=px;cy_=py;id=hsh(a*3.7+b*9.9,33)}else if(d<d2)d2=d}return{e:d2-d1,dx:x-cx_,dy:y-cy_,id}}
+function drawFace(cx,cy,f,X,Y){const R=rampOf((CLIFFS.find(c=>c.id===M.cliff)||CLIFFS[0]).c,[.34,.5,.64,.79,.93,1.08]),top=avgCol(terAt(cx,f.ty+1)),st=isStair(cx,cy),H=f.D*T;
+ const lf=faceAt(cx-1,cy),rf=faceAt(cx+1,cy),lEnd=!lf||lf.top<f.top,rEnd=!rf||rf.top<f.top,lS=st&&!isStair(cx-1,cy),rS=st&&!isStair(cx+1,cy);
+ const im=tx.createImageData(T,T),D=im.data;
+ for(let py=0;py<T;py++)for(let px=0;px<T;px++){const x=X+px,kk=f.k*T+py;let c;
+  if(st){const r=kk%6;let t=r<2?4:r===2?3:r<5?2:1;if(hsh(x>>1,Math.floor(kk/6))<.08&&r<2)t--;if(kk>=H-2)t=1;c=STONE[t];
+   if((lS&&px<2)||(rS&&px>T-3))c=(lS&&px===0)||(rS&&px===T-1)?R[0]:R[2]}
+  else{const lip=2+Math.floor(vn1(x/3.2,20)*2.6),vh=vn1(x/2.2,21);
+   if(kk<lip)c=top[kk===0?3:2];else if(kk===lip)c=top[0];
+   else if(vh>.82&&kk<lip+Math.floor((vh-.82)*60))c=top[(kk+x)%3===0?2:1];
+   else if(kk===H-1)c=[40,30,38];
+   else{const q=rockCell(x,kk);let t;if(q.e<1.05)t=0;else{t=q.dy<-1.6?4:q.dy>1.7?2:3;if(q.dx<-2.6&&t<4)t++;if(q.id<.28)t--;else if(q.id>.85&&t<5)t++;if(kk>H*.62)t--;if(kk>=H-3)t--}c=R[clamp(t,0,5)]}
+   if((lEnd&&px===0)||(rEnd&&px===T-1))c=c.map(v=>v*.55|0)}
+  const i=(py*T+px)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+ tx.putImageData(im,X,Y)}
+function heightDeco(cx,cy,X,Y){
+ const fa=faceAt(cx,cy-1);if(fa&&fa.k===fa.D-1&&!isStair(cx,cy-1)){for(let i=0;i<4;i++){tx.fillStyle=`rgba(16,10,24,${[.3,.2,.12,.06][i]})`;tx.fillRect(X,Y+i,T,1)}}
+ const h=HH(cx,cy);if(!h)return;tx.fillStyle='rgba(18,12,26,.55)';
+ if(cy>0&&HH(cx,cy-1)<h&&!faceAt(cx,cy))tx.fillRect(X,Y,T,1);
+ if(cx>0&&HH(cx-1,cy)<h)tx.fillRect(X,Y,1,T);if(cx<M.w-1&&HH(cx+1,cy)<h)tx.fillRect(X+T-1,Y,1,T)}
+function redrawTerrain(){tc=mk(M.w*T,M.h*T);tx=tc.getContext('2d');for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)drawCell(x,y);need=1}
+function redrawAround(vx,vy,r,down=0){for(let y=vy-r-1;y<=vy+r+down;y++)for(let x=vx-r-1;x<=vx+r;x++)if(x>=0&&y>=0&&x<M.w&&y<M.h)drawCell(x,y);need=1}
+
+/* ---------- objects ---------- */
+const asset=o=>OBJ.get(o.a);
+const sc=o=>o.s||1;
+function objBox(o){const a=asset(o),k=sc(o);return a?{x:o.x-a.w*k/2,y:o.y-a.h*k,w:a.w*k,h:a.h*k}:{x:o.x-8,y:o.y-16,w:16,h:16}}
+function objCol(o){const a=asset(o);if(!a||a.flat||!a.col||o.nocol)return null;const k=sc(o),w=a.col[0]*k,h=a.col[1]*k;return{x:o.x-w/2,y:o.y-h,w,h}}
+function hitObj(o,wx,wy){const a=asset(o),b=objBox(o);if(wx<b.x||wy<b.y||wx>=b.x+b.w||wy>=b.y+b.h)return false;if(!a)return true;
+ let px=Math.floor((wx-b.x)/sc(o)),py=Math.floor((wy-b.y)/sc(o));if(o.flip)px=a.w-1-px;const al=a.custom?a.alpha:ATLA,W=a.custom?a.w:ATL.width,ox=a.custom?0:a.x,oy=a.custom?0:a.y;
+ return al[((oy+py)*W+ox+px)*4+3]>0}
+function drawObj(g,o,alpha=1){const a=asset(o);if(!a)return;const k=sc(o),W=Math.round(a.w*k),H=Math.round(a.h*k);g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=false;
+ if(o.flip){g.translate(Math.round(o.x),0);g.scale(-1,1);g.drawImage(a.img,a.x,a.y,a.w,a.h,Math.round(-W/2),Math.round(o.y-H),W,H)}
+ else g.drawImage(a.img,a.x,a.y,a.w,a.h,Math.round(o.x-W/2),Math.round(o.y-H),W,H);g.restore()}
+function allLights(){const L=[];if(M.lampsOn!==false)for(const o of M.objs)if(o.light&&!o.light.off)L.push({x:o.x+(o.flip?-o.light.dx:o.light.dx)*sc(o),y:o.y+o.light.dy*sc(o),c:o.light.c,r:o.light.r,i:o.light.i,f:o.light.f,s:o.id});for(const l of M.lights)L.push({...l,s:l.id});return L}
+
+/* ---------- view ---------- */
+const cv=$('#cv'),g=cv.getContext('2d'),lc=mk(8,8),lx=lc.getContext('2d');
+let hlv=1,cam={x:0,y:0,z:3},dpr=1,need=1,tool='terreno',brush=1,sel=null,pick={b:'ter',ter:'terra',obj:'arvore_carvalho',luz:'lampiao',cat:'Todos',s:1},hover=null,showGrid=true,showCol=false;
+let play=null;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));need=1}
+new ResizeObserver(resize).observe(cv);
+const toWorld=(px,py)=>[cam.x+px/cam.z,cam.y+py/cam.z];
+function flick(L,t){if(!L.f)return 1;const p=(L.s?.charCodeAt?.(0)||7)*1.7;return 1+.05*Math.sin(t*.011+p)+.035*Math.sin(t*.027+p*2.3)+.02*Math.sin(t*.061+p)}
+function lighting(t){
+ const k=M.amb.k;if(k<=0.01)return;
+ const s=dpr*cam.z,lw=Math.ceil(cv.width/2),lh=Math.ceil(cv.height/2);if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh}
+ const n=parseInt(M.amb.c.slice(1),16),ar=255+((n>>16)-255)*k,ag=255+((n>>8&255)-255)*k,ab=255+((n&255)-255)*k;
+ lx.globalCompositeOperation='source-over';lx.fillStyle=`rgb(${ar|0},${ag|0},${ab|0})`;lx.fillRect(0,0,lw,lh);lx.globalCompositeOperation='lighter';
+ const Ls=allLights();
+ for(const L of Ls){const fk=flick(L,t),r=L.r*fk*s/2,x=(L.x-cam.x)*s/2,y=(L.y-cam.y)*s/2;if(x<-r||y<-r||x>lw+r||y>lh+r)continue;
+  const gr=lx.createRadialGradient(x,y,0,x,y,r),i=L.i*fk;gr.addColorStop(0,hex2(L.c,Math.min(1,i)));gr.addColorStop(.3,hex2(L.c,Math.min(1,i*.8)));gr.addColorStop(.65,hex2(L.c,i*.32));gr.addColorStop(1,hex2(L.c,0));lx.fillStyle=gr;lx.fillRect(x-r,y-r,2*r,2*r)}
+ g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;g.globalCompositeOperation='multiply';g.drawImage(lc,0,0,cv.width,cv.height);
+ g.globalCompositeOperation='screen';
+ for(const L of Ls){const fk=flick(L,t),r=L.r*.32*fk*s,x=(L.x-cam.x)*s,y=(L.y-cam.y)*s;if(x<-r||y<-r||x>cv.width+r||y>cv.height+r)continue;
+  const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,hex2(L.c,.4*k*L.i));gr.addColorStop(1,hex2(L.c,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+ g.restore()}
+function draw(t){
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='#0d0b12';g.fillRect(0,0,cv.width,cv.height);
+ const s=dpr*cam.z;g.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);g.imageSmoothingEnabled=false;
+ g.drawImage(tc,0,0);
+ for(const o of M.objs)if(asset(o)?.flat)drawObj(g,o);
+ const list=M.objs.filter(o=>!asset(o)?.flat);if(play)list.push({pl:1,y:play.y,x:play.x});list.sort((a,b)=>a.y-b.y);
+ if(M.shadow!==false){g.fillStyle='rgba(10,6,20,.26)';for(const o of list){const a=o.pl?{w:22}:asset(o);if(!a||a.cat==='Construções'||a.noshadow)continue;const w=Math.min(20*(o.s||1),a.w*(o.s||1)*.36+2);g.beginPath();g.ellipse(o.x,o.y-1.5,w,Math.max(2.5,w*.34),0,0,7);g.fill()}}
+ for(const o of list){if(o.pl)drawPlayer(t);else drawObj(g,o,tool==='objeto'&&hover&&!play?1:1)}
+ if(!play){
+  if(showGrid&&cam.z>=2){g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1/cam.z;g.beginPath();const x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(M.w,Math.ceil((cam.x+cv.width/s)/T)),y1=Math.min(M.h,Math.ceil((cam.y+cv.height/s)/T));
+   for(let x=x0;x<=x1;x++){g.moveTo(x*T,y0*T);g.lineTo(x*T,y1*T)}for(let y=y0;y<=y1;y++){g.moveTo(x0*T,y*T);g.lineTo(x1*T,y*T)}g.stroke()}
+  if(tool==='altura'||tool==='escada'){const HC=[null,'rgba(80,170,255,.2)','rgba(255,200,80,.24)','rgba(255,90,130,.26)'];for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){const h=M.hgt[y*M.w+x];if(isStair(x,y)){g.fillStyle='rgba(63,214,181,.45)';g.fillRect(x*T,y*T,T,T)}else if(h&&!faceAt(x,y)){g.fillStyle=HC[h];g.fillRect(x*T,y*T,T,T)}}}
+  if(showCol||tool==='colisao'){g.fillStyle='rgba(255,60,90,.35)';for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(cellBlocked(x,y))g.fillRect(x*T,y*T,T,T);
+   g.strokeStyle='rgba(255,80,110,.9)';g.lineWidth=1/cam.z;for(const o of M.objs){const c=objCol(o);if(c)g.strokeRect(c.x,c.y,c.w,c.h)}}
+  if(sel){g.strokeStyle='#3fd6b5';g.lineWidth=1.5/cam.z;g.setLineDash([3/cam.z,2/cam.z]);const b=sel.k==='l'?{x:sel.x-7,y:sel.y-7,w:14,h:14}:objBox(sel);g.strokeRect(b.x-1,b.y-1,b.w+2,b.h+2);g.setLineDash([])}
+ }
+ g.setTransform(1,0,0,1,0,0);
+ if(M.amb.k>0.01&&(play||M.showLight!==false))lighting(t);
+ g.setTransform(s,0,0,s,-cam.x*s,-cam.y*s);
+ if(!play){
+  if(tool==='luz'||tool==='mover'||M.amb.k>0.01)for(const L of M.lights){g.fillStyle=L.c;g.strokeStyle='#000';g.lineWidth=1/cam.z;g.beginPath();g.arc(L.x,L.y,3.5,0,7);g.fill();g.stroke();
+   if(sel===L){g.strokeStyle=hex2(L.c,.7);g.setLineDash([4/cam.z,3/cam.z]);g.beginPath();g.arc(L.x,L.y,L.r*.7,0,7);g.stroke();g.setLineDash([])}}
+  if(hover){
+   if(tool==='objeto'){const a=OBJ.get(pick.obj);if(a)drawObj(g,{a:pick.obj,x:hover.sx,y:hover.sy,s:pick.s},.6)}
+   else if(tool==='terreno'||tool==='balde'){const vx=Math.round(hover.wx/T),vy=Math.round(hover.wy/T),r=tool==='balde'?0:brush-1;g.strokeStyle='#ffb347';g.lineWidth=1.5/cam.z;g.strokeRect((vx-r-.5)*T,(vy-r-.5)*T,(2*r+1)*T,(2*r+1)*T)}
+   else if(tool==='colisao'){g.strokeStyle='#ff5b6e';g.lineWidth=1.5/cam.z;g.strokeRect(Math.floor(hover.wx/T)*T,Math.floor(hover.wy/T)*T,T,T)}
+   else if(tool==='luz'){const L=LIGHTS.find(l=>l.id===pick.luz);g.strokeStyle=hex2(L.c,.8);g.lineWidth=1/cam.z;g.beginPath();g.arc(hover.sx,hover.sy,L.r*.7,0,7);g.stroke()}}
+  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1/cam.z;g.strokeRect(0,0,M.w*T,M.h*T)}
+}
+/* ---------- collision ---------- */
+const blockSet=()=>{if(!M._bs)M._bs=new Set(M.block);return M._bs};
+function cellBlocked(x,y,lv){if(blockSet().has(y*M.w+x))return true;
+ const f=faceAt(x,y);if(f){if(!isStair(x,y))return true;if(lv&&!lv.includes(f.low)&&!lv.includes(f.top))return true;return false}if(lv&&!lv.includes(HH(x,y)))return true;let n=0;for(const[a,b]of[[x,y],[x+1,y],[x+1,y+1],[x,y+1]])if(TER.get(terAt(a,b))?.walk===false)n++;return n>=2}
+function onBridge(x0,y0,x1,y1){for(const o of M.objs){const a=asset(o);if(!a?.bridge)continue;const b=objBox(o);if(x0>=b.x+b.w*.04&&x1<=b.x+b.w*.96&&y0>=b.y+b.h*.22&&y1<=b.y+b.h*.92)return true}return false}
+function levelsAt(x,y){const cx=Math.floor(x/T),cy=Math.floor((y-.5)/T),f=faceAt(cx,cy);if(f&&isStair(cx,cy))return[f.low,f.top];return[HH(cx,cy)]}
+function solidAt(x0,y0,x1,y1,lv){
+ if(x0<0||y0<0||x1>M.w*T||y1>M.h*T)return true;
+ if(!onBridge(x0,y0,x1,y1))for(let y=Math.floor(y0/T);y<=Math.floor((y1-.01)/T);y++)for(let x=Math.floor(x0/T);x<=Math.floor((x1-.01)/T);x++)if(cellBlocked(x,y,lv))return true;
+ for(const o of M.objs){const c=objCol(o);if(c&&x1>c.x&&x0<c.x+c.w&&y1>c.y&&y0<c.y+c.h)return true}return false}
+
+/* ---------- test character ---------- */
+let CH=null;
+async function loadChar(img,json){const i=await loadImg(img);if(!i)return false;const an={};for(const a of json.animations||[])an[a.key]={fr:a.frames.map(f=>json.frames[f.frame||f]?.frame).filter(Boolean),fps:a.frameRate||8};
+ const piv=json.meta?.pivot||{x:.5,y:.906},fs=json.meta?.frameSize||{w:64,h:64};CH={img:i,an,px:piv.x*fs.w,py:piv.y*fs.h};return true}
+function drawPlayer(t){if(!CH)return;const k=`${play.anim}_${play.dir}`,A=CH.an[k]||CH.an[`idle_${play.dir}`]||CH.an.idle_down;if(!A)return;const f=A.fr[Math.floor(play.f)%A.fr.length];
+ g.drawImage(CH.img,f.x,f.y,f.w,f.h,Math.round(play.x-CH.px),Math.round(play.y-CH.py),f.w,f.h)}
+const keys=new Set();
+function stepPlay(dt){const p=play;let dx=0,dy=0;if(keys.has('arrowleft')||keys.has('a'))dx--;if(keys.has('arrowright')||keys.has('d'))dx++;if(keys.has('arrowup')||keys.has('w'))dy--;if(keys.has('arrowdown')||keys.has('s'))dy++;
+ const run=keys.has('shift'),sp=(run?105:58)*dt/1000;
+ if(dx||dy){const l=Math.hypot(dx,dy);dx/=l;dy/=l;p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');p.anim=run?'run':'walk';
+  const nx=p.x+dx*sp,ny=p.y+dy*sp;if(!solidAt(nx-5,p.y-4,nx+5,p.y,p.lv))p.x=nx;if(!solidAt(p.x-5,ny-4,p.x+5,ny,p.lv))p.y=ny;p.lv=levelsAt(p.x,p.y)}else p.anim='idle';
+ const A=CH?.an[`${p.anim}_${p.dir}`];p.f+=(A?.fps||8)*dt/1000;
+ const s=dpr*cam.z;cam.x+=((p.x-cv.width/s/2)-cam.x)*Math.min(1,dt/120);cam.y+=((p.y-12-cv.height/s/2)-cam.y)*Math.min(1,dt/120)}
+
+/* ---------- loop ---------- */
+let lastT=performance.now();
+function loop(t){const dt=Math.min(50,t-lastT);lastT=t;if(play)stepPlay(dt);
+ const anim=play||(M.amb.k>0.01&&M.showLight!==false&&allLights().some(l=>l.f));if(need||anim){draw(t);need=0}requestAnimationFrame(loop)}
+
+/* ---------- undo ---------- */
+let undo=[],redo=[];
+const snapM=()=>JSON.stringify({...M,_bs:undefined,_ss:undefined});
+function commit(){undo.push(snapM());if(undo.length>80)undo.shift();redo=[]}
+function restore(s){const sl=sel?.id;M=ensureH(JSON.parse(s));M._bs=null;M._ss=null;sel=[...M.objs,...M.lights].find(o=>o.id===sl)||null;redrawTerrain();renderProp();save()}
+$('#bUndo').onclick=()=>{if(!undo.length)return;redo.push(snapM());restore(undo.pop())};
+$('#bRedo').onclick=()=>{if(!redo.length)return;undo.push(snapM());restore(redo.pop())};
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('editorMapas.v1',snapM())}catch(e){}},400);need=1}
+
+/* ---------- tools ---------- */
+const ICON={mover:'<path d="M5 3l14 8-6 1.5L10 19z"/>',mao:'<path d="M8 13V5.5a1.5 1.5 0 013 0V11M11 10V4.5a1.5 1.5 0 013 0V11M14 10.5V6a1.5 1.5 0 013 0v7a7 7 0 01-7 7h-.5A6.5 6.5 0 015 16l-1.6-3a1.4 1.4 0 012.3-1.5L8 14"/>',
+ terreno:'<path d="M4 20l5-9 4 6 3-4 4 7z"/><circle cx="17" cy="6" r="2"/>',balde:'<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14s2 2.5 2 4a2 2 0 01-4 0c0-1.5 2-4 2-4z"/>',
+ objeto:'<path d="M12 3l3 6h-2v3h4l-5 9-5-9h4V9H9z"/>',luz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
+ altura:'<path d="M3 20h18M5 20v-6h5v-4h5V6h4v14"/>',escada:'<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/>',colisao:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 4l16 16M20 4L4 20"/>',grade:'<path d="M4 9h16M4 15h16M9 4v16M15 4v16"/>',
+ borracha:'<path d="M15 4l5 5-9 9H6l-3-3z"/><path d="M11 18h9"/>'};
+const TOOLS=[['mover','Selecionar e mover (V)'],['mao','Mover a câmera (H) — ou arraste com o botão do meio / espaço'],['terreno','Pintar terreno (B) — botão direito pinta grama'],['balde','Balde: preencher área de terreno (G)'],['objeto','Colocar objeto (O) — Alt solta fora da grade'],['luz','Colocar luz (L)'],['colisao','Bloqueio extra: pinta onde não se anda (C)'],['altura','Terreno alto: penhasco e montanha (A) — botão direito volta ao chão'],['escada','Escada: clique num penhasco (E) — botão direito tira']];
+function renderTools(){$('#tools').innerHTML=TOOLS.map(([id,t])=>`<button data-t="${id}" class="${tool===id?'on':''}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24">${ICON[id]}</svg></button>`).join('')+
+ '<div class="sep"></div>'+[1,2,3].map(n=>`<button data-br="${n}" class="${brush===n?'on':''}" title="Pincel ${n}" aria-label="Tamanho do pincel ${n}">${n}</button>`).join('')+
+ (tool==='altura'?'<div class="sep"></div>'+[1,2,3].map(n=>`<button data-lv="${n}" class="${hlv===n?'on':''}" title="Altura ${n}" aria-label="Altura ${n}">▲${n}</button>`).join(''):'')+
+ `<div class="sep"></div><button data-tg="grade" class="${showGrid?'on':''}" title="Mostrar grade" aria-label="Mostrar grade"><svg viewBox="0 0 24 24">${ICON.grade}</svg></button><button data-tg="col" class="${showCol?'on':''}" title="Mostrar áreas bloqueadas" aria-label="Mostrar áreas bloqueadas"><svg viewBox="0 0 24 24">${ICON.colisao}</svg></button>`;
+ const H={mover:'Clique para escolher um objeto ou luz; arraste para mover; Delete apaga.',mao:'Arraste para mover a câmera. Roda do mouse dá zoom.',terreno:`Pintando: ${TER.get(pick.ter)?.name||''}. Botão direito pinta grama.`,balde:`Preenche a área com: ${TER.get(pick.ter)?.name||''}.`,objeto:`Colocando: ${OBJ.get(pick.obj)?.name||''}. Alt solta fora da grade.`,luz:`Colocando luz: ${LIGHTS.find(l=>l.id===pick.luz)?.name}.`,colisao:'Esquerdo bloqueia, direito libera. Água e objetos já bloqueiam sozinhos.',altura:`Pintando altura ${hlv}: o penhasco aparece sozinho embaixo. Botão direito volta ao chão. Escolha ▲1 ▲2 ▲3 na barra.`,escada:'Clique no paredão do penhasco para pôr uma escada (pincel 2 ou 3 = escada mais larga). Botão direito tira.'};
+ $('#hint').textContent=play?'WASD ou setas para andar · Shift corre · Esc ou P sai do teste':H[tool]}
+$('#tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){tool=b.dataset.t;if(tool!=='mover'){sel=null;renderProp()}}if(b.dataset.br)brush=+b.dataset.br;if(b.dataset.lv)hlv=+b.dataset.lv;if(b.dataset.tg==='grade')showGrid=!showGrid;if(b.dataset.tg==='col')showCol=!showCol;renderTools();need=1};
+
+function paintV(vx,vy,id,r){const k=palIdx(id);let ch=false;for(let y=vy-r;y<=vy+r;y++)for(let x=vx-r;x<=vx+r;x++){if(x<0||y<0||x>M.w||y>M.h)continue;const i=vi(x,y);if(M.v[i]!==k){M.v[i]=k;ch=true}}if(ch){redrawAround(vx,vy,r);M._bs=null}return ch}
+function fillV(vx,vy,id){if(vx<0||vy<0||vx>M.w||vy>M.h)return;const k=palIdx(id),from=M.v[vi(vx,vy)];if(from===k)return;const st=[[vx,vy]];
+ while(st.length){const[x,y]=st.pop();if(x<0||y<0||x>M.w||y>M.h)continue;const i=vi(x,y);if(M.v[i]!==from)continue;M.v[i]=k;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}redrawTerrain();M._bs=null}
+function hitAny(wx,wy){for(const L of M.lights)if(Math.hypot(L.x-wx,L.y-wy)<6/Math.min(cam.z,3)+3)return L;const sorted=[...M.objs].sort((a,b)=>(asset(b)?.flat?0:b.y)-(asset(a)?.flat?0:a.y)||(asset(a)?.flat?1:-1));for(const o of sorted)if(!asset(o)?.flat&&hitObj(o,wx,wy))return o;for(const o of sorted)if(asset(o)?.flat&&hitObj(o,wx,wy))return o;return null}
+let drag=null,space=false;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const[wx,wy]=toWorld(e.offsetX,e.offsetY);
+ if(play)return;
+ if(e.button===1||space||tool==='mao'){drag={pan:1,x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};return}
+ const right=e.button===2;
+ if(tool==='terreno'){commit();paintV(Math.round(wx/T),Math.round(wy/T),right?M.pal[0]==='madeira'?'madeira':'grama':pick.ter,brush-1);drag={paint:right?'base':'ter'};save()}
+ else if(tool==='balde'){commit();fillV(Math.round(wx/T),Math.round(wy/T),right?'grama':pick.ter);save()}
+ else if(tool==='colisao'){commit();setBlock(wx,wy,!right);drag={blk:!right};save()}
+ else if(tool==='altura'){commit();paintH(Math.floor(wx/T),Math.floor(wy/T),right?0:hlv,brush-1);drag={hgt:right?0:hlv};save()}
+ else if(tool==='escada'){commit();setStair(Math.floor(wx/T),Math.floor(wy/T),!right,brush-1);drag={stair:!right};save()}
+ else if(tool==='objeto'){if(right){const h=hitAny(wx,wy);if(h&&h.k!=='l'){commit();M.objs=M.objs.filter(o=>o!==h);save()}return}
+  const a=OBJ.get(pick.obj);if(!a)return;commit();const o={k:'o',id:uid(),a:a.id,x:hover.sx,y:hover.sy,flip:false};if(pick.s&&pick.s!==1)o.s=pick.s;if(a.light)o.light={...a.light};M.objs.push(o);save()}
+ else if(tool==='luz'){if(right){const h=hitAny(wx,wy);if(h&&h.k==='l'){commit();M.lights=M.lights.filter(l=>l!==h);save()}return}
+  const L=LIGHTS.find(l=>l.id===pick.luz);commit();const l={k:'l',id:uid(),x:Math.round(wx),y:Math.round(wy),c:L.c,r:L.r,i:L.i,f:L.f};M.lights.push(l);sel=l;renderProp();save()}
+ else if(tool==='mover'){const h=hitAny(wx,wy);sel=h;renderProp();if(h){commit();drag={mv:h,dx:wx-h.x,dy:wy-h.y,moved:false};if(window.innerWidth>900)showTab('prop')}need=1}});
+function paintH(cx,cy,lv,r){let ch=false;for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<0||y<0||x>=M.w||y>=M.h)continue;const i=y*M.w+x;if(M.hgt[i]!==lv){M.hgt[i]=lv;ch=true}}
+ if(ch){M._bs=null;const ok=M.stairs.filter(k=>faceAt(k%M.w,Math.floor(k/M.w)));if(ok.length!==M.stairs.length){M.stairs=ok;M._ss=null}redrawAround(cx,cy,r+1,3*FB+2)}}
+function setStair(cx,cy,on,r){const S_=stairSet();let ch=false;for(let x=cx-r;x<=cx+r;x++){const f=faceAt(x,cy);if(!f)continue;for(let y=f.ty+1;y<=f.ty+f.D;y++){const k=y*M.w+x;if(on&&!S_.has(k)){S_.add(k);ch=true}if(!on&&S_.has(k)){S_.delete(k);ch=true}}}
+ if(ch){M.stairs=[...S_];redrawAround(cx,cy,r+1,3*FB+2)}else if(on)toast('A escada vai no paredão do penhasco (a parte de pedra).')}
+function setBlock(wx,wy,on){const x=Math.floor(wx/T),y=Math.floor(wy/T);if(x<0||y<0||x>=M.w||y>=M.h)return;const s=new Set(M.block),k=y*M.w+x;on?s.add(k):s.delete(k);M.block=[...s];M._bs=null;need=1}
+cv.addEventListener('pointermove',e=>{const[wx,wy]=toWorld(e.offsetX,e.offsetY);const snap=!e.altKey;
+ hover={wx,wy,sx:snap?Math.round(wx/8)*8:Math.round(wx),sy:snap?Math.round(wy/8)*8:Math.round(wy)};$('#pos').textContent=`${Math.floor(wx/T)}, ${Math.floor(wy/T)} · ${Math.round(cam.z*100)}%`;need=1;
+ if(!drag)return;
+ if(drag.pan){cam.x=drag.cx-(e.clientX-drag.x)/cam.z;cam.y=drag.cy-(e.clientY-drag.y)/cam.z;return}
+ if(drag.paint){paintV(Math.round(wx/T),Math.round(wy/T),drag.paint==='base'?(M.pal[0]==='madeira'?'madeira':'grama'):pick.ter,brush-1)}
+ if(drag.blk!==undefined)setBlock(wx,wy,drag.blk);
+ if(drag.hgt!==undefined)paintH(Math.floor(wx/T),Math.floor(wy/T),drag.hgt,brush-1);
+ if(drag.stair!==undefined)setStair(Math.floor(wx/T),Math.floor(wy/T),drag.stair,brush-1);
+ if(drag.mv){const o=drag.mv;o.x=snap?Math.round((wx-drag.dx)/8)*8:Math.round(wx-drag.dx);o.y=snap?Math.round((wy-drag.dy)/8)*8:Math.round(wy-drag.dy);drag.moved=true;renderPropPos()}});
+cv.addEventListener('pointerup',()=>{if(drag&&(drag.paint||drag.blk!==undefined||drag.hgt!==undefined||drag.stair!==undefined||drag.mv))save();if(drag?.mv&&!drag.moved)undo.pop();drag=null});
+cv.addEventListener('pointerleave',()=>{hover=null;need=1});
+cv.addEventListener('wheel',e=>{e.preventDefault();const[wx,wy]=toWorld(e.offsetX,e.offsetY);setZoom(cam.z*(e.deltaY<0?1.25:.8),wx,wy,e.offsetX,e.offsetY)},{passive:false});
+function setZoom(z,wx,wy,px,py){z=clamp(z,.75,10);if(wx===undefined){const r=cv.getBoundingClientRect();px=r.width/2;py=r.height/2;[wx,wy]=toWorld(px,py)}cam.z=z;cam.x=wx-px/z;cam.y=wy-py/z;need=1}
+$('#zIn').onclick=()=>setZoom(cam.z*1.25);$('#zOut').onclick=()=>setZoom(cam.z*.8);
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const k=e.key.toLowerCase();
+ if(play){keys.add(k);if(k==='escape'||k==='p')stopPlay();if(k.startsWith('arrow')||k===' ')e.preventDefault();return}
+ if(k===' '){space=true;e.preventDefault()}
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();$(e.shiftKey?'#bRedo':'#bUndo').click();return}
+ if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();$('#bRedo').click();return}
+ if((k==='delete'||k==='backspace')&&sel){commit();delSel();return}
+ if((e.ctrlKey||e.metaKey)&&k==='d'&&sel){e.preventDefault();dupSel();return}
+ if((k==='['||k===']')&&sel&&sel.k!=='l'){commit();setSize(sc(sel)+(k===']'?.25:-.25),false);return}
+ const map={v:'mover',h:'mao',b:'terreno',g:'balde',o:'objeto',l:'luz',c:'colisao',a:'altura',e:'escada'};if(map[k]&&!e.ctrlKey&&!e.metaKey){tool=map[k];renderTools();need=1}
+ if(k==='p')startPlay();if(['1','2','3'].includes(k)){brush=+k;renderTools()}});
+addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.key===' ')space=false});
+addEventListener('blur',()=>keys.clear());
+function setSize(v,rerender){if(!sel||sel.k==='l')return;v=clamp(Math.round(v*4)/4,.25,4);if(v===1)delete sel.s;else sel.s=v;pick.s=v;
+ const r=$('#ps'),t=$('#psv');if(rerender||!r)renderProp();else{r.value=v;t.textContent=Math.round(v*100)+'%';$$('[data-sz]').forEach(b=>b.classList.toggle('on',+b.dataset.sz===v))}save()}
+function delSel(){M.objs=M.objs.filter(o=>o!==sel);M.lights=M.lights.filter(l=>l!==sel);sel=null;renderProp();save()}
+function dupSel(){commit();const c=JSON.parse(JSON.stringify(sel));c.id=uid();c.x+=16;(c.k==='l'?M.lights:M.objs).push(c);sel=c;renderProp();save()}
+
+/* ---------- play test ---------- */
+function startPlay(){if(play)return;const r=cv.getBoundingClientRect(),[wx,wy]=toWorld(r.width/2,r.height/2);let x=M.spawn?.x??wx,y=M.spawn?.y??wy;
+ for(let i=0;i<400&&solidAt(x-5,y-4,x+5,y,levelsAt(x,y));i++){x+=((i*7)%33)-16;y+=((i*13)%33)-16}
+ play={x:clamp(x,8,M.w*T-8),y:clamp(y,8,M.h*T-2),dir:'down',anim:'idle',f:0};play.lv=levelsAt(play.x,play.y);sel=null;renderProp();cam.z=Math.max(cam.z,3);$('#bPlay').textContent='■ Parar teste';$('#bPlay').classList.remove('pri');renderTools();cv.focus?.()}
+function stopPlay(){play=null;keys.clear();$('#bPlay').textContent='▶ Testar andando';$('#bPlay').classList.add('pri');renderTools();need=1}
+$('#bPlay').onclick=()=>play?stopPlay():startPlay();
+
+/* ---------- side panels ---------- */
+function showTab(id){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));$$('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+id))}
+$('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
+function thumb(c,draw){const x=c.getContext('2d');x.imageSmoothingEnabled=false;draw(x)}
+function renderBank(){
+ const q=$('#q').value.trim().toLowerCase(),b=pick.b;
+ $$('#btabs button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+ $('#ocats').innerHTML=b==='obj'?CATS.map(c=>`<button data-c="${c}" class="${pick.cat===c?'on':''}">${c}</button>`).join(''):'';
+ let items=[];
+ if(b==='ter')items=[...TER.values()].map(t=>({id:t.id,name:t.name+(t.walk===false?' (bloqueia)':''),on:pick.ter===t.id,t}));
+ if(b==='obj')items=[...OBJ.values()].filter(o=>pick.cat==='Todos'||(pick.cat==='Minhas'?o.custom:o.cat===pick.cat)).map(o=>({id:o.id,name:o.name,on:pick.obj===o.id,o}));
+ if(b==='luz')items=LIGHTS.map(l=>({id:l.id,name:l.name,on:pick.luz===l.id,l}));
+ items=items.filter(i=>!q||i.name.toLowerCase().includes(q));
+ $('#items').innerHTML=items.map(i=>`<button class="item ${i.on?'on':''}" data-i="${esc(i.id)}" title="${esc(i.name)}"><canvas width="52" height="52"></canvas><span>${esc(i.name)}</span></button>`).join('')||'<p class="note">Nada encontrado.</p>';
+ $$('#items canvas').forEach((c,k)=>{const it=items[k];thumb(c,x=>{
+  if(it.t){for(let i=0;i<3;i++)for(let j=0;j<3;j++)fullTile(x,it.id,i*T+2,j*T+2)}
+  if(it.o){const o=it.o,s=Math.min(48/o.w,48/o.h,2);x.drawImage(o.img,o.x,o.y,o.w,o.h,26-o.w*s/2,50-o.h*s,o.w*s,o.h*s)}
+  if(it.l){const gr=x.createRadialGradient(26,26,0,26,26,24);gr.addColorStop(0,'#fff');gr.addColorStop(.25,it.l.c);gr.addColorStop(1,hex2(it.l.c,0));x.fillStyle='#120f18';x.fillRect(0,0,52,52);x.fillStyle=gr;x.fillRect(0,0,52,52)}})});
+ const ownT=b==='ter'&&TER.get(pick.ter)?.custom?TER.get(pick.ter):null;
+ if(ownT){$('#ownAct').innerHTML=`<div style="width:100%"><div class="field"><label for="otn">Nome</label><input id="otn" value="${esc(ownT.name)}"></div><div class="row"><label><input type="checkbox" id="otw" ${ownT.walk!==false?'checked':''}> Dá para andar em cima</label><button id="bDelOwnT">Apagar do banco</button></div></div>`;
+  const upd=async ch=>{Object.assign(ownT,ch);const all=db?await dbAll():[];const r=all.find(x=>x.id===ownT.id);if(r){Object.assign(r,ch);await dbPut(r)}M._bs=null;need=1};
+  $('#otn').onchange=async e=>{await upd({name:e.target.value.trim()||ownT.name});renderBank()};$('#otw').onchange=e=>upd({walk:e.target.checked});
+  $('#bDelOwnT').onclick=async()=>{const k=M.pal.indexOf(ownT.id),n=k<0?0:M.v.filter(v=>v===k).length;if(n&&!confirm(`“${ownT.name}” está pintado no mapa. Apagar do banco e trocar por grama?`))return;
+   if(n){commit();const g0=palIdx('grama');M.v=M.v.map(v=>v===k?g0:v)}await dbDel(ownT.id);TER.delete(ownT.id);refreshOrder();pick.ter='terra';redrawTerrain();save();renderBank();toast('Terreno apagado do banco.')}}
+ else{const own=b==='obj'&&OBJ.get(pick.obj)?.custom?OBJ.get(pick.obj):null;$('#ownAct').innerHTML=own?`<button id="bDelOwn">Apagar “${esc(own.name)}” do banco</button>`:'';
+ if(own)$('#bDelOwn').onclick=async()=>{const n=M.objs.filter(o=>o.a===own.id).length;if(n&&!confirm(`“${own.name}” está ${n} vez(es) no mapa. Apagar do banco e do mapa?`))return;if(n){commit();M.objs=M.objs.filter(o=>o.a!==own.id);save()}await dbDel(own.id);OBJ.delete(own.id);pick.obj='arvore_carvalho';renderBank();toast('Peça apagada do banco.')};}
+ $('#bankNote').textContent=b==='ter'?'Pinte com o terreno escolhido; as bordas se encaixam sozinhas. Grama é a base de tudo lá fora; Piso de madeira é a base dos interiores. Para usar suas texturas (16, 32 ou 64 px), arraste os PNGs para a tela: as bordas são criadas sozinhas.':b==='obj'?'Objetos em pé ficam na frente ou atrás do personagem conforme a altura do pé. Postes, tochas, fogueira, lareira e janelas já vêm com luz. Para adicionar peças suas, arraste PNGs ou o zip exportado do PixelLab para a tela.':'Luzes soltas servem para luar, magia, neon, brilho de janelas e onde não há objeto.'}
+$('#btabs').onclick=e=>{const x=e.target.closest('[data-b]');if(x){pick.b=x.dataset.b;renderBank()}};
+$('#ocats').onclick=e=>{const x=e.target.closest('[data-c]');if(x){pick.cat=x.dataset.c;renderBank()}};
+$('#q').oninput=renderBank;
+$('#items').onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;const id=x.dataset.i;
+ if(pick.b==='ter'){pick.ter=id;if(tool!=='balde')tool='terreno'}if(pick.b==='obj'){pick.obj=id;pick.s=1;tool='objeto'}if(pick.b==='luz'){pick.luz=id;tool='luz'}renderBank();renderTools();need=1};
+function renderPropPos(){const x=$('#px'),y=$('#py');if(x&&sel){x.value=sel.x;y.value=sel.y}}
+function lightFields(L,prefix){return`<div class="field"><label for="lc">Cor da luz</label><input type="color" id="lc" value="${L.c}"></div>
+ <div class="field"><label for="lr">Alcance</label><input type="range" id="lr" min="20" max="320" step="5" value="${L.r}"></div>
+ <div class="field"><label for="li">Força</label><input type="range" id="li" min=".1" max="1.5" step=".05" value="${L.i}"></div>
+ <div class="row"><label><input type="checkbox" id="lf" ${L.f?'checked':''}> Tremular (fogo, vela)</label></div>`}
+function renderProp(){const p=$('#p-prop');
+ if(!sel){p.innerHTML='<h2>Nada selecionado</h2><p class="note">Use a ferramenta Selecionar (V) e clique num objeto ou numa luz para editar posição, espelhar, colisão e a luz dele.</p>';return}
+ if(sel.k==='l'){p.innerHTML=`<h2>Luz solta</h2><div class="field"><label>Posição</label><div class="row" style="margin:0"><input id="px" type="number" style="width:80px" value="${sel.x}" aria-label="X"><input id="py" type="number" style="width:80px" value="${sel.y}" aria-label="Y"></div></div>${lightFields(sel)}<div class="row"><button id="pDup">Duplicar</button><button id="pDel">Apagar</button></div>`}
+ else{const a=asset(sel),L=sel.light;p.innerHTML=`<h2>${esc(a?.name||sel.a)}</h2><div class="field"><label>Posição do pé</label><div class="row" style="margin:0"><input id="px" type="number" style="width:80px" value="${sel.x}" aria-label="X"><input id="py" type="number" style="width:80px" value="${sel.y}" aria-label="Y"></div></div>
+  <div class="field"><label for="ps">Tamanho</label><div class="row" style="margin:0;flex-wrap:nowrap"><input type="range" id="ps" min="0.25" max="4" step="0.25" value="${sc(sel)}" style="flex:1"><output id="psv" style="width:48px;text-align:right">${Math.round(sc(sel)*100)}%</output></div></div>
+  <div class="cats">${[.5,1,1.5,2,3].map(v=>`<button data-sz="${v}" class="${sc(sel)===v?'on':''}">${v*100}%</button>`).join('')}</div>
+  <p class="note" style="margin-top:0">100%, 200% e 300% mantêm os pixels certinhos; os outros tamanhos deixam alguns pixels mais largos que outros. Atalho: [ e ] diminuem e aumentam.</p>
+  <div class="row"><label><input type="checkbox" id="pf" ${sel.flip?'checked':''}> Espelhar</label>${a?.col?`<label><input type="checkbox" id="pc" ${sel.nocol?'':'checked'}> Bloqueia a passagem</label>`:''}</div>
+  <h2>Luz do objeto</h2><div class="row"><label><input type="checkbox" id="pl" ${L&&!L.off?'checked':''}> Acesa</label></div>${L&&!L.off?lightFields(L):''}
+  <div class="row"><button id="pDup">Duplicar</button><button id="pDel">Apagar</button><button id="pFront">Para a frente</button></div>`}
+ const L=sel.k==='l'?sel:sel.light;
+ const on=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn)};
+ on('#px','change',e=>{commit();sel.x=+e.target.value;save()});on('#py','change',e=>{commit();sel.y=+e.target.value;save()});
+ on('#pf','change',e=>{commit();sel.flip=e.target.checked;save()});on('#pc','change',e=>{commit();sel.nocol=!e.target.checked;save()});
+ on('#pl','change',e=>{commit();const a=asset(sel);if(e.target.checked){sel.light=sel.light?{...sel.light,off:false}:{dx:0,dy:-(a?.h||16)*.7|0,...(a?.light||{}),c:a?.light?.c||'#ffbf66',r:a?.light?.r||90,i:.9,f:0,off:false}}else if(sel.light)sel.light.off=true;renderProp();save()});
+ if(L){on('#lc','input',e=>{L.c=e.target.value;need=1;save()});on('#lr','input',e=>{L.r=+e.target.value;need=1;save()});on('#li','input',e=>{L.i=+e.target.value;need=1;save()});on('#lf','change',e=>{L.f=e.target.checked?1:0;save()});
+  for(const id of['#lc','#lr','#li'])on(id,'pointerdown',()=>commit())}
+ on('#ps','pointerdown',()=>commit());on('#ps','keydown',()=>commit());
+ on('#ps','input',e=>{setSize(+e.target.value,false)});
+ p.querySelectorAll('[data-sz]').forEach(b=>b.addEventListener('click',()=>{commit();setSize(+b.dataset.sz,true)}));
+ on('#pDel','click',()=>{commit();delSel()});on('#pDup','click',dupSel);
+ on('#pFront','click',()=>{commit();M.objs=M.objs.filter(o=>o!==sel);M.objs.push(sel);save()})}
+function renderAmb(){$('#ambs').innerHTML=AMBS.map(a=>`<button data-a="${a.id}" class="${M.amb.p===a.id?'on':''}">${a.name}</button>`).join('');$('#ambK').value=M.amb.k;$('#ambC').value=M.amb.c;
+ $('#showLight').checked=M.showLight!==false;$('#showShadow').checked=M.shadow!==false;$('#lampsOn').checked=M.lampsOn!==false}
+$('#ambs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=AMBS.find(x=>x.id===b.dataset.a);commit();M.amb={p:a.id,c:a.c,k:a.k};renderAmb();save()};
+$('#ambK').oninput=e=>{M.amb.k=+e.target.value;save()};$('#ambC').oninput=e=>{M.amb.c=e.target.value;save()};
+$('#showLight').onchange=e=>{M.showLight=e.target.checked;save()};$('#showShadow').onchange=e=>{M.shadow=e.target.checked;save()};$('#lampsOn').onchange=e=>{M.lampsOn=e.target.checked;save()};
+$('#mname').onchange=e=>{M.name=e.target.value;save()};
+function renderFile(){$('#mw').value=M.w;$('#mh').value=M.h;$('#mname').value=M.name;$('#mcliff').innerHTML=CLIFFS.map(c=>`<option value="${c.id}" ${M.cliff===c.id?'selected':''}>${c.name}</option>`).join('')}
+$('#mcliff').onchange=e=>{commit();M.cliff=e.target.value;redrawTerrain();save()};
+
+/* ---------- map size, new, sample ---------- */
+function resizeMap(w,h){commit();const o=M,n={...o,w,h,v:new Array((w+1)*(h+1)).fill(0)};for(let y=0;y<=h;y++)for(let x=0;x<=w;x++)n.v[y*(w+1)+x]=x<=o.w&&y<=o.h?o.v[y*(o.w+1)+x]:0;
+ n.block=o.block.map(k=>[k%o.w,Math.floor(k/o.w)]).filter(([x,y])=>x<w&&y<h).map(([x,y])=>y*w+x);
+ n.hgt=new Array(w*h).fill(0);for(let y=0;y<Math.min(h,o.h);y++)for(let x=0;x<Math.min(w,o.w);x++)n.hgt[y*w+x]=o.hgt[y*o.w+x];
+ n.stairs=o.stairs.map(k=>[k%o.w,Math.floor(k/o.w)]).filter(([x,y])=>x<w&&y<h).map(([x,y])=>y*w+x);M=n;M._ss=null;M._bs=null;redrawTerrain();renderFile();save()}
+$('#bResize').onclick=()=>resizeMap(clamp(+$('#mw').value|0,8,200),clamp(+$('#mh').value|0,8,200));
+$('#bNew').onclick=()=>{commit();M=blank(clamp(+$('#mw').value|0||48,8,200),clamp(+$('#mh').value|0||32,8,200));sel=null;fitView();redrawTerrain();renderAll();save()};
+$$('[data-ex]').forEach(b=>b.onclick=()=>{commit();M=ensureH(({vila:sample,deserto:sampleDeserto,mina:sampleMina})[b.dataset.ex]());M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll();save()});
+function builder(w,h,base){const m=blank(w,h);const P=id=>{let i=m.pal.indexOf(id);if(i<0){m.pal.push(id);i=m.pal.length-1}return i};
+ const set=(x,y,id)=>{if(x>=0&&y>=0&&x<=w&&y<=h)m.v[y*(w+1)+x]=P(id)};if(base)for(let y=0;y<=h;y++)for(let x=0;x<=w;x++)set(x,y,base);
+ const rect=(x0,y0,x1,y1,id)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,id)};
+ const ell=(cx,cy,rx,ry,id)=>{for(let y=0;y<=h;y++)for(let x=0;x<=w;x++)if((x-cx)**2/rx**2+(y-cy)**2/ry**2<1)set(x,y,id)};
+ const hg=(x0,y0,x1,y1,lv)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(x>=0&&y>=0&&x<w&&y<h)m.hgt[y*w+x]=lv};
+ const st=(x0,x1,y0,y1)=>{for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)m.stairs.push(y*w+x)};
+ const o=(a,x,y,f,sc_)=>{const b=OBJ.get(a);if(!b)return;const it={k:'o',id:uid(),a,x,y,flip:!!f};if(sc_)it.s=sc_;if(b.light)it.light={...b.light};m.objs.push(it)};
+ return{m,set,rect,ell,hg,st,o}}
+function sampleDeserto(){const{m,rect,ell,hg,st,o}=builder(48,32,'deserto');m.name='Feira do deserto';m.cliff='arenito';m.amb={p:'tarde',c:'#f0a070',k:.35};
+ rect(14,12,34,22,'arenito');rect(22,22,26,32,'arenito');rect(0,16,14,18,'arenito');ell(40,26,5,3,'terra_vermelha');
+ hg(0,0,47,7,1);hg(30,0,47,3,2);st(22,23,8,9);st(38,39,4,5);
+ o('casa_adobe',96,96);o('casa_adobe',200,104,1);o('casa_adobe',400,52);o('muro_arenito',640,40);o('muro_arenito',704,40);
+ o('barraca_tecido',264,248);o('barraca_tecido',488,248,1);o('barraca_tecido',264,344);o('caixotes_tapete',320,232);o('jarros_barro',440,240);o('jarros_barro',232,352);o('bau_madeira',536,336);
+ o('cordao_lanternas',336,208);o('cordao_lanternas',448,208);o('cordao_lanternas',392,368);o('lanterna_pendurada',224,200);o('lanterna_pendurada',568,200);
+ o('estandarte',392,232);o('catavento',120,256);o('canos_metal',600,120);o('canos_metal',664,120);
+ for(const[x,y]of[[40,232],[608,328],[700,200],[60,440],[720,470]])o('palmeira',x,y);for(const[x,y]of[[160,440],[560,460],[740,300],[90,330]])o('cacto',x,y);
+ for(const[x,y]of[[300,450],[480,470],[690,380],[30,380]])o('arbusto_seco',x,y);o('pinaculo_rocha',650,250);o('pedregulho_vermelho',600,420);
+ m.spawn={x:384,y:300};return m}
+function sampleMina(){const{m,rect,ell,hg,st,o}=builder(48,32,'musgo_roxo');m.name='Mina de cristal';m.cliff='roxa';m.amb={p:'noite',c:'#3a2c70',k:.8};
+ rect(18,10,30,32,'pedra_roxa');rect(0,20,48,22,'pedra_roxa');ell(12,8,6,4,'pedra_roxa');
+ hg(0,0,15,8,1);hg(32,0,47,9,1);hg(38,0,47,4,2);st(8,9,9,10);st(36,37,10,11);st(42,43,5,6);
+ o('perfuratriz',184,140);o('minerio_brilhante',600,90);o('cristal_grande',720,60);o('cristais_roxos',680,120);o('cristais_roxos',140,300);o('cristais_roxos',560,440);
+ o('casa_mineiro',120,460);o('casa_mineiro',640,470,1);o('carrinho_mina',360,300);o('barris_metal',260,180);o('barris_metal',560,200);o('antena',300,120);
+ for(const[x,y]of[[280,330],[488,330],[280,440],[488,440],[384,230]])o('poste_neon',x,y);for(const[x,y]of[[120,150],[600,170],[700,170]])o('tochas_cristal',x,y);
+ for(const[x,y]of[[60,370],[220,500],[430,180],[520,500],[740,380],[30,260],[760,260]])o('planta_brilhante',x,y);o('gerador_sucata',420,120);o('pedregulho_vermelho',60,420);
+ m.lights=[{k:'l',id:uid(),x:384,y:400,c:'#8f7bff',r:200,i:.45,f:0}];m.spawn={x:384,y:380};return m}
+function fitView(){const r=cv.getBoundingClientRect();cam.z=clamp(Math.min(r.width/(M.w*T),r.height/(M.h*T))*1.6,1,4);cam.x=M.w*T/2-r.width/cam.z/2;cam.y=M.h*T/2-r.height/cam.z/2;need=1}
+function sample(){
+ const w=64,h=40,m=blank(w,h);m.name='Vila da colina';m.amb={p:'noite',c:'#2c3a78',k:.78};
+ const P=id=>{let i=m.pal.indexOf(id);if(i<0){m.pal.push(id);i=m.pal.length-1}return i};
+ const set=(x,y,id)=>{if(x>=0&&y>=0&&x<=w&&y<=h)m.v[y*(w+1)+x]=P(id)};
+ const rect=(x0,y0,x1,y1,id)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,id)};
+ rect(0,19,64,21,'terra');rect(30,0,32,40,'terra');rect(24,14,38,26,'pedra');
+ for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){if((x-10)**2/52+(y-32)**2/26<1)set(x,y,'areia');if((x-10)**2/30+(y-32)**2/14<1)set(x,y,'agua');if((x-54)**2/20+(y-8)**2/10<1)set(x,y,'flores');if((x-52)**2/18+(y-33)**2/9<1)set(x,y,'areia')}
+ for(let y=0;y<=10;y++)for(let x=42;x<64;x++)m.hgt[y*w+x]=1;for(let y=0;y<=4;y++)for(let x=50;x<64;x++)m.hgt[y*w+x]=2;
+ for(const x of[46,47])for(const y of[11,12])m.stairs.push(y*w+x);for(const x of[55,56])for(const y of[5,6])m.stairs.push(y*w+x);m.cliff='terra';
+ const O=[];const o=(a,x,y,f)=>{const b=OBJ.get(a);if(!b)return;const it={k:'o',id:uid(),a,x,y,flip:!!f};if(b.light)it.light={...b.light};O.push(it)};
+ o('taverna',448,200);o('casa_chale',360,200);o('casa_loja',600,200);o('casa_chale',600,400,1);o('poco',496,352);o('barraca',408,400);
+ for(const[x,y]of[[392,296],[528,296],[392,440],[528,440],[200,312],[760,312]])o('poste_rua',x,y);
+ o('tocha',724,170);o('tocha',788,170);o('tocha',868,74);o('tocha',924,74);
+ o('fogueira',160,240);o('tronco',128,232);o('tronco',196,252,1);o('placa',448,328);
+ for(const[x,y]of[[40,80],[90,40],[150,110],[60,170],[1000,64],[1000,280],[880,60],[940,560],[1010,470],[700,600],[260,620],[80,600]])o(x%3?'arvore_carvalho':'arvore_pinheiro',x,y);
+ for(const[x,y]of[[230,90],[270,150],[780,520],[820,560],[300,520]])o('arbusto',x,y);
+ for(const[x,y]of[[120,420],[250,470],[860,160],[720,90]])o('rocha_grande',x,y);
+ for(const[x,y]of[[300,260],[640,280],[700,470],[330,560],[880,300],[180,380]])o('tufo_grama',x,y);
+ for(const[x,y]of[[840,120],[870,140],[820,150]])o('flores',x,y);
+ o('barril',520,224);o('barril',536,232);o('caixa',380,232);o('feno',720,368);o('carroca',680,384);
+ for(let x=696;x<=840;x+=40)o('cerca',x,456);o('abobora',740,420);o('abobora',770,430);o('banco',456,440);o('cogumelos',90,210);
+ m.objs=O;m.lights=[{k:'l',id:uid(),x:160,y:600,c:'#8fb4ff',r:220,i:.45,f:0}];m.spawn={x:496,y:330};return m}
+
+/* ---------- files ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+ const cdSize=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
+const pngBytes=c=>new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/png'));
+let dlP=null;try{dlP=window.claude?.use?window.claude.use('downloads'):null}catch(e){dlP=null}
+async function saveFile(name,data){
+ const dl=dlP?await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),1500))]).catch(()=>null):null;
+ if(dl){try{await dl.save({filename:name,data});toast('Arquivo salvo: '+name)}catch(e){toast(e?.code==='declined'?'Download cancelado.':'Não foi possível salvar aqui.')}return}
+ try{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('Este visualizador bloqueou o download.')}}
+const slug=s=>(s||'mapa').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mapa';
+function exportJson(){const used=new Set(M.objs.map(o=>o.a));return{formato:'editor-mapas/mapa',versao:1,nome:M.name,bloco:T,largura:M.w,altura:M.h,
+ terrenos:M.pal.map(id=>{const t=TER.get(id);return{id,nome:t?.name||id,base:!!t?.base,base_de:t?.hub||null,andavel:t?.walk!==false,folha:`terrenos/${id}.png`,textura:t?.tex?{fases_x:t.tex.px,fases_y:t.tex.py}:null}}),
+ vertices:Array.from({length:M.h+1},(_,y)=>M.v.slice(y*(M.w+1),(y+1)*(M.w+1))),ordem_terrenos:ORDER.filter(id=>M.pal.includes(id)),
+ pecas:[...used].map(id=>{const a=OBJ.get(id);return a?{id,nome:a.name,categoria:a.cat,arquivo:`objetos/${id}.png`,largura:a.w,altura:a.h,no_chao:!!a.flat,ponte:!!a.bridge,colisao:a.col?{largura:a.col[0],altura:a.col[1]}:null,luz:a.light||null}:{id}}),
+ objetos:M.objs.map(o=>({peca:o.a,x:o.x,y:o.y,escala:sc(o),espelhar:!!o.flip,bloqueia:!o.nocol,luz:o.light&&!o.light.off?{x:o.x+(o.flip?-o.light.dx:o.light.dx)*sc(o),y:o.y+o.light.dy*sc(o),cor:o.light.c,alcance:o.light.r,forca:o.light.i,tremula:!!o.light.f}:null})),
+ luzes:M.lights.map(l=>({x:l.x,y:l.y,cor:l.c,alcance:l.r,forca:l.i,tremula:!!l.f})),ambiente:{preset:M.amb.p,cor:M.amb.c,escuridao:M.amb.k},
+ bloqueios_extra:M.block.map(k=>[k%M.w,Math.floor(k/M.w)]),
+ alturas:Array.from({length:M.h},(_,y)=>M.hgt.slice(y*M.w,(y+1)*M.w)),escadas:M.stairs.map(k=>[k%M.w,Math.floor(k/M.w)]),penhasco:{cor:(CLIFFS.find(c=>c.id===M.cliff)||CLIFFS[0]).c,blocos_por_nivel:FB},inicio:M.spawn,editor:JSON.parse(snapM())}}
+async function objPng(a){const c=mk(a.w,a.h);c.getContext('2d').drawImage(a.img,a.x,a.y,a.w,a.h,0,0,a.w,a.h);return pngBytes(c)}
+async function terPng(t){const c=mk(t.img.width,t.img.height);c.getContext('2d').drawImage(t.img,0,0);return pngBytes(c)}
+function renderFull(withLight){const c=mk(M.w*T,M.h*T),x=c.getContext('2d');const keep={cv,g,cam,dpr,play};
+ // draw through the same renderer on an offscreen canvas
+ const og=g;const save_={...cam};cam={x:0,y:0,z:1};const oldW=cv.width,oldH=cv.height;
+ return{c,x,og,save_,oldW,oldH}}
+async function mapCanvas(light){const c=mk(M.w*T,M.h*T);const s={cam:{...cam},dpr,cw:cv.width,ch:cv.height};
+ // temporarily point the renderer at the full map
+ cam={x:0,y:0,z:1};dpr=1;cv.width=c.width;cv.height=c.height;const ot=tool,os=sel,oh=hover,og=showGrid,oc=showCol;tool='mao';sel=null;hover=null;showGrid=false;showCol=false;
+ const sl=M.showLight;M.showLight=light;draw(performance.now());c.getContext('2d').drawImage(cv,0,0);
+ M.showLight=sl;cam=s.cam;dpr=s.dpr;cv.width=s.cw;cv.height=s.ch;tool=ot;sel=os;hover=oh;showGrid=og;showCol=oc;need=1;return c}
+$('#bExpPng').onclick=async()=>{const c=await mapCanvas(true);saveFile(slug(M.name)+'.png',new Blob([await pngBytes(c)],{type:'image/png'}))};
+$('#bExpJson').onclick=()=>saveFile(slug(M.name)+'.json',new Blob([JSON.stringify(exportJson())],{type:'application/json'}));
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(exportJson()));toast('JSON do mapa copiado.')}catch(e){toast('Não consegui copiar.')}};
+$('#bAgent').onclick=async()=>{toast('Montando o pacote…');const J=exportJson(),files=[];
+ for(const id of M.pal){const t=TER.get(id);if(t)files.push({name:`terrenos/${id}.png`,data:await terPng(t)})}
+ for(const p of J.pecas){const a=OBJ.get(p.id);if(a)files.push({name:p.arquivo,data:await objPng(a)})}
+ files.push({name:'mapa.png',data:await pngBytes(await mapCanvas(true))},{name:'mapa_sem_luz.png',data:await pngBytes(await mapCanvas(false))});
+ delete J.editor;files.push({name:'mapa.json',data:JSON.stringify(J,null,1)},{name:'LEIA-ME-MAPA.md',data:agentDoc()});
+ saveFile(slug(M.name)+'-pacote.zip',zip(files))};
+function agentDoc(){return`# Mapa “${M.name}” — como montar no jogo
+
+Gerado pelo Editor de mapas. Tudo em pixels do mapa; blocos de ${T}×${T}. Tamanho: ${M.w}×${M.h} blocos (${M.w*T}×${M.h*T} px).
+
+## Arquivos
+- \`mapa.json\`: terrenos, objetos, luzes, ambiente e bloqueios.
+- \`terrenos/<id>.png\`: terreno base = 1 bloco ${T}×${T} (repete); terreno de borda = folha 64×64 com 16 blocos (4×4).
+- \`objetos/<id>.png\`: cada peça recortada; o ponto de apoio é o **centro da base** da imagem.
+- \`mapa.png\` / \`mapa_sem_luz.png\`: como o mapa fica, para conferir.
+
+## 1. Terreno (autotile pelos cantos)
+\`vertices\` é uma grade de (${M.w}+1)×(${M.h}+1) números; cada número é o índice em \`terrenos\`. O bloco (x,y) olha os 4 cantos: NO=(x,y), NE=(x+1,y), SO=(x,y+1), SE=(x+1,y+1).
+Para cada bloco:
+1. Desenhe o fundo: o terreno **base** (\`base:true\`) que estiver nos cantos. Se nenhum canto for base, desenhe o \`base_de\` e por cima o bloco cheio (b=15) do primeiro terreno de \`ordem_terrenos\` presente nos cantos. Base repete o bloco único.
+2. Para cada outro terreno presente nos cantos, na ordem de \`ordem_terrenos\`, calcule \`b = 8·(NO==t) + 4·(NE==t) + 2·(SO==t) + 1·(SE==t)\` e desenhe o bloco da folha na coluna \`b % 4\`, linha \`floor(b / 4)\`. \`b=15\` é o bloco cheio.
+   - Terreno com \`textura\` (textura simples com bordas geradas pelo editor): a folha tem 16 colunas (coluna = \`b\`) e uma linha por fase; linha = \`(y % fases_y) · fases_x + (x % fases_x)\`. Assim uma textura de 32×32 continua com os pixels do tamanho original.
+   As bordas das folhas são transparentes onde seria grama/madeira: o que estiver embaixo aparece (por isso areia encosta direto na pedra, água vira praia etc.).
+
+## 2. Objetos
+\`objetos[]\`: \`peca\` (ver \`pecas\`), \`x,y\` = pé do objeto no mapa, \`escala\`, \`espelhar\`. Desenhe a imagem com tamanho \`largura·escala × altura·escala\` (sem suavizar: vizinho mais próximo) em \`(x − largura·escala/2, y − altura·escala)\`.
+- \`no_chao: true\` (tapete, flores, tufos): desenhe logo após o terreno, abaixo de todos.
+- Os demais e os personagens são ordenados pelo **y do pé** (menor y desenha antes). Assim o personagem passa atrás da árvore quando está acima dela.
+- Sombra (opcional, como no editor): elipse rgba(10,6,20,.28) no pé, largura ≈ 0,62 × largura da colisão + 4.
+
+## 3. Colisão
+Bloqueia: (a) bloco com 2+ cantos de terreno \`andavel:false\` (ex.: água); (b) retângulo de colisão de cada objeto com \`bloqueia:true\`, de largura \`colisao.largura·escala\` e altura \`colisao.altura·escala\` com a base no pé (\`x − l/2 … x + l/2\`, \`y − a … y\`); (c) blocos em \`bloqueios_extra\` ([x,y]). Exceção: peças com \`ponte:true\` liberam (a) e (c) quando a caixa do personagem está dentro da parte interna da ponte (de 4% a 96% da largura e de 22% a 92% da altura da imagem já na escala). O personagem usa uma caixa de 10×4 px no pé.
+
+## 3b. Altura (penhascos, montanhas e escadas)
+\`alturas\` tem um número por bloco (0 = chão, 1 a 3 = mais alto). O topo de uma área alta é desenhado no próprio lugar, como terreno normal.
+- **Paredão**: logo abaixo da borda de baixo (sul) de uma área de altura \`h\`, os blocos mais baixos viram paredão de rocha, com ${FB} blocos de altura por nível de diferença. Um bloco (x,y) de altura h0 é paredão se, subindo a coluna, o primeiro bloco com altura diferente for mais alto (h) e estiver a até (h − h0)·${FB} blocos.
+- Desenho do paredão (como o penhasco do Rank Zero): 2 a 4 px de borda com a cor do terreno de cima, 1 px escuro, faixas de rocha de 7 px na \`penhasco.cor\`, rachaduras verticais e 1 px bem escuro no pé. Abaixo do paredão, sombra de 4 px no chão.
+- Bordas de cima e dos lados de uma área alta: linha escura de 1 px.
+- **Escadas**: blocos de paredão listados em \`escadas\` viram degraus (5–6 px cada) e dá para passar.
+- **Colisão**: o jogador tem um nível. Só anda em blocos da mesma altura; paredão bloqueia; escada liga o nível de baixo ao de cima.
+
+## 4. Luz
+1. Desenhe a cena normalmente.
+2. Crie uma camada de luz do tamanho da tela, preenchida com a cor do ambiente misturada ao branco: \`cor = branco + (ambiente.cor − branco) × ambiente.escuridao\`.
+3. Em modo **aditivo** ("lighter"), para cada luz (de \`luzes\` e de \`objetos[].luz\`), desenhe um gradiente radial no ponto da luz com raio = \`alcance\`: paradas 0 → cor·forca, 0,35 → cor·0,6·forca, 0,7 → cor·0,2·forca, 1 → transparente.
+4. Multiplique ("multiply") a camada de luz por cima da cena.
+5. Brilho: em modo "screen", gradiente no ponto da luz com raio 0,32·alcance e opacidade 0,32·forca·escuridao.
+6. \`tremula:true\`: multiplique raio e força por 1 + 0,05·sen(t·0,011) + 0,035·sen(t·0,027) + 0,02·sen(t·0,061) (t em ms; varie a fase por luz).
+No Phaser: uma RenderTexture para a camada de luz com blend ADD para as luzes e a RenderTexture desenhada com blend MULTIPLY por cima do mundo.
+
+## 5. Início
+\`inicio\` (se houver) = onde o jogador começa (pé).
+`}
+/* imports */
+const fIn=$('#fIn');let onFiles=null;
+function askFiles(accept,fn){fIn.accept=accept;fIn.value='';onFiles=fn;fIn.click()}
+fIn.onchange=()=>{if(onFiles&&fIn.files.length)onFiles([...fIn.files])};
+const readText=f=>f.text(),readURL=f=>new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(f)});
+$('#bImpJson').onclick=()=>askFiles('.json,application/json',async fs=>{try{const j=JSON.parse(await readText(fs[0]));const m=j.editor||j;if(m.fmt!=='editor-mapas')throw 0;commit();M=ensureH(m);M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll();save();toast('Mapa importado.')}catch(e){toast('Esse arquivo não é um mapa deste editor.')}});
+$('#bChar').onclick=()=>askFiles('.png,.json',async fs=>{const png=fs.find(f=>/png$/i.test(f.name)),js=fs.find(f=>/json$/i.test(f.name));if(!png||!js){toast('Escolha os dois arquivos juntos: a imagem PNG e o JSON.',3500);return}
+ try{const ok=await loadChar(await readURL(png),JSON.parse(await readText(js)));toast(ok?'Personagem trocado.':'Não consegui ler o personagem.')}catch(e){toast('Não consegui ler o personagem.')}});
+$('#bExpBank').onclick=async()=>{const list=db?await dbAll():[];if(!list.length){toast('Você ainda não adicionou peças próprias.');return}saveFile('minhas-pecas.json',new Blob([JSON.stringify({formato:'editor-mapas/pecas',pecas:list})],{type:'application/json'}))};
+$('#bImpBank').onclick=()=>askFiles('.json',async fs=>{try{const j=JSON.parse(await readText(fs[0]));let n=0;for(const p of j.pecas||[]){if(!p.id||!p.src)continue;await dbPut(p);await addCustom(p);n++}refreshOrder();renderBank();toast(n+' peça(s) importada(s).')}catch(e){toast('Arquivo de peças inválido.')}});
+function refreshOrder(){ORDER=[...ORDER.filter(k=>TER.has(k)),...[...TER.keys()].filter(k=>!TER.get(k).base&&!ORDER.includes(k))]}
+
+/* ---------- add own pieces ---------- */
+function modal(html,init){const w=document.createElement('div');w.className='modal';w.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;document.body.append(w);w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()});init(w);return w}
+/* own pieces: PNG(s), PixelLab zip exports, drag & drop */
+async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+ const n=dv.getUint16(e+10,true),td=new TextDecoder();let off=dv.getUint32(e+16,true);const out={};
+ for(let i=0;i<n;i++){const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),xlen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+  const name=td.decode(u.subarray(off+46,off+46+nlen));off+=46+nlen+xlen+clen;if(name.endsWith('/')||name.includes('__MACOSX'))continue;
+  const st=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=u.subarray(st,st+csize);
+  if(method===0)out[name]=data;else if(method===8)out[name]=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+ return out}
+const blobURL=(bytes,type)=>new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(new Blob([bytes],{type}))});
+async function trimmed(src){const img=await loadImg(src);if(!img)return null;const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
+ let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++)if(d[(y*c.width+X)*4+3]>0){if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return null;if(x0===0&&y0===0&&x1===c.width-1&&y1===c.height-1)return src;const o=mk(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
+const titleCase=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function guessKind(t){t=(t||'').toLowerCase();if(/bridge|ponte|dock|pier|plank ?path|boardwalk|passarela/.test(t))return'ponte';if(/\brug\b|carpet|tapete|flower|puddle|shadow|mat\b|decal|crack/.test(t))return'chao';return'pe'}
+function pieceName(o,fallback){const n=(o&&o.name&&!/^(base|object|default|unknown)$/i.test(o.name))?o.name:'';if(n)return titleCase(n.replace(/[_-]+/g,' '));
+ const pr=o?.prompt||o?.description;if(pr)return titleCase(pr.split(/[,.]/)[0].split(/\s+/).filter(w=>!/^(a|an|the|seen|from|above|at|with)$/i.test(w)).slice(0,3).join(' '));return titleCase((fallback||'Peça').replace(/\.png$/i,'').replace(/[_-]+/g,' '))}
+async function piecesFromZip(file){const Z=await unzip(await file.arrayBuffer()),names=Object.keys(Z),list=[];let meta=null;
+ const mk_=names.find(n=>/(^|\/)metadata\.json$/i.test(n));if(mk_)try{meta=JSON.parse(new TextDecoder().decode(Z[mk_]))}catch(e){}
+ const png=n=>Z[n]&&/\.png$/i.test(n)?blobURL(Z[n],'image/png'):null;const used=new Set();
+ for(const o of meta?.objects||meta?.characters||[]){const rot=o.rotations||{};const pref=['south','unknown','south-east','east',...Object.keys(rot)];let path=null;
+  for(const k of pref){const r=rot[k];if(!r)continue;path=names.find(n=>n===r||n.endsWith('/'+r)||n.endsWith(r));if(path)break}
+  if(!path)continue;used.add(path);list.push({src:await png(path),name:pieceName(o,file.name),hint:(o.prompt||'')+' '+(o.name||'')+' '+file.name})}
+ if(!list.length)for(const n of names)if(/\.png$/i.test(n)&&!used.has(n))list.push({src:await png(n),name:pieceName(null,n.split('/').pop()),hint:n+' '+file.name});
+ return list}
+async function handleFiles(fs,want){
+ const pieces=[];
+ for(const f of fs){
+  if(/\.zip$/i.test(f.name)||f.type.includes('zip')){try{pieces.push(...await piecesFromZip(f))}catch(e){toast('Não consegui abrir esse zip.')}}
+  else if(/\.png$/i.test(f.name)||f.type==='image/png')pieces.push({src:await readURL(f),name:pieceName(null,f.name),hint:f.name});
+  else if(/\.json$/i.test(f.name)){try{const j=JSON.parse(await readText(f));
+   if(j.formato==='editor-mapas/pecas'){let n=0;for(const p of j.pecas||[]){if(!p.id||!p.src)continue;await dbPut(p);await addCustom(p);n++}refreshOrder();renderBank();toast(n+' peça(s) importada(s).')}
+   else{const m=j.editor||j;if(m.fmt!=='editor-mapas')throw 0;commit();M=ensureH(m);M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll();save();toast('Mapa importado.')}}catch(e){toast('Esse JSON não é um mapa nem um banco de peças deste editor.')}}}
+ if(!pieces.length)return;
+ const ters=[],rest=[];for(const p of pieces){const i=await imgInfo(p.src);if(!i)continue;if(want==='ter'||(want!=='obj'&&looksTex(i)))ters.push([p,i]);else rest.push(p)}
+ if(ters.length>2){for(const[p,i]of ters)await quickTer(p,i);refreshOrder();pick.b='ter';pick.ter=ORDER[ORDER.length-1];tool='terreno';renderBank();renderTools();toast(ters.length+' terrenos adicionados em Terrenos. Clique num deles e pinte.',4000)}
+ else for(const[p,i]of ters)await newTerrainModal(p,i);
+ if(!rest.length)return;
+ for(const p of rest)p.src=await trimmed(p.src);const ok=rest.filter(p=>p.src);
+ if(ok.length>6){for(const p of ok)await savePiece(await quickPiece(p));renderBank();toast(ok.length+' peças adicionadas em “Minhas”. Clique numa delas e use Editar para ajustar.',4000);return}
+ for(const p of ok)await newPieceModal(p)}
+async function quickPiece(p){const img=await loadImg(p.src),k=guessKind(p.hint);return{id:'u_'+uid(),kind:'obj',name:p.name,cat:'Minhas',flat:k!=='pe',bridge:k==='ponte',src:p.src,col:k==='pe'?[Math.round(img.width*.8),Math.max(6,Math.round(img.height*.18))]:null,light:null}}
+async function savePiece(p){if(db)await dbPut(p);await addCustom(p);pick.b='obj';pick.cat='Minhas';pick.obj=p.id;pick.s=1;tool='objeto';renderTools()}
+function newPieceModal(pc){return new Promise(async done=>{const src=pc.src,img=await loadImg(src);if(!img){toast('Não consegui abrir a imagem.');return done()}
+ let lp={x:Math.round(img.width/2),y:Math.round(img.height*.3)};const kind=guessKind(pc.hint);
+ const w=modal(`<h2 style="margin-top:0">Nova peça · ${img.width}×${img.height} px</h2><canvas id="mc"></canvas><p class="note">Clique na imagem para marcar de onde sai a luz (se tiver).</p>
+  <div class="field"><label for="mn">Nome</label><input id="mn" value="${esc(pc.name)}"></div>
+  <div class="field"><label for="mcat">Categoria</label><select id="mcat">${CATS.slice(1).map(c=>`<option ${c==='Minhas'?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="field"><label for="mkind">Tipo</label><select id="mkind"><option value="pe">Em pé (árvore, casa, poste…)</option><option value="chao">No chão (tapete, flores, mancha)</option><option value="ponte">Ponte / passarela (anda por cima da água)</option></select></div>
+  <div class="row" id="mcolrow"><label><input type="checkbox" id="mcol" checked> Bloqueia a passagem</label> <label>base <input id="mcw" type="number" style="width:64px" value="${Math.round(img.width*.8)}"> × <input id="mch" type="number" style="width:64px" value="${Math.max(6,Math.round(img.height*.18))}"> px</label></div>
+  <div class="row"><label><input type="checkbox" id="mlight"> Emite luz</label> <input type="color" id="mlc" value="#ffbf66" aria-label="Cor da luz"> <label>alcance <input id="mlr" type="number" style="width:70px" value="100"></label></div>
+  <div class="row" style="justify-content:flex-end"><button data-x>Pular</button><button id="mok" class="pri">Salvar no banco</button></div>`,w=>{
+  const q=s=>w.querySelector(s);q('#mkind').value=kind;const sync=()=>q('#mcolrow').classList.toggle('hide',q('#mkind').value!=='pe');sync();q('#mkind').onchange=sync;
+  const c=q('#mc'),s=Math.max(1,Math.min(4,Math.floor(300/Math.max(img.width,img.height))));c.width=img.width*s;c.height=img.height*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const rd=()=>{x.clearRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);if(q('#mlight').checked){x.fillStyle='#ffb347';x.strokeStyle='#000';x.beginPath();x.arc(lp.x*s,lp.y*s,5,0,7);x.fill();x.stroke()}};rd();
+  c.onclick=e=>{const r=c.getBoundingClientRect();lp={x:Math.round((e.clientX-r.left)/r.width*img.width),y:Math.round((e.clientY-r.top)/r.height*img.height)};q('#mlight').checked=true;rd()};q('#mlight').onchange=rd;
+  q('#mok').onclick=async()=>{const k=q('#mkind').value;const p={id:'u_'+uid(),kind:'obj',name:q('#mn').value.trim()||'Peça',cat:q('#mcat').value,flat:k!=='pe',bridge:k==='ponte',src,
+   col:k==='pe'&&q('#mcol').checked?[+q('#mcw').value|0,+q('#mch').value|0]:null,light:q('#mlight').checked?{dx:lp.x-Math.round(img.width/2),dy:lp.y-img.height,c:q('#mlc').value,r:+q('#mlr').value||100,i:.9,f:0}:null};
+   await savePiece(p);pick.cat=p.cat;renderBank();w.remove();toast(db?'Peça salva no banco. Clique no mapa para colocar.':'Peça adicionada (este navegador não guarda o banco).');done()}});
+ new MutationObserver((_,ob)=>{if(!w.isConnected){ob.disconnect();done()}}).observe(document.body,{childList:true})})}
+$('#bAddObj').onclick=()=>askFiles('image/png,.zip,application/zip',fs=>handleFiles(fs,'obj'));
+/* drag & drop anywhere */
+const drop=document.createElement('div');drop.className='modal hide';drop.innerHTML='<div style="text-align:center;border:2px dashed var(--acc);pointer-events:none"><h2 style="margin:6px 0;color:var(--ink);font-size:18px">Solte para adicionar</h2><p class="note">Texturas de terreno, objetos em PNG, zip do PixelLab, mapa (.json) ou banco de peças (.json)</p></div>';document.body.append(drop);
+let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;drop.classList.remove('hide')});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;drop.classList.add('hide')}});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;drop.classList.add('hide');handleFiles([...e.dataTransfer.files])});
+$('#bAddTer').onclick=()=>askFiles('image/png,.zip,application/zip',fs=>handleFiles(fs,'ter'));
+async function imgInfo(src){const img=await loadImg(src);if(!img)return null;const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let op=true;for(let i=3;i<d.length;i+=4)if(d[i]<250){op=false;break}return{img,op}}
+const looksTex=i=>i&&i.op&&i.img.width%16===0&&i.img.height%16===0&&i.img.width<=128&&i.img.height<=128;
+async function quickTer(p,i){const sheet=i.img.width===64&&i.img.height===64&&!i.op;const t={id:'u_'+uid(),kind:'ter',name:p.name,hub:'grama',walk:!/water|agua|água|lava|abyss/i.test(p.hint||''),src:p.src,tex:!sheet};if(db)await dbPut(t);await addCustom(t);return t}
+function demoTer(cv_,t){const g_=cv_.getContext('2d');g_.imageSmoothingEnabled=false;const W=Math.floor(cv_.width/T),H=Math.floor(cv_.height/T),v=(x,y)=>((x-W/2)**2/((W/2-1.2)**2)+(y-H/2)**2/((H/2-1)**2))<1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){fullTile(g_,t.hub||'grama',x*T,y*T,x,y);const b=(v(x,y)?8:0)|(v(x+1,y)?4:0)|(v(x,y+1)?2:0)|(v(x+1,y+1)?1:0);if(b)drawTerTile(g_,t,b,x,y,x*T,y*T)}}
+function newTerrainModal(pc,info){return new Promise(done=>{const img=info.img,can44=img.width===64&&img.height===64;
+ const w=modal(`<h2 style="margin-top:0">Novo terreno · ${img.width}×${img.height} px</h2><canvas id="mc" width="160" height="112" style="width:320px;height:224px"></canvas>
+  <p class="note">Prévia: o terreno pintado no meio da grama. As bordas são criadas sozinhas a partir da textura.</p>
+  <div class="field"><label for="mn">Nome</label><input id="mn" value="${esc(pc.name)}"></div>
+  ${can44?`<div class="field"><label for="mt">Formato</label><select id="mt"><option value="tex">Textura simples (bordas automáticas)</option><option value="sheet">Folha 4×4 com bordas prontas</option></select></div>`:''}
+  <div class="field"><label for="mh">Fica por cima de</label><select id="mh">${[...TER.values()].filter(t=>t.base).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>
+  <div class="row"><label><input type="checkbox" id="mw" checked> Dá para andar em cima</label></div>
+  <div class="row" style="justify-content:flex-end"><button data-x>Pular</button><button id="mok" class="pri">Salvar no banco</button></div>`,w=>{
+  const q=s=>w.querySelector(s);if(can44)q('#mt').value=info.op?'tex':'sheet';
+  if(/water|agua|água|lava/i.test(pc.hint||''))q('#mw').checked=false;
+  const prev=()=>{const tex=!can44||q('#mt').value==='tex';const t=tex?{...makeTex(img),hub:q('#mh').value}:{img,hub:q('#mh').value};demoTer(q('#mc'),t)};prev();
+  q('#mh').onchange=prev;if(can44)q('#mt').onchange=prev;
+  q('#mok').onclick=async()=>{const t={id:'u_'+uid(),kind:'ter',name:q('#mn').value.trim()||'Terreno',hub:q('#mh').value,walk:q('#mw').checked,src:pc.src,tex:!can44||q('#mt').value==='tex'};
+   if(db)await dbPut(t);await addCustom(t);refreshOrder();pick.b='ter';pick.ter=t.id;tool='terreno';renderBank();renderTools();w.remove();toast('Terreno salvo. Pinte no mapa.');done()}});
+ new MutationObserver((_,ob)=>{if(!w.isConnected){ob.disconnect();done()}}).observe(document.body,{childList:true})})}
+
+/* ---------- boot ---------- */
+function renderAll(){renderTools();renderBank();renderProp();renderAmb();renderFile()}
+async function start(){
+ await loadBank();await loadChar(CHAR.image,CHAR.json);
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('editorMapas.v1')||'null')}catch(e){}
+ M=ensureH(saved&&saved.fmt==='editor-mapas'?saved:sample());M._bs=null;
+ resize();fitView();redrawTerrain();renderAll();requestAnimationFrame(loop)}
+start();
+}
+</script>
+</body>
+</html>
