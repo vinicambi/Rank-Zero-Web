@@ -1,0 +1,34 @@
+'use strict';
+/* Rank Zero: HISTÓRIA. Todos os textos de lore ficam aqui, separados do código.
+   Para trocar um texto, mude só este arquivo. Textos marcados "rascunho" são provisórios:
+   o usuário vai mandar a história aprofundada. Ver HISTORIA-E-DESIGN.md. */
+
+/* o mundo (base dada pelo usuário; nomes ainda são rascunho) */
+const LORE={
+ deuses:{
+  ruina:{n:'Deus da Ruína',t:'Quer acabar com a humanidade. Abre portais pelo mundo, cheios de monstros.'},
+  protetor:{n:'Deus Protetor',t:'Quer salvar a humanidade. Deu parte do próprio poder aos humanos para que se defendam: são os caçadores.'}},
+ associacao:'A Associação dos Caçadores organiza os despertos, registra cada um num rank e distribui os contratos. Cada país tem a sua.',
+ ranks:'Todo caçador começa sem rank e sobe de F até S conforme o poder cresce nele.'
+};
+
+/* história de cada mapa: o portal fixo, as camadas e quem pede ajuda.
+   Um mapa novo = uma entrada nova aqui (e o resto em MAPS, portals.js). */
+const HIST={
+ lago:{
+  lore:'Aqui se abriu a primeira fenda do reino. A Associação dos Caçadores ergueu o posto de contratos ao lado dela e vigia cada camada que desperta. Ninguém sabe o que existe no fundo.',
+  /* cada camada revela o texto na primeira vez que é concluída */
+  layers:[
+   {n:'O Musgo',t:'Os primeiros caçadores só acharam slimes. Mas no fundo da sala um deles usava coroa. Alguém o coroou.'},
+   {n:'As Brasas',t:'Mais fundo, o chão esquenta. As coroas são forjadas aqui, numa lava que não existe no nosso mundo.'},
+   {n:'O Eco',t:'As paredes repetem vozes de caçadores que nunca voltaram. A Associação jura que são só ecos.'},
+   {n:'O Frio',t:'O gelo guarda corpos de outra época, com armaduras que levam o brasão da antiga Associação.'},
+   {n:'A Raiz',t:'A fenda não foi aberta de fora para dentro. Foi aberta daqui de baixo, há séculos.'},
+   {n:'O Coração',t:'Um coração bate no centro das brasas. A cada batida, um portal se abre em algum mapa do reino.'},
+   {n:'O Senhor',t:'Ele te reconhece. Diz que todo caçador de rank zero já esteve aqui antes, e que você também vai voltar.'}],
+  story:{by:'Conselho de Lago Velho',who:'Regente Aldric',
+   letter:'Ao caçador enviado pela Associação: a Fenda do Lago Velho cresce a cada lua. A guarda do Conselho desceu três vezes e não voltou. Nossos magos não conseguem fechá-la por fora: o que a mantém aberta está lá no fundo. Pedimos que desça camada por camada até o núcleo e destrua a fenda antes que ela engula o bosque.',
+   call:'Você chegou ao fundo. Volte à fenda no campo: o núcleo está exposto. Entre nele e destrua a fenda de uma vez.',
+   end:'O núcleo se parte com um som de vidro. A fenda se fecha sobre si mesma e o bosque fica em silêncio pela primeira vez em anos. O Conselho escreve seu nome no livro dos seladores. Mas, no mesmo instante, os vigias da Associação mandam notícias: outras fendas se abriram em outros mapas do reino.',
+   scar:'No lugar da fenda ficou uma cicatriz. Ela ainda guarda o eco das camadas: dá para descer de novo para treinar e buscar equipamento.'}}
+};

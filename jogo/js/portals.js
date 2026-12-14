@@ -19,21 +19,9 @@ const PTIER=[
 /* um portal por mapa, fixo, com história: cada contrato desce uma camada da mesma fenda.
    Quando chegarem mapas novos, cada um entra aqui com o próprio portal e as próprias camadas. */
 const MAPS={lago:{n:'Bosque do Lago Velho',rift:{x:560,y:340,n:'Fenda do Lago Velho'},
- lore:'Aqui se abriu a primeira fenda do reino. A Associação dos Caçadores ergueu o posto de contratos ao lado dela e vigia cada camada que desperta. Ninguém sabe o que existe no fundo.',
- layers:[
-  {n:'O Musgo',t:'Os primeiros caçadores só acharam slimes. Mas no fundo da sala um deles usava coroa. Alguém o coroou.'},
-  {n:'As Brasas',t:'Mais fundo, o chão esquenta. As coroas são forjadas aqui, numa lava que não existe no nosso mundo.'},
-  {n:'O Eco',t:'As paredes repetem vozes de caçadores que nunca voltaram. A Associação jura que são só ecos.'},
-  {n:'O Frio',t:'O gelo guarda corpos de outra época, com armaduras que levam o brasão da antiga Associação.'},
-  {n:'A Raiz',t:'A fenda não foi aberta de fora para dentro. Foi aberta daqui de baixo, há séculos.'},
-  {n:'O Coração',t:'Um coração bate no centro das brasas. A cada batida, um portal se abre em algum mapa do reino.'},
-  {n:'O Senhor',t:'Ele te reconhece. Diz que todo caçador de rank zero já esteve aqui antes, e que você também vai voltar.'}],
- /* história do mapa: quem pede ajuda e como termina. Textos provisórios, prontos para a história definitiva. */
- story:{by:'Conselho de Lago Velho',who:'Regente Aldric',
-  letter:'Ao caçador enviado pela Associação: a Fenda do Lago Velho cresce a cada lua. A guarda do Conselho desceu três vezes e não voltou. Nossos magos não conseguem fechá-la por fora: o que a mantém aberta está lá no fundo. Pedimos que desça camada por camada até o núcleo e destrua a fenda antes que ela engula o bosque.',
-  call:'Você chegou ao fundo. Volte à fenda no campo: o núcleo está exposto. Entre nele e destrua a fenda de uma vez.',
-  end:'O núcleo se parte com um som de vidro. A fenda se fecha sobre si mesma e o bosque fica em silêncio pela primeira vez em anos. O Conselho escreve seu nome no livro dos seladores. Mas, no mesmo instante, os vigias da Associação mandam notícias: outras fendas se abriram em outros mapas do reino.',
-  scar:'No lugar da fenda ficou uma cicatriz. Ela ainda guarda o eco das camadas: dá para descer de novo para treinar e buscar equipamento.',
+ lore:HIST.lago.lore,layers:HIST.lago.layers,
+ /* textos da história em js/historia.js; aqui só a recompensa */
+ story:{...HIST.lago.story,
   rw:{rp:600,xp:1500,co:400}}}};
 let MAP='lago';
 const RIFT={...MAPS[MAP].rift,st:'dormant',tier:0,t:9};
