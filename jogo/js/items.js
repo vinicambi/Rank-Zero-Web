@@ -90,14 +90,14 @@ function itemIcon(it){const R=RAR[it.r].c;{const n=it.slot==='potion'?'pocao-vid
 function cloneC(c){const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o}
 /* ícones pintados do usuário (icones/pintados): um por tipo e por raridade (Comum → Lendário).
    Se a imagem não abrir, volta o ícone antigo desenhado em código. */
-const ICP={head:['elmo-couro','elmo-couro','elmo-aco','elmo-chifres','elmo-chifres'],shoulder:['escudo-madeira','escudo-madeira','escudo-aco','escudo-azul','escudo-dourado'],
+const ICPS={head:['elmo-couro','elmo-couro','elmo-aco','elmo-chifres','elmo-chifres'],shoulder:['escudo-madeira','escudo-madeira','escudo-aco','escudo-azul','escudo-dourado'],
  sword:['espada-madeira','espada-curta','espada-aco','espada-ciano','espada-dourada'],great:['machado','machado-batalha','machado-batalha','espadas-cruzadas','espada-dourada'],
  bow:['arco','arco','arco-flecha','besta','besta'],staff:['bastao-madeira','bastao-madeira','cajado-cristal','cajado-cristal','varinha-estrela'],
  chest:['armadura-couro','armadura-couro','armadura-aco','armadura-aco','armadura-ciano'],gloves:['luvas-couro','luvas-couro','manoplas-aco','manoplas-aco','manoplas-aco'],
  legs:['calca-couro'],amulet:['colar-dentes','colar-dentes','amuleto-cristal','amuleto-cristal','amuleto-cristal'],ring:['anel-prata','anel-prata','anel-azul','anel-azul','anel-ouro'],
  belt:['cinto'],boots:['botas-couro','botas-couro','botas-aco','botas-aco','botas-aco'],relic:['cristal-violeta','gema-ciano','orbe-azul','portal-violeta','coroa'],
  potion:['pocao-vida'],hp:['pocao-vida'],sp:['pocao-mana'],back:['capa-preta'],wings:['asa']};
-const icpName=(k,r)=>{const L=ICP[k];return L?L[Math.min(r|0,L.length-1)]:null};
+const icpName=(k,r)=>{const L=ICPS[k];return L?L[Math.min(r|0,L.length-1)]:null};
 function picEl(k,r,fb,ghost){const n=icpName(k,r);if(!n)return cloneC(fb);const im=new Image();im.className='ic'+(ghost?' ghost':'');im.alt='';im.draggable=false;
  im.onerror=()=>{const c=cloneC(fb);if(ghost)c.style.opacity='.5';im.replaceWith(c)};im.src='icones/pintados/'+n+'.png';return im}
 /* itens: ícone do mapa da sessão Mecânicas (js/icons.js, também pintados) */
@@ -207,7 +207,7 @@ function renderInv(){const box=$('#invBody');if(!box||$('#invV').hidden)return;c
  const q=s=>box.querySelector(s),qa=s=>box.querySelectorAll(s);
  qa('[data-pos]').forEach(b=>{const p=b.dataset.pos;if(p==='potion')b.prepend(picEl('hp',0,pixIcon('potion','#ff5a6a')));else{const it=E[p],k=p.startsWith('relic')?'relic':p.startsWith('ring')?'ring':p==='weapon'?curWic():p;b.prepend(it?iconEl(it):picEl(k,0,pixIcon(k,null,true),1))}
   b.onclick=()=>{ivSide=null;if(p==='potion'){INVTAB='itm';invSel=null}else invSel={w:'eq',pos:p};renderInv()}});
- qa('[data-cos]').forEach(b=>{const l=b.dataset.cos;b.prepend(CUR.pecas[l]||!ICP[l]?cloneC(skinIcon(l,CUR.pecas[l],CUR.cores[l])):picEl(l,0,mk(40,40),1));b.onclick=()=>{cosLayer=l;ivSide=null;renderInv()}});
+ qa('[data-cos]').forEach(b=>{const l=b.dataset.cos;b.prepend(CUR.pecas[l]||!ICPS[l]?cloneC(skinIcon(l,CUR.pecas[l],CUR.cores[l])):picEl(l,0,mk(40,40),1));b.onclick=()=>{cosLayer=l;ivSide=null;renderInv()}});
  qa('[data-skin]').forEach(b=>{const id=b.dataset.skin;b.prepend(cloneC(skinIcon(cosLayer,id,id===CUR.pecas[cosLayer]?CUR.cores[cosLayer]:0)));b.onclick=()=>setSkin(cosLayer,id)});
  qa('[data-buyskin]').forEach(b=>b.onclick=()=>buySkin(b.dataset.buyskin));
  qa('[data-tone]').forEach(b=>b.onclick=()=>setTone(cosLayer,+b.dataset.tone));
