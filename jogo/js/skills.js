@@ -171,7 +171,7 @@ function iconCanvas(name,col){const G=ICONS[name]||ICONS.star,S=3,c=mk(11*S,11*S
 /* ---------- interface: barra de habilidades, HUD, avisos ---------- */
 function buildSkillBar(){const box=$('#skills');box.innerHTML='';SKL().forEach((sk,i)=>{const b=document.createElement('button');b.className='sk';b.dataset.i=i;
   b.title=`${sk.n} (${i+1}) · ${sk.mp} de mana · recarga ${String(sk.cd).replace('.',',')} s\n${sk.d}`;b.setAttribute('aria-label',`${sk.n}, tecla ${i+1}`);
-  b.appendChild(iconCanvas(sk.ico,sk.c));b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
+  {const pc=icon32(SKICON[sk.n],64);if(pc)pc.className='p32';b.appendChild(pc||iconCanvas(sk.ico,sk.c))}b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tSk=i});box.appendChild(b)});extraSlots(box)}
 function hudTick(){const h=hero,hd=$('#hud');stage.style.setProperty('--hudB',hd.offsetTop+hd.offsetHeight+8+'px');$('#hpI').style.width=(h.hp/h.mhp*100).toFixed(1)+'%';$('#mpI').style.width=(PROG.mp/PROG.mmp*100).toFixed(1)+'%';$('#xpI').style.width=(PROG.xp/xpNeed(PROG.lvl)*100).toFixed(1)+'%';
  $('#hpT').textContent=Math.ceil(h.hp)+'/'+h.mhp;$('#mpT').textContent=Math.floor(PROG.mp)+'/'+PROG.mmp;$('#lvl').textContent='Nv '+PROG.lvl;$('#coins').textContent=h.coins;
@@ -188,13 +188,13 @@ function nextToast(){const n=TQ.shift();if(!n){toastOn=0;return}toastOn=1;const 
 /* ---------- salvamento ---------- */
 const SAVE_K='rz_vitrine_v1';
 function save(){try{const looks={};for(const k in CLASSES)looks[k]={pecas:CLASSES[k].pecas,cores:CLASSES[k].cores||{}};
- localStorage.setItem(SAVE_K,JSON.stringify({cls:CLS,lvl:PROG.lvl,xp:PROG.xp,q:PROG.q,qv:PROG.qv,coins:hero.coins,looks,auto:autoSave(),hunt:{rp:HUNT.rp,closed:HUNT.closed,best:HUNT.best,maps:HUNT.maps},gear:gearSave(),rot:rotSave()}))}catch(e){}}
+ localStorage.setItem(SAVE_K,JSON.stringify({cls:CLS,lvl:PROG.lvl,xp:PROG.xp,q:PROG.q,qv:PROG.qv,coins:hero.coins,looks,auto:autoSave(),hunt:{rp:HUNT.rp,closed:HUNT.closed,best:HUNT.best,maps:HUNT.maps},gear:gearSave(),rot:rotSave(),forge:forgeSave()}))}catch(e){}}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_K)||'null')}catch(e){}
  if(s){Object.assign(PROG,{lvl:Math.max(1,s.lvl|0),xp:Math.max(0,+s.xp||0),q:Math.max(0,s.q|0),qv:Math.max(0,+s.qv||0)});hero.coins=Math.max(0,s.coins|0);if(CLASSES[s.cls])CLS=s.cls;
   for(const k in s.looks||{}){const c=CLASSES[k];if(!c)continue;const L=s.looks[k];
    for(const l in L.pecas||{}){const id=L.pecas[l];if(id===''||(LIB_P[id]&&LIB_P[id].camada===l))if(l!=='body'||id)c.pecas[l]=id}
    c.cores={};for(const l in L.cores||{}){const v=L.cores[l]|0;if(v>0&&v<LIB_TONS.length)c.cores[l]=v}}
   autoLoad(s.auto);if(s.hunt){HUNT.rp=Math.max(0,s.hunt.rp|0);HUNT.closed=Math.max(0,s.hunt.closed|0);HUNT.best={};for(const k in s.hunt.best||{}){const v=s.hunt.best[k]|0;if(PTIER[k]&&v>=0&&v<4)HUNT.best[k]=v}HUNT.maps={};for(const k in s.hunt.maps||{}){const v=s.hunt.maps[k];if(MAPS[k]&&(v==='core'||v==='done'))HUNT.maps[k]=v}riftSync()}}
- gearLoad(s&&s.gear,!s);rotLoad(s&&s.rot);G=calcStats();applyLvl(true)}
+forgeLoad(s&&s.forge,!s); gearLoad(s&&s.gear,!s);rotLoad(s&&s.rot);G=calcStats();applyLvl(true)}
 function resetSave(){try{localStorage.removeItem(SAVE_K)}catch(e){}location.reload()}
 /* boot() é chamado no fim de auto.js, depois de todos os scripts */

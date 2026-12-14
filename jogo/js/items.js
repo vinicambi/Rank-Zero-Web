@@ -37,18 +37,18 @@ function rollItem(tier,minR=0,slot){const t=clamp(tier|0,0,6),w=[Math.max(8,50-t
 /* som de queda conforme a raridade (com atraso para não embolar vários juntos) */
 function dropSnd(r,at=0){setTimeout(()=>snd('drop'+clamp(r|0,0,4)),at*1000)}
 const rollRelic=(tier,minR)=>rollItem(tier,Math.max(minR,1),'relic');
-const itemPrice=it=>Math.round((it.r+1)*(it.lv+1)*8);
+const itemPrice=it=>Math.round((it.r+1)*(it.lv+1)*8*(1+(it.ref|0)*.25));
 const fmtStat=(k,v)=>`${v>0?'+':''}${String(v).replace('.',',')}${STATN[k][1]} ${STATN[k][0]}`;
 
 /* ---------- atributos ---------- */
 const eqOf=k=>GEAR[k]||(GEAR[k]={});
 function calcStats(){const S={atk:0,hp:0,def:0,crit:0,mp:0,aspd:0,regen:0},E=eqOf(CLS);
- for(const p in E){const it=E[p];if(!it||(p.startsWith('relic')&&!relicOpen(+p.slice(5))))continue;for(const k in it.st)S[k]+=it.st[k]}
+ for(const p in E){const it=E[p];if(!it||(p.startsWith('relic')&&!relicOpen(+p.slice(5))))continue;const st=itemSt(it);for(const k in st)S[k]+=st[k]}
  for(const k in SCAP)S[k]=Math.min(SCAP[k],S[k]);return S}
 function refreshStats(){G=calcStats();applyLvl(false);hero.hp=Math.min(hero.hp,hero.mhp);PROG.mp=Math.min(PROG.mp,PROG.mmp)}
 
 /* ---------- loot no chão ---------- */
-function lootItem(s){if(s.boss)return;const tier=s.dz&&DUN?DUN.tier:0;let n=0;
+function lootItem(s){if(s.boss)return;lootMats(s);const tier=s.dz&&DUN?DUN.tier:0;let n=0;
  if(s.mini){n=1}else if(s.dz){n=Math.random()<.07?1:0}else if(s.c==='gold'){n=Math.random()<.3?1:0}else n=Math.random()<.025?1:0;
  for(let i=0;i<n;i++){const it=s.mini?rollItem(tier,1):rollItem(tier),a=rnd(0,TAU);dropSnd(it.r,i*.25);LOOT.push({x:s.x,y:s.y,z:0,h:4,vx:Math.cos(a)*rnd(20,40),vy:Math.sin(a)*rnd(10,22),vz:rnd(70,110),t:0,it})}}
 function itemsTick(dt){for(const l of LOOT){l.t+=dt;if(l.vz!==0||l.h>0){l.vz-=320*dt;l.h+=l.vz*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;if(solidHit(l.x,l.y,2)){l.x-=l.vx*dt;l.y-=l.vy*dt;l.vx=l.vy=0}if(l.h<=0){l.h=0;l.vz=Math.abs(l.vz)>40?-l.vz*.35:0;l.vx*=.5;l.vy*=.5}}
@@ -86,7 +86,7 @@ function pixIcon(name,gem,ghost){const key=name+gem+(ghost?'g':'');if(ICACHE[key
   o.fillStyle=ghost?(ch==='k'?'rgba(255,255,255,.26)':'rgba(255,255,255,.1)'):ch==='r'?gem:ch==='q'?q:PIXC[ch];o.fillRect(x*S,y*S,S,S)}
  return ICACHE[key]=c}
 const iconName=t=>t.slot==='weapon'?t.ic||'sword':t.slot;
-function itemIcon(it){const R=RAR[it.r].c;return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
+function itemIcon(it){const R=RAR[it.r].c;{const n=it.slot==='potion'?'pocao-vida':itemIc32(it),key='p32'+n;if(n&&ICACHE[key])return ICACHE[key];const pc=n&&icon32(n,36);if(pc)return ICACHE[key]=pc}return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
 function cloneC(c){const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o}
 /* ícones pintados do usuário (icones/pintados): um por tipo e por raridade (Comum → Lendário).
    Se a imagem não abrir, volta o ícone antigo desenhado em código. */
@@ -100,7 +100,10 @@ const ICP={head:['elmo-couro','elmo-couro','elmo-aco','elmo-chifres','elmo-chifr
 const icpName=(k,r)=>{const L=ICP[k];return L?L[Math.min(r|0,L.length-1)]:null};
 function picEl(k,r,fb,ghost){const n=icpName(k,r);if(!n)return cloneC(fb);const im=new Image();im.className='ic'+(ghost?' ghost':'');im.alt='';im.draggable=false;
  im.onerror=()=>{const c=cloneC(fb);if(ghost)c.style.opacity='.5';im.replaceWith(c)};im.src='icones/pintados/'+n+'.png';return im}
-const iconEl=it=>picEl(iconName(it),it.r,itemIcon(it));
+/* itens: ícone do mapa da sessão Mecânicas (js/icons.js, também pintados) */
+const iconEl=it=>cloneC(itemIcon(it));
+
+const potIc=k=>icon32(k==='hp'?'pocao-vida':'pocao-mana',36)||cloneC(pixIcon('potion',POT[k].c));
 /* recorta a peça do estúdio pelo que tem pixel e amplia em passos inteiros */
 function fitIcon(fr,S){const x=fr.getContext('2d'),D=x.getImageData(0,0,fr.width,fr.height).data;let x0=fr.width,y0=fr.height,x1=-1,y1=-1;
  for(let y=0;y<fr.height;y++)for(let i=0;i<fr.width;i++)if(D[(y*fr.width+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -155,14 +158,14 @@ function useSet(i){const S=setsOf(CLS)[i];if(!S)return;const E=eqOf(CLS);let mis
 
 /* ---------- janela da bolsa ---------- */
 function selItem(){if(!invSel)return null;if(invSel.w==='eq')return eqOf(CLS)[invSel.pos]||null;return BAG.find(i=>i.id===invSel.id)||null}
-function statRows(it,cmp){const keys=new Set([...Object.keys(it.st),...Object.keys(cmp?.st||{})]);
- return[...keys].map(k=>{const v=it.st[k]||0,o=cmp?(cmp.st[k]||0):0,d=Math.round((v-o)*10)/10;
+function statRows(it,cmp){const A=itemSt(it),B=cmp?itemSt(cmp):{},keys=new Set([...Object.keys(A),...Object.keys(B)]);
+ return[...keys].map(k=>{const v=A[k]||0,o=cmp?(B[k]||0):0,d=Math.round((v-o)*10)/10;
   return`<li>${v?fmtStat(k,v):`<s>${STATN[k][0]}</s>`}${cmp&&d?` <em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${String(Math.abs(d)).replace('.',',')}</em>`:''}</li>`}).join('')}
-const slotB=(attrs,it,label,extra='')=>`<button class="isl${it?'':' empty'}${extra}" ${attrs} style="--c:${it?RAR[it.r].c:'#fff2'}" title="${it?it.nome:label}" aria-label="${it?it.nome:label+' (vazio)'}"></button>`;
+const slotB=(attrs,it,label,extra='')=>`<button class="isl${it?'':' empty'}${extra}${it?refGlow(it):''}" ${attrs} style="--c:${it?RAR[it.r].c:'#fff2'}" title="${it?refTag(it)+it.nome:label}" aria-label="${it?refTag(it)+it.nome:label+' (vazio)'}">${it&&it.ref?`<i class="rf">+${it.ref}</i>`:''}${it&&it.gems&&it.gems.length?`<u>${it.gems.map(g=>`<em style="background:${GEMS[g].c}"></em>`).join('')}</u>`:''}</button>`;
 function detailHTML(it){if(!it)return'';const E=eqOf(CLS),inBag=invSel.w==='bag',cmp=inBag?E[(invSel.pos&&typeOf(invSel.pos)===it.slot&&invSel.pos)||posFor(it)]:null;
- return`<div class="idet"><b style="color:${RAR[it.r].c}">${it.nome}</b><span>${RAR[it.r].n} · ${ITYPE[it.slot].n} · masmorra rank ${RANKS[it.lv].r}</span>
+ return`<div class="idet"><b style="color:${RAR[it.r].c}">${refTag(it)}${it.nome}</b><span>${RAR[it.r].n} · ${ITYPE[it.slot].n} · masmorra rank ${RANKS[it.lv].r}${socksOf(it)?` · gemas ${(it.gems||[]).length}/${socksOf(it)}`:''}</span>
   <ul>${statRows(it,cmp)}</ul>${cmp?`<small>Comparando com: ${cmp.nome}</small>`:''}
-  <div class="ibtn">${inBag?`<button id="iEq">Equipar</button><button id="iSell">Vender · ${itemPrice(it)} moedas</button>`:`<button id="iUn">Tirar</button>`}</div></div>`}
+  <div class="ibtn">${inBag?`<button id="iEq">Equipar</button><button id="iSell">Vender · ${itemPrice(it)} moedas</button>`:`<button id="iUn">Tirar</button>`}<button id="iForge">Forja · refino e gemas</button></div></div>`}
 function sideEq(){const E=eqOf(CLS),S=calcStats(),it=selItem(),pos=invSel?invSel.pos||null:null;
  const fits=pos&&pos!=='potion'?BAG.filter(b=>b.slot===typeOf(pos)):BAG;
  return`${it?detailHTML(it):pos&&pos!=='potion'?`<div class="idet"><b>${posName(pos)}</b><span>${pos.startsWith('relic')&&!relicOpen(+pos.slice(5))?'Abre no rank '+RANKS[+pos.slice(5)].r+' de caçador.':'Vazio. Escolha abaixo um item da bolsa.'}</span></div>`:''}
@@ -181,7 +184,7 @@ const pieceShort=id=>LIB_P[id].nome.replace(/\s*\(.*\)/,'').replace(/ \+ .*/,'')
 function sideItm(){const it=selItem();
  return`<h3>Consumíveis</h3><div class="pots">${['hp','sp'].map(k=>`<div class="pot"><span class="pic" data-pi="${k}"></span><div><b style="color:${POT[k].c}">${POT[k].n}</b><span>Você tem <strong>${ITEMS[k]}</strong> · tecla ${k==='hp'?'Q':'E'}</span></div><button data-buy="${k}">Comprar · ${POT[k].preco}</button></div>`).join('')}</div>
  <h3>Bolsa <small>${BAG.length}/${BAG_MAX}</small></h3><div class="bagg">${Array.from({length:BAG_MAX},(_,i)=>BAG[i]?slotB(`data-bag="${BAG[i].id}"`,BAG[i],''):'<button class="isl empty" disabled aria-hidden="true"></button>').join('')}</div>
- ${it&&invSel.w==='bag'?detailHTML(it):'<p class="note">Clique num item para ver os atributos; os da bolsa mostram ▲▼ comparando com o que está equipado. Duplo clique equipa.</p>'}`}
+ ${matsHTML()}${it&&invSel.w==='bag'?detailHTML(it):'<p class="note">Clique num item para ver os atributos; os da bolsa mostram ▲▼ comparando com o que está equipado. Duplo clique equipa.</p>'}`}
 function sideSets(){const L=setsOf(CLS);
  return`<h3>Meus conjuntos · ${CUR.nome}</h3><div class="sets">${L.length?L.map((S,i)=>`<div class="setr"><b>${S.n}</b><span>${Object.keys(S.eq).length} itens · visual salvo</span><button data-use="${i}">Equipar</button><button data-del="${i}" aria-label="Apagar ${S.n}">✕</button></div>`).join(''):'<span class="none">Nenhum conjunto salvo.</span>'}</div>
  <button id="ivSave" class="wide"${L.length>=6?' disabled':''}>Salvar o que estou usando como conjunto</button>
@@ -191,7 +194,7 @@ function renderInv(){const box=$('#invBody');if(!box||$('#invV').hidden)return;c
  const eqSlot=p=>{if(p==='potion')return`<button class="isl pot${invSel?.pos==='potion'?' sel':''}" data-pos="potion" style="--c:#ff5a6a" title="Poção de vida (Q)" aria-label="Poções: ${ITEMS.hp}"><i>${ITEMS.hp}</i></button>`;
   const it=E[p],lock=p.startsWith('relic')&&!relicOpen(+p.slice(5));return slotB(`data-pos="${p}"`,it,posName(p)+(lock?' · abre no rank '+RANKS[+p.slice(5)].r:''),(invSel?.w==='eq'&&invSel.pos===p?' sel':'')+(lock?' lock':''))};
  const cosSlot=([l,n])=>`<button class="isl skin${cosLayer===l?' sel':''}" data-cos="${l}" style="--c:${CUR.pecas[l]?'#f3d68a':'#fff2'}" title="${n}: ${CUR.pecas[l]?LIB_P[CUR.pecas[l]].nome:'nenhuma'}"><small>${n}</small></button>`;
- const side=ivSide==='sets'?sideSets():INVTAB==='eq'?sideEq():cos?sideCos():sideItm();
+ const side=ivSide==='forge'?sideForge():ivSide==='sets'?sideSets():INVTAB==='eq'?sideEq():cos?sideCos():sideItm();
  box.innerHTML=`<div class="iv"><div class="ivf">
   <div class="ivc">${cos?COS_L.map(cosSlot).join(''):POS_L.map(eqSlot).join('')}</div>
   <div class="ivp"><canvas id="ivCv" width="52" height="54" aria-label="Prévia do personagem"></canvas><span class="ivn">${CUR.nome} · Nv ${PROG.lvl}</span>
@@ -215,7 +218,7 @@ function renderInv(){const box=$('#invBody');if(!box||$('#invV').hidden)return;c
  qa('[data-buy]').forEach(b=>b.onclick=()=>{buyPot(b.dataset.buy);renderInv()});
  qa('[data-use]').forEach(b=>b.onclick=()=>useSet(+b.dataset.use));
  qa('[data-del]').forEach(b=>b.onclick=()=>{setsOf(CLS).splice(+b.dataset.del,1);setsOf(CLS).forEach((S,i)=>{if(/^Conjunto \d+$/.test(S.n))S.n='Conjunto '+(i+1)});dirty=1;renderInv()});
- const it=selItem();if(q('#iEq'))q('#iEq').onclick=()=>equip(it);if(q('#iSell'))q('#iSell').onclick=()=>sell(it);if(q('#iUn'))q('#iUn').onclick=()=>unequip(invSel.pos);
+ const it=selItem();if(q('#iEq'))q('#iEq').onclick=()=>equip(it);if(q('#iSell'))q('#iSell').onclick=()=>sell(it);if(q('#iUn'))q('#iUn').onclick=()=>unequip(invSel.pos);if(q('#iForge'))q('#iForge').onclick=()=>{ivSide='forge';renderInv();const s=box.querySelector('.ivs');if(s&&isTouch)s.scrollIntoView({block:'start'})};bindForge(box);
  q('#ivSets').onclick=()=>{ivSide=ivSide==='sets'?null:'sets';renderInv()};if(q('#ivSave'))q('#ivSave').onclick=saveSet;if(q('#ivBack'))q('#ivBack').onclick=()=>{ivSide=null;renderInv()};
  q('#ivPlus').onclick=()=>{INVTAB='itm';ivSide=null;renderInv()};
  q('#rotL').onclick=()=>{pdir=(pdir+1)%4};q('#rotR').onclick=()=>{pdir=(pdir+3)%4};drawPreview()}
@@ -235,7 +238,7 @@ addEventListener('keydown',e=>{if(e.repeat||!ready)return;if(!$('#invV').hidden)
 const OLDPOS={ring:'ring1',back:'shoulder'};
 function cleanItem(it,slot){slot=OLDPOS[slot]&&slot!=='ring'?OLDPOS[slot]:slot;if(!ITYPE[slot]||!it.st||typeof it.st!=='object')return null;
  const o={id:String(it.id||rid()).slice(0,12),slot,r:clamp(it.r|0,0,4),lv:clamp(it.lv|0,0,6),st:{}};if(slot==='weapon')o.ic=WNAME[it.ic]?it.ic:'sword';
- for(const k in it.st)if(STATN[k])o.st[k]=+it.st[k]||0;if(!Object.keys(o.st).length)return null;o.nome=itemName(o);return o}
+ for(const k in it.st)if(STATN[k])o.st[k]=+it.st[k]||0;if(!Object.keys(o.st).length)return null;o.nome=itemName(o);return cleanForge(o,it)}
 function gearSave(){return{bag:BAG,eq:GEAR,sets:SETS,skins:[...SKIN_OWN]}}
 function gearLoad(g,fresh){BAG=[];GEAR={};SETS={};SKIN_OWN.clear();SKIN_FREE.forEach(i=>SKIN_OWN.add(i));
  if(g&&Array.isArray(g.skins))g.skins.forEach(i=>LIB_P[i]&&SKIN_OWN.add(i));else if(g)for(const k in CLASSES)for(const l in CLASSES[k].pecas){const i=CLASSES[k].pecas[l];if(LIB_P[i])SKIN_OWN.add(i)}
