@@ -24,7 +24,7 @@ Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 Regras para todas: ver `CLAUDE.md`.
 
 ## Notas da sessão Mecânicas
-- **Forja pronta** (`jogo/js/forge.js`): refino +1 a +10 (8% por nível, falha a partir de +4, cai 1 nível a partir de +7) e 6 gemas (encaixes: Raro 1, Épico 2, Lendário 3). Materiais: Pó de Fenda e Fragmento de gema (caem nas masmorras e no baú). Abre pelo botão "Forja" no detalhe do item, na bolsa (I).
+- **Forja pronta** (`jogo/js/forge.js`): refino +1 a +10 (8% por nível, falha a partir de +4, cai 1 nível a partir de +7) e 6 gemas (encaixes: Raro 1, Épico 2, Lendário 3). Materiais: Pedra de refino e Fragmento de gema (caem nas masmorras e no baú). Abre pelo botão "Forja" no detalhe do item, na bolsa (I).
 - Para quem mexe em atributos de item: use `itemSt(it)` (já inclui refino e gemas), não `it.st`.
 - Save ganhou a chave `forge` (materiais, gemas, estatísticas). `FSTAT.refMax`/`FSTAT.gems` servem para conquistas.
 - Para o **Game design**: custos e chances estão no topo de `forge.js` (`REF_RATE`, `refCost`, `gemCost`) para balancear.

@@ -86,9 +86,10 @@ function pixIcon(name,gem,ghost){const key=name+gem+(ghost?'g':'');if(ICACHE[key
   o.fillStyle=ghost?(ch==='k'?'rgba(255,255,255,.26)':'rgba(255,255,255,.1)'):ch==='r'?gem:ch==='q'?q:PIXC[ch];o.fillRect(x*S,y*S,S,S)}
  return ICACHE[key]=c}
 const iconName=t=>t.slot==='weapon'?t.ic||'sword':t.slot;
-function itemIcon(it){const R=RAR[it.r].c;return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
+function itemIcon(it){const R=RAR[it.r].c;{const n=it.slot==='potion'?'pocao_hp':itemIc32(it),key='p32'+n;if(n&&ICACHE[key])return ICACHE[key];const pc=n&&icon32(n,36);if(pc)return ICACHE[key]=pc}return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
 function cloneC(c){const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o}
 const iconEl=it=>cloneC(itemIcon(it));
+const potIc=k=>icon32(k==='hp'?'pocao_hp':'pocao_mp',36)||cloneC(pixIcon('potion',POT[k].c));
 /* recorta a peça do estúdio pelo que tem pixel e amplia em passos inteiros */
 function fitIcon(fr,S){const x=fr.getContext('2d'),D=x.getImageData(0,0,fr.width,fr.height).data;let x0=fr.width,y0=fr.height,x1=-1,y1=-1;
  for(let y=0;y<fr.height;y++)for(let i=0;i<fr.width;i++)if(D[(y*fr.width+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -168,15 +169,15 @@ function renderInv(){const box=$('#invBody');if(!box||$('#invV').hidden)return;c
   <div class="ivq"><button class="isl qk" data-q="hp" title="Poção de vida (Q)"><i>${ITEMS.hp}</i></button><button class="isl qk" data-q="sp" title="Poção de mana (E)"><i>${ITEMS.sp}</i></button><button class="isl qk empty" disabled aria-hidden="true"></button><button class="isl qk empty" disabled aria-hidden="true"></button><button class="qplus" id="ivPlus" aria-label="Comprar poções">+</button></div>
  </div><div class="ivs">${side}</div></div>`;
  const q=s=>box.querySelector(s),qa=s=>box.querySelectorAll(s);
- qa('[data-pos]').forEach(b=>{const p=b.dataset.pos;if(p==='potion')b.prepend(cloneC(pixIcon('potion','#ff5a6a')));else{const it=E[p];b.prepend(it?iconEl(it):cloneC(pixIcon(p.startsWith('relic')?'relic':p.startsWith('ring')?'ring':p==='weapon'?curWic():p,null,true)))}
+ qa('[data-pos]').forEach(b=>{const p=b.dataset.pos;if(p==='potion')b.prepend(potIc('hp'));else{const it=E[p];b.prepend(it?iconEl(it):cloneC(pixIcon(p.startsWith('relic')?'relic':p.startsWith('ring')?'ring':p==='weapon'?curWic():p,null,true)))}
   b.onclick=()=>{ivSide=null;if(p==='potion'){INVTAB='itm';invSel=null}else invSel={w:'eq',pos:p};renderInv()}});
  qa('[data-cos]').forEach(b=>{const l=b.dataset.cos;b.prepend(cloneC(skinIcon(l,CUR.pecas[l],CUR.cores[l])));b.onclick=()=>{cosLayer=l;ivSide=null;renderInv()}});
  qa('[data-skin]').forEach(b=>{const id=b.dataset.skin;b.prepend(cloneC(skinIcon(cosLayer,id,id===CUR.pecas[cosLayer]?CUR.cores[cosLayer]:0)));b.onclick=()=>setSkin(cosLayer,id)});
  qa('[data-tone]').forEach(b=>b.onclick=()=>setTone(cosLayer,+b.dataset.tone));
  qa('[data-bag]').forEach(b=>{const x=BAG.find(i=>i.id===b.dataset.bag);b.prepend(iconEl(x));b.classList.toggle('sel',invSel?.w==='bag'&&invSel.id===x.id);
   b.onclick=()=>{const keep=invSel&&invSel.w==='eq'&&typeOf(invSel.pos)===x.slot?invSel.pos:null;invSel={w:'bag',id:x.id,pos:keep};renderInv()};b.ondblclick=()=>equip(x)});
- qa('[data-q]').forEach(b=>{b.prepend(cloneC(pixIcon('potion',POT[b.dataset.q].c)));b.onclick=()=>{INVTAB='itm';ivSide=null;renderInv()}});
- qa('[data-pi]').forEach(s=>s.appendChild(cloneC(pixIcon('potion',POT[s.dataset.pi].c))));
+ qa('[data-q]').forEach(b=>{b.prepend(potIc(b.dataset.q));b.onclick=()=>{INVTAB='itm';ivSide=null;renderInv()}});
+ qa('[data-pi]').forEach(s=>s.appendChild(potIc(s.dataset.pi)));
  qa('[data-buy]').forEach(b=>b.onclick=()=>{buyPot(b.dataset.buy);renderInv()});
  qa('[data-use]').forEach(b=>b.onclick=()=>useSet(+b.dataset.use));
  qa('[data-del]').forEach(b=>b.onclick=()=>{setsOf(CLS).splice(+b.dataset.del,1);setsOf(CLS).forEach((S,i)=>{if(/^Conjunto \d+$/.test(S.n))S.n='Conjunto '+(i+1)});dirty=1;renderInv()});

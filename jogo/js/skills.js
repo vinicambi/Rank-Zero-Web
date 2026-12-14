@@ -171,7 +171,7 @@ function iconCanvas(name,col){const G=ICONS[name]||ICONS.star,S=3,c=mk(11*S,11*S
 /* ---------- interface: barra de habilidades, HUD, avisos ---------- */
 function buildSkillBar(){const box=$('#skills');box.innerHTML='';SKL().forEach((sk,i)=>{const b=document.createElement('button');b.className='sk';b.dataset.i=i;
   b.title=`${sk.n} (${i+1}) · ${sk.mp} de mana · recarga ${String(sk.cd).replace('.',',')} s\n${sk.d}`;b.setAttribute('aria-label',`${sk.n}, tecla ${i+1}`);
-  b.appendChild(iconCanvas(sk.ico,sk.c));b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
+  {const pc=icon32(SKICON[sk.n],64);if(pc)pc.className='p32';b.appendChild(pc||iconCanvas(sk.ico,sk.c))}b.insertAdjacentHTML('beforeend',`<b class="k">${i+1}</b><small class="m">${sk.mp}</small><i class="cd"></i><em class="cs"></em>`);
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tSk=i});box.appendChild(b)});extraSlots(box)}
 function hudTick(){const h=hero,hd=$('#hud');stage.style.setProperty('--hudB',hd.offsetTop+hd.offsetHeight+8+'px');$('#hpI').style.width=(h.hp/h.mhp*100).toFixed(1)+'%';$('#mpI').style.width=(PROG.mp/PROG.mmp*100).toFixed(1)+'%';$('#xpI').style.width=(PROG.xp/xpNeed(PROG.lvl)*100).toFixed(1)+'%';
  $('#hpT').textContent=Math.ceil(h.hp)+'/'+h.mhp;$('#mpT').textContent=Math.floor(PROG.mp)+'/'+PROG.mmp;$('#lvl').textContent='Nv '+PROG.lvl;$('#coins').textContent=h.coins;

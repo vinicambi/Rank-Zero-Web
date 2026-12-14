@@ -1,11 +1,11 @@
 'use strict';
 /* Rank Zero: forja (refino +1 a +10 e gemas).
-   Refino: cada nível aumenta os atributos do item em 8%. Custa moedas e Pó de Fenda.
+   Refino: cada nível aumenta os atributos do item em 8%. Custa moedas e Pedra de refino.
    Até +3 nunca falha; depois a chance cai. Falhar perde o material; a partir de +7 o item também cai 1 nível.
    Gemas: itens Raros têm 1 encaixe, Épicos 2, Lendários 3. Três Fragmentos + moedas viram uma gema.
    Materiais caem nas masmorras (monstros, mini-chefes e baú). */
 
-const FMATS={po:{n:'Pó de Fenda',c:'#c08aff'},frag:{n:'Fragmento de gema',c:'#ffe07a'}};
+const FMATS={po:{n:'Pedra de refino',c:'#c8d4e0'},frag:{n:'Fragmento de gema',c:'#ffe07a'}};
 const GEMS={rubi:{n:'Rubi',c:'#ff4a5a',st:{atk:4}},esmeralda:{n:'Esmeralda',c:'#4aff8a',st:{hp:30}},safira:{n:'Safira',c:'#4a9aff',st:{mp:20}},
  topazio:{n:'Topázio',c:'#ffd24a',st:{crit:2}},ametista:{n:'Ametista',c:'#b06aff',st:{def:2}},quartzo:{n:'Quartzo',c:'#e8f4ff',st:{aspd:3}}};
 const REF_MAX=10,REF_RATE=[1,1,1,.9,.8,.65,.5,.4,.3,.2],REF_STEP=.08;
@@ -24,10 +24,10 @@ const refGlow=it=>it.ref>=7?' glow':'';
 PIX.gem=['............','....kkkk....','...kwrrrk...','..kwrrrrrk..','.krrrrrrrrk.','.kqrrrrrrqk.','..kqrrrrqk..','...kqrrqk...','....kqqk....','.....kk.....','............','............'];
 PIX.dust=['............','............','.....k......','....krk.....','...krwrk..k.','....krk..krk','.k...k....k.','krk.....k...','.k.....krk..','..kk....k...','.krrk.......','..kk........'];
 const gemIcon=g=>cloneC(pixIcon('gem',GEMS[g].c));
-const matIcon=k=>cloneC(pixIcon(k==='po'?'dust':'gem',FMATS[k].c));
+const matIcon=k=>icon32(k==='po'?'pedra_refino':'nucleo_glim',32)||cloneC(pixIcon(k==='po'?'dust':'gem',FMATS[k].c));
 
 /* ---------- ações ---------- */
-function canRefine(it){if(!it)return'';if((it.ref|0)>=REF_MAX)return'Refino máximo';const c=refCost(it);if(hero.coins<c.co)return'Moedas insuficientes';if(MAT.po<c.po)return'Pó de Fenda insuficiente';return''}
+function canRefine(it){if(!it)return'';if((it.ref|0)>=REF_MAX)return'Refino máximo';const c=refCost(it);if(hero.coins<c.co)return'Moedas insuficientes';if(MAT.po<c.po)return'Pedras de refino insuficientes';return''}
 function refine(it){const why=canRefine(it);if(why){nope(why);return}const c=refCost(it),n=it.ref|0;hero.coins-=c.co;MAT.po-=c.po;
  if(Math.random()<REF_RATE[n]){it.ref=n+1;FSTAT.refOk++;FSTAT.refMax=Math.max(FSTAT.refMax,it.ref);snd(it.ref>=7?'lvl':'crit');
   toast('Refino bem-sucedido!',it.nome+' agora é +'+it.ref,'#9dffb0');forgeFx('#ffe07a')}
@@ -59,7 +59,7 @@ function sideForge(){const it=selItem();if(!it)return`<h3>Forja</h3><p class="no
  const stars=Array.from({length:REF_MAX},(_,i)=>`<i class="${i<n?'on':''}${i>=7?' hi':''}"></i>`).join('');
  return`<h3>Forja · refino</h3><div class="idet"><b style="color:${RAR[it.r].c}">${refTag(it)}${it.nome}</b><div class="rstar">${stars}</div>
   ${n<REF_MAX?`<ul>${Object.keys(itemSt(it)).map(k=>{const a=itemSt(it)[k],b=itemSt(nxt)[k],d=Math.round((b-a)*10)/10;return`<li>${fmtStat(k,a)}${d?` <em class="up">▲ ${String(d).replace('.',',')}</em>`:''}</li>`}).join('')}</ul>
-  <span>Próximo: <b>+${n+1}</b> · chance <b style="color:${REF_RATE[n]>=.8?'#9dffb0':REF_RATE[n]>=.5?'#ffd24a':'#ff8a8a'}">${Math.round(REF_RATE[n]*100)}%</b> · custo <b>${c.co}</b> moedas e <b>${c.po}</b> Pó de Fenda</span>
+  <span>Próximo: <b>+${n+1}</b> · chance <b style="color:${REF_RATE[n]>=.8?'#9dffb0':REF_RATE[n]>=.5?'#ffd24a':'#ff8a8a'}">${Math.round(REF_RATE[n]*100)}%</b> · custo <b>${c.co}</b> moedas e <b>${c.po}</b> Pedra de refino</span>
   ${n>=7?'<small style="color:#ff8a8a">Se falhar, o item cai 1 nível de refino.</small>':n>=3?'<small>Se falhar, só o material é perdido.</small>':'<small>Até +3 nunca falha.</small>'}
   <div class="ibtn"><button id="fRef"${why?' disabled':''}>${why||'Refinar'}</button></div>`:'<span>Refino máximo alcançado.</span>'}</div>
  <h3>Gemas <small>${gs.length}/${sk} encaixes</small></h3>
