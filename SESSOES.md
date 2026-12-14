@@ -22,3 +22,7 @@ Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 - Game design: `game-docs`, `rpg`, `level-design`, `prototype-fast`.
 
 Regras para todas: ver `CLAUDE.md`.
+
+## Notas entre sessões
+
+- **Personagem (14/12/2026):** o jogo foi republicado num link novo, https://claude.ai/artifact/LBt3o7ahjy1Fase4GCRpNS, porque o link antigo não abre com esta conta. Quem publicar o jogo deve usar esse. O `jogo/js/lib.js` agora aplica a regra de contorno do estúdio (`LIBM.contorno`: tom/fixo/preto) em todas as peças. Observação: o ataque com rastro e a corrida já vêm desenhados nas folhas do PixelLab; o estúdio não tem efeitos de ataque nem balanço de cabeça a mais para trazer.
