@@ -23,3 +23,10 @@ description: >
 
 ## Levar ao jogo
 O jogo (`jogo/`) hoje desenha o Bosque do Lago Velho por código (`js/world.js`, penhasco `CH=28`). O caminho combinado: carregar `mapa.json` como uma entrada de `MAPS` (`js/portals.js`), com terreno pré-renderizado num canvas, objetos no `drawList` ordenados pelo pé, colisão por bloco e a luz por multiplicação.
+
+## Texturas do usuário (dez/2026)
+- 35 texturas de chão do usuário entraram no banco como terrenos de textura (`tex: true`, versão 32 px), com categoria `cat`: Campo, Deserto, Vulcânico, Mina (o painel de Terrenos filtra por categoria).
+- Os originais em 16/32/64 px estão em `editor-mapas/banco/texturas-originais/`. Para trocar o tamanho usado, mude `_32x32` em `fonte/add_user_assets.py`.
+- Objetos novos: `cristais_vermelhos` (Mina, com luz) e `pilha_rochas_grande` (Ermo).
+- Montagem: `fonte/build_assets.py` (PixelLab) gera `bank_base.json`; `fonte/add_user_assets.py <pasta dos zips> <pasta da grama>` acrescenta as peças do usuário e grava `bank.json`. Depois troque `/*BANK*/null` e `/*CHAR*/null` no `editor.src.html` para gerar `index.html`.
+- Exemplo novo: "Vulcão" (aba Mapa → Exemplos).
