@@ -1,0 +1,1771 @@
+{
+ "icones": [
+  {
+   "nome": "espadas-cruzadas",
+   "arquivo": "espadas-cruzadas.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    0
+   ],
+   "bbox_fonte": [
+    15,
+    21,
+    195,
+    202
+   ],
+   "arquivo_branco": "brancos/espadas-cruzadas.png"
+  },
+  {
+   "nome": "escudo-azul",
+   "arquivo": "escudo-azul.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    1
+   ],
+   "bbox_fonte": [
+    222,
+    21,
+    387,
+    201
+   ],
+   "arquivo_branco": "brancos/escudo-azul.png"
+  },
+  {
+   "nome": "caveira",
+   "arquivo": "caveira.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    2
+   ],
+   "bbox_fonte": [
+    423,
+    27,
+    583,
+    196
+   ],
+   "arquivo_branco": "brancos/caveira.png"
+  },
+  {
+   "nome": "pata",
+   "arquivo": "pata.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    3
+   ],
+   "bbox_fonte": [
+    614,
+    30,
+    789,
+    191
+   ],
+   "arquivo_branco": "brancos/pata.png"
+  },
+  {
+   "nome": "lupa",
+   "arquivo": "lupa.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    4
+   ],
+   "bbox_fonte": [
+    814,
+    24,
+    987,
+    198
+   ],
+   "arquivo_branco": "brancos/lupa.png"
+  },
+  {
+   "nome": "machado",
+   "arquivo": "machado.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    5
+   ],
+   "bbox_fonte": [
+    1015,
+    30,
+    1187,
+    202
+   ],
+   "arquivo_branco": "brancos/machado.png"
+  },
+  {
+   "nome": "casa",
+   "arquivo": "casa.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    6
+   ],
+   "bbox_fonte": [
+    1215,
+    31,
+    1381,
+    193
+   ],
+   "arquivo_branco": "brancos/casa.png"
+  },
+  {
+   "nome": "chave-dourada",
+   "arquivo": "chave-dourada.png",
+   "folha": "interface",
+   "celula": [
+    0,
+    7
+   ],
+   "bbox_fonte": [
+    1412,
+    21,
+    1583,
+    203
+   ],
+   "arquivo_branco": "brancos/chave-dourada.png"
+  },
+  {
+   "nome": "mochila-verde",
+   "arquivo": "mochila-verde.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    0
+   ],
+   "bbox_fonte": [
+    24,
+    219,
+    186,
+    401
+   ],
+   "arquivo_branco": "brancos/mochila-verde.png"
+  },
+  {
+   "nome": "exclamacao",
+   "arquivo": "exclamacao.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    1
+   ],
+   "bbox_fonte": [
+    265,
+    206,
+    386,
+    401
+   ],
+   "arquivo_branco": "brancos/exclamacao.png"
+  },
+  {
+   "nome": "interrogacao",
+   "arquivo": "interrogacao.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    2
+   ],
+   "bbox_fonte": [
+    435,
+    207,
+    601,
+    402
+   ],
+   "arquivo_branco": "brancos/interrogacao.png"
+  },
+  {
+   "nome": "sol",
+   "arquivo": "sol.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    3
+   ],
+   "bbox_fonte": [
+    612,
+    219,
+    793,
+    401
+   ],
+   "arquivo_branco": "brancos/sol.png"
+  },
+  {
+   "nome": "nuvem-chuva",
+   "arquivo": "nuvem-chuva.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    4
+   ],
+   "bbox_fonte": [
+    811,
+    223,
+    992,
+    401
+   ],
+   "arquivo_branco": "brancos/nuvem-chuva.png"
+  },
+  {
+   "nome": "cadeado",
+   "arquivo": "cadeado.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    5
+   ],
+   "bbox_fonte": [
+    1031,
+    219,
+    1169,
+    401
+   ],
+   "arquivo_branco": "brancos/cadeado.png"
+  },
+  {
+   "nome": "pocao-roxa",
+   "arquivo": "pocao-roxa.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    6
+   ],
+   "bbox_fonte": [
+    1232,
+    219,
+    1363,
+    401
+   ],
+   "arquivo_branco": "brancos/pocao-roxa.png"
+  },
+  {
+   "nome": "engrenagem",
+   "arquivo": "engrenagem.png",
+   "folha": "interface",
+   "celula": [
+    1,
+    7
+   ],
+   "bbox_fonte": [
+    1406,
+    220,
+    1586,
+    401
+   ],
+   "arquivo_branco": "brancos/engrenagem.png"
+  },
+  {
+   "nome": "estrela",
+   "arquivo": "estrela.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    0
+   ],
+   "bbox_fonte": [
+    18,
+    424,
+    192,
+    594
+   ],
+   "arquivo_branco": "brancos/estrela.png"
+  },
+  {
+   "nome": "envelope",
+   "arquivo": "envelope.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    1
+   ],
+   "bbox_fonte": [
+    215,
+    443,
+    393,
+    575
+   ],
+   "arquivo_branco": "brancos/envelope.png"
+  },
+  {
+   "nome": "coracao",
+   "arquivo": "coracao.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    2
+   ],
+   "bbox_fonte": [
+    414,
+    431,
+    593,
+    587
+   ],
+   "arquivo_branco": "brancos/coracao.png"
+  },
+  {
+   "nome": "chama",
+   "arquivo": "chama.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    3
+   ],
+   "bbox_fonte": [
+    629,
+    419,
+    776,
+    598
+   ],
+   "arquivo_branco": "brancos/chama.png"
+  },
+  {
+   "nome": "gota",
+   "arquivo": "gota.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    4
+   ],
+   "bbox_fonte": [
+    838,
+    419,
+    964,
+    598
+   ],
+   "arquivo_branco": "brancos/gota.png"
+  },
+  {
+   "nome": "coroa",
+   "arquivo": "coroa.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    5
+   ],
+   "bbox_fonte": [
+    1012,
+    448,
+    1187,
+    569
+   ],
+   "arquivo_branco": "brancos/coroa.png"
+  },
+  {
+   "nome": "martelo",
+   "arquivo": "martelo.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    6
+   ],
+   "bbox_fonte": [
+    1213,
+    423,
+    1387,
+    597
+   ],
+   "arquivo_branco": "brancos/martelo.png"
+  },
+  {
+   "nome": "olho",
+   "arquivo": "olho.png",
+   "folha": "interface",
+   "celula": [
+    2,
+    7
+   ],
+   "bbox_fonte": [
+    1408,
+    454,
+    1584,
+    561
+   ],
+   "arquivo_branco": "brancos/olho.png"
+  },
+  {
+   "nome": "folha",
+   "arquivo": "folha.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    0
+   ],
+   "bbox_fonte": [
+    28,
+    632,
+    181,
+    788
+   ],
+   "arquivo_branco": "brancos/folha.png"
+  },
+  {
+   "nome": "raio",
+   "arquivo": "raio.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    2
+   ],
+   "bbox_fonte": [
+    406,
+    617,
+    533,
+    795
+   ],
+   "arquivo_branco": "brancos/raio.png"
+  },
+  {
+   "nome": "chave-fenda",
+   "arquivo": "chave-fenda.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    3
+   ],
+   "bbox_fonte": [
+    534,
+    617,
+    709,
+    794
+   ],
+   "arquivo_branco": "brancos/chave-fenda.png"
+  },
+  {
+   "nome": "nota-musical",
+   "arquivo": "nota-musical.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    4
+   ],
+   "bbox_fonte": [
+    709,
+    621,
+    845,
+    790
+   ],
+   "arquivo_branco": "brancos/nota-musical.png"
+  },
+  {
+   "nome": "calendario",
+   "arquivo": "calendario.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    5
+   ],
+   "bbox_fonte": [
+    850,
+    621,
+    1001,
+    792
+   ],
+   "arquivo_branco": "brancos/calendario.png"
+  },
+  {
+   "nome": "trofeu",
+   "arquivo": "trofeu.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    6
+   ],
+   "bbox_fonte": [
+    1005,
+    619,
+    1194,
+    792
+   ],
+   "arquivo_branco": "brancos/trofeu.png"
+  },
+  {
+   "nome": "balanca",
+   "arquivo": "balanca.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    7
+   ],
+   "bbox_fonte": [
+    1198,
+    621,
+    1396,
+    790
+   ],
+   "arquivo_branco": "brancos/balanca.png"
+  },
+  {
+   "nome": "picareta",
+   "arquivo": "picareta.png",
+   "folha": "interface",
+   "celula": [
+    3,
+    8
+   ],
+   "bbox_fonte": [
+    1412,
+    621,
+    1581,
+    792
+   ],
+   "arquivo_branco": "brancos/picareta.png"
+  },
+  {
+   "nome": "foice",
+   "arquivo": "foice.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    0
+   ],
+   "bbox_fonte": [
+    17,
+    817,
+    193,
+    989
+   ],
+   "arquivo_branco": "brancos/foice.png"
+  },
+  {
+   "nome": "livro-vermelho",
+   "arquivo": "livro-vermelho.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    1
+   ],
+   "bbox_fonte": [
+    232,
+    813,
+    376,
+    990
+   ],
+   "arquivo_branco": "brancos/livro-vermelho.png"
+  },
+  {
+   "nome": "pergaminhos",
+   "arquivo": "pergaminhos.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    2
+   ],
+   "bbox_fonte": [
+    411,
+    813,
+    599,
+    991
+   ],
+   "arquivo_branco": "brancos/pergaminhos.png"
+  },
+  {
+   "nome": "saco-moedas",
+   "arquivo": "saco-moedas.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    3
+   ],
+   "bbox_fonte": [
+    607,
+    812,
+    795,
+    992
+   ],
+   "arquivo_branco": "brancos/saco-moedas.png"
+  },
+  {
+   "nome": "gema-ciano",
+   "arquivo": "gema-ciano.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    4
+   ],
+   "bbox_fonte": [
+    813,
+    806,
+    995,
+    981
+   ],
+   "arquivo_branco": "brancos/gema-ciano.png"
+  },
+  {
+   "nome": "cristal-violeta",
+   "arquivo": "cristal-violeta.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    5
+   ],
+   "bbox_fonte": [
+    1018,
+    813,
+    1182,
+    992
+   ],
+   "arquivo_branco": "brancos/cristal-violeta.png"
+  },
+  {
+   "nome": "asa",
+   "arquivo": "asa.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    6
+   ],
+   "bbox_fonte": [
+    1220,
+    816,
+    1376,
+    990
+   ],
+   "arquivo_branco": "brancos/asa.png"
+  },
+  {
+   "nome": "presente",
+   "arquivo": "presente.png",
+   "folha": "interface",
+   "celula": [
+    4,
+    7
+   ],
+   "bbox_fonte": [
+    1414,
+    813,
+    1579,
+    990
+   ],
+   "arquivo_branco": "brancos/presente.png"
+  },
+  {
+   "nome": "floco-neve",
+   "arquivo": "floco-neve.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    0
+   ],
+   "bbox_fonte": [
+    23,
+    1010,
+    185,
+    1187
+   ],
+   "arquivo_branco": "brancos/floco-neve.png"
+  },
+  {
+   "nome": "capsula",
+   "arquivo": "capsula.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    2
+   ],
+   "bbox_fonte": [
+    414,
+    1009,
+    593,
+    1188
+   ],
+   "arquivo_branco": "brancos/capsula.png"
+  },
+  {
+   "nome": "cesta",
+   "arquivo": "cesta.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    3
+   ],
+   "bbox_fonte": [
+    613,
+    1017,
+    790,
+    1179
+   ],
+   "arquivo_branco": "brancos/cesta.png"
+  },
+  {
+   "nome": "cerca",
+   "arquivo": "cerca.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    4
+   ],
+   "bbox_fonte": [
+    802,
+    1033,
+    1000,
+    1161
+   ],
+   "arquivo_branco": "brancos/cerca.png"
+  },
+  {
+   "nome": "arco-flecha",
+   "arquivo": "arco-flecha.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    5
+   ],
+   "bbox_fonte": [
+    995,
+    986,
+    1178,
+    1207
+   ],
+   "arquivo_branco": "brancos/arco-flecha.png"
+  },
+  {
+   "nome": "bomba",
+   "arquivo": "bomba.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    6
+   ],
+   "bbox_fonte": [
+    1150,
+    1010,
+    1295,
+    1188
+   ],
+   "arquivo_branco": "brancos/bomba.png"
+  },
+  {
+   "nome": "ampulheta",
+   "arquivo": "ampulheta.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    7
+   ],
+   "bbox_fonte": [
+    1286,
+    1009,
+    1421,
+    1187
+   ],
+   "arquivo_branco": "brancos/ampulheta.png"
+  },
+  {
+   "nome": "ima",
+   "arquivo": "ima.png",
+   "folha": "interface",
+   "celula": [
+    5,
+    8
+   ],
+   "bbox_fonte": [
+    1431,
+    1013,
+    1596,
+    1183
+   ],
+   "arquivo_branco": "brancos/ima.png"
+  },
+  {
+   "nome": "pincel",
+   "arquivo": "pincel.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    0
+   ],
+   "bbox_fonte": [
+    11,
+    1207,
+    191,
+    1384
+   ],
+   "arquivo_branco": "brancos/pincel.png"
+  },
+  {
+   "nome": "tesoura",
+   "arquivo": "tesoura.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    1
+   ],
+   "bbox_fonte": [
+    213,
+    1205,
+    392,
+    1383
+   ],
+   "arquivo_branco": "brancos/tesoura.png"
+  },
+  {
+   "nome": "peixe",
+   "arquivo": "peixe.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    2
+   ],
+   "bbox_fonte": [
+    414,
+    1233,
+    593,
+    1358
+   ],
+   "arquivo_branco": "brancos/peixe.png"
+  },
+  {
+   "nome": "carne",
+   "arquivo": "carne.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    3
+   ],
+   "bbox_fonte": [
+    612,
+    1220,
+    793,
+    1371
+   ],
+   "arquivo_branco": "brancos/carne.png"
+  },
+  {
+   "nome": "hamburguer",
+   "arquivo": "hamburguer.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    4
+   ],
+   "bbox_fonte": [
+    811,
+    1221,
+    992,
+    1370
+   ],
+   "arquivo_branco": "brancos/hamburguer.png"
+  },
+  {
+   "nome": "taca",
+   "arquivo": "taca.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    5
+   ],
+   "bbox_fonte": [
+    1032,
+    1208,
+    1168,
+    1383
+   ],
+   "arquivo_branco": "brancos/taca.png"
+  },
+  {
+   "nome": "camera",
+   "arquivo": "camera.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    6
+   ],
+   "bbox_fonte": [
+    1210,
+    1226,
+    1387,
+    1367
+   ],
+   "arquivo_branco": "brancos/camera.png"
+  },
+  {
+   "nome": "yin-yang",
+   "arquivo": "yin-yang.png",
+   "folha": "interface",
+   "celula": [
+    6,
+    7
+   ],
+   "bbox_fonte": [
+    1417,
+    1214,
+    1578,
+    1377
+   ],
+   "arquivo_branco": "brancos/yin-yang.png"
+  },
+  {
+   "nome": "lua",
+   "arquivo": "lua.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    0
+   ],
+   "bbox_fonte": [
+    28,
+    1417,
+    176,
+    1571
+   ],
+   "arquivo_branco": "brancos/lua.png"
+  },
+  {
+   "nome": "fumaca",
+   "arquivo": "fumaca.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    2
+   ],
+   "bbox_fonte": [
+    336,
+    1418,
+    531,
+    1566
+   ],
+   "arquivo_branco": "brancos/fumaca.png"
+  },
+  {
+   "nome": "flor",
+   "arquivo": "flor.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    3
+   ],
+   "bbox_fonte": [
+    532,
+    1427,
+    675,
+    1559
+   ],
+   "arquivo_branco": "brancos/flor.png"
+  },
+  {
+   "nome": "sino",
+   "arquivo": "sino.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    4
+   ],
+   "bbox_fonte": [
+    675,
+    1415,
+    817,
+    1569
+   ],
+   "arquivo_branco": "brancos/sino.png"
+  },
+  {
+   "nome": "bussola",
+   "arquivo": "bussola.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    5
+   ],
+   "bbox_fonte": [
+    820,
+    1382,
+    984,
+    1585
+   ],
+   "arquivo_branco": "brancos/bussola.png"
+  },
+  {
+   "nome": "portal-violeta",
+   "arquivo": "portal-violeta.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    6
+   ],
+   "bbox_fonte": [
+    1000,
+    1389,
+    1199,
+    1591
+   ],
+   "arquivo_branco": "brancos/portal-violeta.png"
+  },
+  {
+   "nome": "espada-curta",
+   "arquivo": "espada-curta.png",
+   "folha": "interface",
+   "celula": [
+    7,
+    7
+   ],
+   "bbox_fonte": [
+    1212,
+    1406,
+    1388,
+    1581
+   ],
+   "arquivo_branco": "brancos/espada-curta.png"
+  },
+  {
+   "nome": "espada-madeira",
+   "arquivo": "espada-madeira.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    0
+   ],
+   "bbox_fonte": [
+    14,
+    29,
+    223,
+    243
+   ]
+  },
+  {
+   "nome": "espada-aco",
+   "arquivo": "espada-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    1
+   ],
+   "bbox_fonte": [
+    237,
+    24,
+    447,
+    242
+   ]
+  },
+  {
+   "nome": "espada-dourada",
+   "arquivo": "espada-dourada.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    2
+   ],
+   "bbox_fonte": [
+    456,
+    20,
+    673,
+    250
+   ]
+  },
+  {
+   "nome": "espada-ciano",
+   "arquivo": "espada-ciano.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    3
+   ],
+   "bbox_fonte": [
+    680,
+    24,
+    894,
+    247
+   ]
+  },
+  {
+   "nome": "adaga",
+   "arquivo": "adaga.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    4
+   ],
+   "bbox_fonte": [
+    925,
+    33,
+    1106,
+    234
+   ]
+  },
+  {
+   "nome": "adagas-cruzadas",
+   "arquivo": "adagas-cruzadas.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    5
+   ],
+   "bbox_fonte": [
+    1141,
+    38,
+    1323,
+    226
+   ]
+  },
+  {
+   "nome": "besta",
+   "arquivo": "besta.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    6
+   ],
+   "bbox_fonte": [
+    1349,
+    41,
+    1561,
+    219
+   ]
+  },
+  {
+   "nome": "arco",
+   "arquivo": "arco.png",
+   "folha": "equipamentos",
+   "celula": [
+    0,
+    7
+   ],
+   "bbox_fonte": [
+    1564,
+    18,
+    1784,
+    242
+   ]
+  },
+  {
+   "nome": "bastao-madeira",
+   "arquivo": "bastao-madeira.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    0
+   ],
+   "bbox_fonte": [
+    20,
+    253,
+    220,
+    472
+   ]
+  },
+  {
+   "nome": "cajado-cristal",
+   "arquivo": "cajado-cristal.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    1
+   ],
+   "bbox_fonte": [
+    252,
+    239,
+    443,
+    475
+   ]
+  },
+  {
+   "nome": "varinha-estrela",
+   "arquivo": "varinha-estrela.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    2
+   ],
+   "bbox_fonte": [
+    467,
+    255,
+    656,
+    468
+   ]
+  },
+  {
+   "nome": "orbe-azul",
+   "arquivo": "orbe-azul.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    3
+   ],
+   "bbox_fonte": [
+    708,
+    284,
+    861,
+    438
+   ]
+  },
+  {
+   "nome": "machado-batalha",
+   "arquivo": "machado-batalha.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    4
+   ],
+   "bbox_fonte": [
+    908,
+    283,
+    1117,
+    467
+   ]
+  },
+  {
+   "nome": "maca-espinhos",
+   "arquivo": "maca-espinhos.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    5
+   ],
+   "bbox_fonte": [
+    1132,
+    252,
+    1333,
+    467
+   ]
+  },
+  {
+   "nome": "lanca",
+   "arquivo": "lanca.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    6
+   ],
+   "bbox_fonte": [
+    1347,
+    256,
+    1554,
+    473
+   ]
+  },
+  {
+   "nome": "escudo-madeira",
+   "arquivo": "escudo-madeira.png",
+   "folha": "equipamentos",
+   "celula": [
+    1,
+    7
+   ],
+   "bbox_fonte": [
+    1580,
+    254,
+    1769,
+    469
+   ]
+  },
+  {
+   "nome": "escudo-aco",
+   "arquivo": "escudo-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    0
+   ],
+   "bbox_fonte": [
+    27,
+    470,
+    212,
+    689
+   ]
+  },
+  {
+   "nome": "escudo-dourado",
+   "arquivo": "escudo-dourado.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    1
+   ],
+   "bbox_fonte": [
+    248,
+    469,
+    435,
+    689
+   ]
+  },
+  {
+   "nome": "elmo-couro",
+   "arquivo": "elmo-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    2
+   ],
+   "bbox_fonte": [
+    483,
+    475,
+    643,
+    682
+   ]
+  },
+  {
+   "nome": "elmo-aco",
+   "arquivo": "elmo-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    3
+   ],
+   "bbox_fonte": [
+    708,
+    481,
+    861,
+    676
+   ]
+  },
+  {
+   "nome": "elmo-chifres",
+   "arquivo": "elmo-chifres.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    4
+   ],
+   "bbox_fonte": [
+    921,
+    472,
+    1095,
+    677
+   ]
+  },
+  {
+   "nome": "chapeu-mago",
+   "arquivo": "chapeu-mago.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    5
+   ],
+   "bbox_fonte": [
+    1123,
+    481,
+    1338,
+    677
+   ]
+  },
+  {
+   "nome": "capuz",
+   "arquivo": "capuz.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    6
+   ],
+   "bbox_fonte": [
+    1352,
+    483,
+    1553,
+    676
+   ]
+  },
+  {
+   "nome": "armadura-couro",
+   "arquivo": "armadura-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    2,
+    7
+   ],
+   "bbox_fonte": [
+    1569,
+    491,
+    1778,
+    675
+   ]
+  },
+  {
+   "nome": "armadura-aco",
+   "arquivo": "armadura-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    0
+   ],
+   "bbox_fonte": [
+    17,
+    704,
+    222,
+    900
+   ]
+  },
+  {
+   "nome": "armadura-ciano",
+   "arquivo": "armadura-ciano.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    1
+   ],
+   "bbox_fonte": [
+    236,
+    695,
+    446,
+    901
+   ]
+  },
+  {
+   "nome": "capa-roxa",
+   "arquivo": "capa-roxa.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    2
+   ],
+   "bbox_fonte": [
+    465,
+    696,
+    662,
+    901
+   ]
+  },
+  {
+   "nome": "capa-vermelha",
+   "arquivo": "capa-vermelha.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    3
+   ],
+   "bbox_fonte": [
+    677,
+    696,
+    891,
+    901
+   ]
+  },
+  {
+   "nome": "capa-preta",
+   "arquivo": "capa-preta.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    4
+   ],
+   "bbox_fonte": [
+    903,
+    700,
+    1112,
+    901
+   ]
+  },
+  {
+   "nome": "calca-couro",
+   "arquivo": "calca-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    5
+   ],
+   "bbox_fonte": [
+    1163,
+    709,
+    1311,
+    890
+   ]
+  },
+  {
+   "nome": "botas-couro",
+   "arquivo": "botas-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    6
+   ],
+   "bbox_fonte": [
+    1347,
+    717,
+    1549,
+    883
+   ]
+  },
+  {
+   "nome": "botas-aco",
+   "arquivo": "botas-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    3,
+    7
+   ],
+   "bbox_fonte": [
+    1572,
+    706,
+    1773,
+    891
+   ]
+  },
+  {
+   "nome": "luvas-couro",
+   "arquivo": "luvas-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    0
+   ],
+   "bbox_fonte": [
+    15,
+    934,
+    224,
+    1094
+   ]
+  },
+  {
+   "nome": "manoplas-aco",
+   "arquivo": "manoplas-aco.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    1
+   ],
+   "bbox_fonte": [
+    244,
+    931,
+    438,
+    1096
+   ]
+  },
+  {
+   "nome": "cinto",
+   "arquivo": "cinto.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    2
+   ],
+   "bbox_fonte": [
+    460,
+    960,
+    666,
+    1069
+   ]
+  },
+  {
+   "nome": "anel-prata",
+   "arquivo": "anel-prata.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    3
+   ],
+   "bbox_fonte": [
+    706,
+    936,
+    863,
+    1092
+   ]
+  },
+  {
+   "nome": "anel-ouro",
+   "arquivo": "anel-ouro.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    4
+   ],
+   "bbox_fonte": [
+    925,
+    929,
+    1091,
+    1098
+   ]
+  },
+  {
+   "nome": "anel-azul",
+   "arquivo": "anel-azul.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    5
+   ],
+   "bbox_fonte": [
+    1147,
+    929,
+    1314,
+    1098
+   ]
+  },
+  {
+   "nome": "amuleto-cristal",
+   "arquivo": "amuleto-cristal.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    6
+   ],
+   "bbox_fonte": [
+    1394,
+    913,
+    1516,
+    1115
+   ]
+  },
+  {
+   "nome": "colar-dentes",
+   "arquivo": "colar-dentes.png",
+   "folha": "equipamentos",
+   "celula": [
+    4,
+    7
+   ],
+   "bbox_fonte": [
+    1573,
+    913,
+    1775,
+    1099
+   ]
+  },
+  {
+   "nome": "brincos-verdes",
+   "arquivo": "brincos-verdes.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    0
+   ],
+   "bbox_fonte": [
+    45,
+    1141,
+    193,
+    1313
+   ]
+  },
+  {
+   "nome": "aljava",
+   "arquivo": "aljava.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    1
+   ],
+   "bbox_fonte": [
+    252,
+    1116,
+    450,
+    1333
+   ]
+  },
+  {
+   "nome": "mochila-couro",
+   "arquivo": "mochila-couro.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    2
+   ],
+   "bbox_fonte": [
+    478,
+    1127,
+    650,
+    1329
+   ]
+  },
+  {
+   "nome": "bolsa-moedas",
+   "arquivo": "bolsa-moedas.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    3
+   ],
+   "bbox_fonte": [
+    703,
+    1121,
+    878,
+    1330
+   ]
+  },
+  {
+   "nome": "chave-antiga",
+   "arquivo": "chave-antiga.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    4
+   ],
+   "bbox_fonte": [
+    920,
+    1127,
+    1096,
+    1326
+   ]
+  },
+  {
+   "nome": "pocao-vida",
+   "arquivo": "pocao-vida.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    5
+   ],
+   "bbox_fonte": [
+    1160,
+    1126,
+    1301,
+    1323
+   ]
+  },
+  {
+   "nome": "pocao-mana",
+   "arquivo": "pocao-mana.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    6
+   ],
+   "bbox_fonte": [
+    1384,
+    1131,
+    1523,
+    1322
+   ]
+  },
+  {
+   "nome": "pergaminho",
+   "arquivo": "pergaminho.png",
+   "folha": "equipamentos",
+   "celula": [
+    5,
+    7
+   ],
+   "bbox_fonte": [
+    1575,
+    1118,
+    1773,
+    1333
+   ]
+  }
+ ],
+ "descartados": [
+  {
+   "nome": "raio-verde",
+   "folha": "interface",
+   "celula": [
+    3,
+    1
+   ],
+   "motivo": "duplicado do raio"
+  },
+  {
+   "nome": "floco-neve-azul",
+   "folha": "interface",
+   "celula": [
+    5,
+    1
+   ],
+   "motivo": "duplicado do floco de neve"
+  },
+  {
+   "nome": "lua-estrelas",
+   "folha": "interface",
+   "celula": [
+    7,
+    1
+   ],
+   "motivo": "duplicado da lua"
+  },
+  {
+   "nome": "bolha",
+   "folha": "interface",
+   "celula": [
+    7,
+    8
+   ],
+   "motivo": "bolha vazia, sem desenho"
+  }
+ ],
+ "reserva_nao_usada": "media-generation-icones-equipamentos-folha1-0-43fba1ae-ddab-403b-8c22-f219c936381e.png (pintado realista 4x4, guardado)"
+}
