@@ -17,4 +17,8 @@ Pastas:
 - `estudio-sprites/`: estúdio de personagem em camadas (peças PixelLab) e `biblioteca-pecas.zip` (peças + manifesto para o jogo).
 - `kit-artista/`, `versoes-anteriores/`, `conversa/`, `imagens/`: material de apoio.
 
+Skills (em `.claude/skills/`, carregam sozinhas em toda sessão):
+- Do projeto: `rank-zero-mapas` (editor e formato de mapa), `rank-zero-pixellab` (gerar arte nova).
+- Coleção awesome-gamedev-agent-skills (Apache-2.0, ver `third_party/awesome-gamedev-agent-skills/PROCEDENCIA.md`): `router` (escolhe a skill certa), `game-feel`, `camera-systems`, `input-systems`, `game-ai`, `ai-behavior-trees-utility-ai`, `game-ui-ux`, `audio-design`, `save-systems`, `procedural-gen`, `level-design`, `performance-optimization`, `physics-tuning`, `dialogue-systems`, `shader-programming`, `create-game-assets`, `rpg`, `roguelike`, `phaser-core`, `phaser-arcade-physics`, `pixijs-rendering`, `game-docs`, `prototype-fast`. São consulta: se um conselho não servir ao jogo, não siga.
+
 Formato dos mapas do editor: ver o `LEIA-ME-MAPA.md` que o botão "Pacote para o agente" gera (terreno por cantos, objetos ordenados pelo pé, colisão, altura/penhascos/escadas, luz por multiplicação).

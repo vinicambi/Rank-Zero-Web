@@ -12,4 +12,13 @@ O usuário pediu uma sessão do Claude Code para cada área. Todas usam este rep
 | **Mecânicas** | Sistemas: combate, skills por classe, itens, refino, gemas, auxiliar. | Refino +1 a +10 e gemas; conquistas com status de conta; bestiário. |
 | **Game design** | Visão geral, balanceamento, documento de design, ritmo da progressão. | Tabela de níveis/ranks/recompensas; plano dos mapas por faixa de nível; passe de batalha simulado (sem pagamento real). |
 
+Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
+- Mapa: `rank-zero-mapas`, `level-design`, `procedural-gen`, `camera-systems`, `performance-optimization`, `rank-zero-pixellab`.
+- Personagem: `create-game-assets`, `rank-zero-pixellab`, `game-feel`.
+- História: `dialogue-systems`, `game-docs`.
+- Gameplay: `rpg`, `roguelike`, `game-feel`, `game-ai`, `ai-behavior-trees-utility-ai`.
+- HUD: `game-ui-ux`, `input-systems`.
+- Mecânicas: `rpg`, `save-systems`, `physics-tuning`, `audio-design`.
+- Game design: `game-docs`, `rpg`, `level-design`, `prototype-fast`.
+
 Regras para todas: ver `CLAUDE.md`.
