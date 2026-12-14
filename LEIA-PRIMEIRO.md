@@ -90,6 +90,7 @@ Ordem dos scripts em `index.html` (importa: todos dividem as variáveis globais 
 11. `js/auto.js`: **Auxiliar** (tecla H): poções e cura automáticas por % de HP/SP, renovação de buffs, e **combo**: com o combo ligado, clicar num monstro faz o herói soltar a sequência de skills e **repetir cada skill quando o cooldown acaba**, enquanto aquele alvo estiver selecionado (`comboTick`). `PAUSED` e `anyModal()`.
 12. `js/items.js`: itens e inventário (tecla I). Abas **Equipamento / Cosméticos / Itens**, prévia girando do personagem, 6+6 espaços de equipamento, 6 espaços de relíquia liberados pelo rank, conjuntos salvos, barra rápida. **Equipamento = só atributos; cosmético (skin) = só visual**, separados. Raridades `RAR` (Comum, Incomum, Raro, Épico, Lendário). Drop com `dropSnd(raridade)`.
 13. `js/dungeon.js`: **masmorras instanciadas** (DG). Ver seção 6.
+13b. `js/historia.js`: **todos os textos de história** (`LORE` = mundo e deuses; `HIST[mapa]` = lore, camadas e carta de cada mapa). Para trocar um texto, mexa só aqui.
 14. `js/portals.js`: ranks (`RANKS`, `HUNT`), as 7 camadas (`PTIER`), **mapas e história** (`MAPS`), o portal fixo do mapa (`RIFT`), a Associação (tecla B), a missão final e a destruição da fenda. **No fim chama `boot()`.**
 
 `js/body2.js` é sobra de um teste antigo e não é carregado.

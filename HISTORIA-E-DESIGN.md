@@ -50,7 +50,7 @@ Secundárias: Ferro para a forja (Brunna, ensina refino), Pelagens para o invern
 
 ## 4. A história atual do Rank Zero (no jogo publicado)
 
-Está em `jogo/js/portals.js`, objeto `MAPS.lago`.
+Está em `jogo/js/historia.js` (objetos `LORE` e `HIST.lago`); `MAPS.lago` em `portals.js` só lê de lá.
 
 **Bosque do Lago Velho · Fenda do Lago Velho.** "Aqui se abriu a primeira fenda do reino. A Associação dos Caçadores ergueu o posto de contratos ao lado dela e vigia cada camada que desperta. Ninguém sabe o que existe no fundo."
 

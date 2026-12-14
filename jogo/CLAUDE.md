@@ -8,4 +8,4 @@ Resumo rápido:
 - Rodar: `python3 -m http.server 8765 --bind 127.0.0.1` nesta pasta. Checar: `node --check` em cada `js/*.js`.
 - Testar no computador e no celular (Playwright, scripts em `../testes/`) e olhar as capturas antes de publicar.
 - Arte e personagens originais (pode imitar estilo e mecânicas, não copiar arte de outros jogos). Nada de pagamento real. Não expor dados pessoais do usuário.
-- Textos de história ficam em dados (`MAPS` em `js/portals.js`) e são provisórios.
+- Textos de história ficam em dados (`js/historia.js`, lidos por `MAPS` em `js/portals.js`) e são provisórios.
