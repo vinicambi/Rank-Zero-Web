@@ -113,8 +113,8 @@ function renderAssoc(){const box=$('#asBody');if(!box||$('#asV').hidden)return;c
   :fin?`<div class="qcard fin"><b>Missão final · destrua a fenda</b><span>${S.call}</span></div>`
   :`<div class="qcard"><b>Pedido do ${S.by}</b><blockquote class="story letter">${S.letter}<i>— ${S.who}</i></blockquote><div class="xb big"><i style="width:${(nd/PTIER.length*100).toFixed(1)}%;background:#c8a8ff"></i></div>
    <span>Camadas concluídas: ${nd}/${PTIER.length}${nd<PTIER.length?' · desça até o fundo para expor o núcleo':''}</span>${allLayers()?`<button id="asFin" class="fin">Aceitar a missão final: destruir a fenda</button>`:''}</div>`;
- box.innerHTML=quest+`<div class="mapc"><b>${M.n} · ${RIFT.n}</b><p>${M.lore}</p><small>Cada contrato desce uma camada da fenda: salas, chefe e baú. Quanto mais rápido, melhor a nota.</small></div>
- <div class="rkcard"><span class="rkb" style="--c:${R.c}">${R.r}</span><div><b>Caçador rank ${R.r}</b><div class="xb big"><i style="width:${pct.toFixed(1)}%;background:${R.c}"></i></div><small>${rankLine()} · masmorras concluídas: ${HUNT.closed}</small></div></div>
+ box.innerHTML=quest+rotHtml()+`<div style="height:12px"></div>`+`<div class="mapc"><b>${M.n} · ${RIFT.n}</b><p>${M.lore}</p><small>Cada contrato desce uma camada da fenda: salas, chefe e baú. Quanto mais rápido, melhor a nota.</small></div>
+ <div class="rkcard" style="margin-top:14px"><span class="rkb" style="--c:${R.c}">${R.r}</span><div><b>Caçador rank ${R.r}</b><div class="xb big"><i style="width:${pct.toFixed(1)}%;background:${R.c}"></i></div><small>${rankLine()} · masmorras concluídas: ${HUNT.closed}</small></div></div>
  ${p?`<div class="pcard on" style="--c:${RANKS[p.tier].c}"><b>Camada ${p.tier+1} · ${M.layers[p.tier].n} aberta</b><span>${DUN?'Você está lá dentro':'Entre na fenda no campo (siga a seta)'}${p.aff.length?' · '+p.aff.map(a=>AFFIX[a].n+': '+AFFIX[a].d).join(' · '):''}</span><button id="asAb">Abandonar</button></div>`:''}
  <h3>${ms==='done'?'Ecos da fenda (treino e equipamento)':'Camadas da fenda'}</h3>
  <div class="plist">${PTIER.map((T_,i)=>{const lock=i>ri+1,hard=i===ri+1,b=HUNT.best[i],na=i>=5?2:i>=2?1:0;return`<div class="pcard${lock?' lock':''}" style="--c:${RANKS[i].c}">
@@ -122,7 +122,7 @@ function renderAssoc(){const box=$('#asBody');if(!box||$('#asV').hidden)return;c
   <span class="lore">${b!==undefined?'“'+M.layers[i].t+'”':'História: conclua a camada para descobrir.'}</span>
   <span class="rw">+${T_.rp} rank · +${T_.xp} EXP · +${T_.co} moedas · baú (nota S ×1,5)</span></div>
   <button data-open="${i}"${lock||p||fin?' disabled':''}>${lock?'Requer rank '+RANKS[i-1].r:fin?'Missão final ativa':p?'Fenda aberta':ms==='done'?'Descer no eco':'Despertar'}</button></div>`}).join('')}</div>`;
- box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPortal(+b.dataset.open));const ab=$('#asAb');if(ab)ab.onclick=abandonPortal;const fb=$('#asFin');if(fb)fb.onclick=acceptFinal}
+ rotBind(box);box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPortal(+b.dataset.open));const ab=$('#asAb');if(ab)ab.onclick=abandonPortal;const fb=$('#asFin');if(fb)fb.onclick=acceptFinal}
 function openAssoc(){if(!ready)return;$('#asV').hidden=false;PAUSED=true;renderAssoc();setTimeout(()=>$('#asClose').focus(),0)}
 function closeAssoc(){if($('#asV').hidden)return;$('#asV').hidden=true;PAUSED=anyModal();save()}
 $('#asClose').onclick=closeAssoc;$('#asV').addEventListener('pointerdown',e=>{if(e.target.id==='asV')closeAssoc()});

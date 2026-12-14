@@ -184,7 +184,7 @@ function bossAI(s,dt){const D=DUN;if(!D||!(s.boss||s.mini)||!s.aggro||s.dead)ret
 function summon(s,n){const D=DUN,r=D.rooms[s.room];for(let i=0;i<n;i++){const a=i/n*TAU,x=s.x+Math.cos(a)*30,y=s.y+Math.sin(a)*20;
  const m=dMob(D,r,pick(D.T.kinds),dSolid(x,y,4)?s.x:x,dSolid(x,y,4)?s.y:y,false,D.aff.includes('vigor')?1.35:1,D.aff.includes('furia')?1.25:1);m.aggro=1;m.st='spawn';m.t=0;m.fr=8;r.mobs.push(m);D.mobs.push(m);slimes.push(m);
  FX.push({k:'ring',x:m.x,y:m.y,r:4,grow:90,life:.3,max:.3,c:slimeCol(s.c)})}shake=Math.max(shake,3)}
-function dunKill(s){const D=DUN;if(!D)return;
+function dunKill(s){const D=DUN;if(!D)return;rotEv('dkill');if(s.mini)rotEv('mini');if(s.boss)rotEv('boss');
  if(D.aff.includes('explosivos')&&!s.boss)tele(s.x,s.y,22,1.1,Math.round(s.atk*.9),'#ff8a3a');
  if(s.mini){const r=D.rooms[s.room];alertBan('down','Mini-chefe derrotado',s.nm,'');snd('win');shake=Math.max(shake,3)}
  if(s.boss){D.done=1;for(const m of D.mobs)if(!m.dead&&m!==s){m.hp=0;killSlime(m,0,0)}TELE=[];$('#boss').hidden=true;
@@ -199,7 +199,7 @@ function openChest(){const D=DUN,C=D.chest;C.open=1;C.t=0;const tt=D.t+D.deaths*
  HUNT.rp+=rp;HUNT.closed++;const best=HUNT.best[D.tier];D.first=best===undefined;if(best===undefined||gi<best)HUNT.best[D.tier]=gi;hero.coins+=co;ITEMS.hp+=2;ITEMS.sp+=1;
  snd('chest');items.forEach((it,i)=>dropSnd(it.r,.45+i*.3));
  for(const it of items){if(BAG.length<BAG_MAX)BAG.push(it);else{const a=rnd(0,TAU);LOOT.push({x:C.x,y:C.y+6,z:0,h:4,vx:Math.cos(a)*30,vy:Math.sin(a)*16,vz:90,t:0,it})}}
- gainXP(xp,C.x,C.y-10);qEvent('portal');const r1=rankIdx();
+ gainXP(xp,C.x,C.y-10);rotEv('grade',gi);qEvent('portal');const r1=rankIdx();
  for(let i=0;i<30;i++)P.push({k:'glow',x:C.x+rnd(-6,6),y:C.y-rnd(4,12),z:0,vx:rnd(-40,40),vy:rnd(-90,-30),life:rnd(.6,1.1),max:1.1,c:pick(['#ffe28a','#ffffff',G_.c])});
  sfx({k:'pillar',x:C.x,y:C.y,w:12,max:.8,c:'255,226,138'});shake=Math.max(shake,3);
  const r=D.rooms[D.rooms.length-1];D.exitP={k:'exit',x:(r.x+r.w-3)*TS,y:Math.round((r.y+r.h*.5)*TS)+8};
