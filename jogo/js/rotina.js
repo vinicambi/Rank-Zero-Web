@@ -4,19 +4,20 @@
    Eventos vêm de qEvent (kill, skill, gold, portal…) e de dungeon.js (dkill, mini, boss, grade).
    Textos e números ficam aqui, fáceis de trocar. */
 const ROT_D=[
- {id:'d_caca',t:'Limpeza do bosque',d:'Derrote 40 monstros',ev:'kill',n:40,co:60,xp:.12,hp:2},
- {id:'d_fenda',t:'Contenção',d:'Derrote 25 monstros dentro da fenda',ev:'dkill',n:25,co:70,xp:.14,sp:2},
- {id:'d_camada',t:'Patrulha de fendas',d:'Conclua 2 camadas da fenda',ev:'portal',n:2,co:90,xp:.18,hp:1,sp:1},
- {id:'d_mini',t:'Caça aos guardiões',d:'Derrote 2 mini-chefes',ev:'mini',n:2,co:80,xp:.16,hp:2},
- {id:'d_nota',t:'Serviço limpo',d:'Tire nota A ou S numa camada',ev:'gradeA',n:1,co:80,xp:.15,sp:2},
- {id:'d_ouro',t:'Brilho no mato',d:'Derrote 2 slimes dourados',ev:'gold',n:2,co:70,xp:.12,hp:1,sp:1},
- {id:'d_skill',t:'Treino de técnica',d:'Use 40 habilidades',ev:'skill',n:40,co:50,xp:.1,sp:2}];
+ {id:'d_caca',ic:'espadas-cruzadas',t:'Limpeza do bosque',d:'Derrote 40 monstros',ev:'kill',n:40,co:60,xp:.12,hp:2},
+ {id:'d_fenda',ic:'portal-violeta',t:'Contenção',d:'Derrote 25 monstros dentro da fenda',ev:'dkill',n:25,co:70,xp:.14,sp:2},
+ {id:'d_camada',ic:'pergaminho',t:'Patrulha de fendas',d:'Conclua 2 camadas da fenda',ev:'portal',n:2,co:90,xp:.18,hp:1,sp:1},
+ {id:'d_mini',ic:'caveira',t:'Caça aos guardiões',d:'Derrote 2 mini-chefes',ev:'mini',n:2,co:80,xp:.16,hp:2},
+ {id:'d_nota',ic:'estrela',t:'Serviço limpo',d:'Tire nota A ou S numa camada',ev:'gradeA',n:1,co:80,xp:.15,sp:2},
+ {id:'d_ouro',ic:'saco-moedas',t:'Brilho no mato',d:'Derrote 2 slimes dourados',ev:'gold',n:2,co:70,xp:.12,hp:1,sp:1},
+ {id:'d_skill',ic:'raio',t:'Treino de técnica',d:'Use 40 habilidades',ev:'skill',n:40,co:50,xp:.1,sp:2}];
 const ROT_W=[
- {id:'w_camadas',t:'Contrato: selar fendas',d:'Conclua 10 camadas da fenda',ev:'portal',n:10,co:400,xp:.6,item:3},
- {id:'w_caca',t:'Contrato: caça grossa',d:'Derrote 300 monstros',ev:'kill',n:300,co:300,xp:.45,hp:5,sp:5},
- {id:'w_chefes',t:'Contrato: guardiões',d:'Derrote 8 mini-chefes',ev:'mini',n:8,co:300,xp:.45,item:2},
- {id:'w_s',t:'Contrato: perfeição',d:'Tire nota S 3 vezes',ev:'gradeS',n:3,co:350,xp:.5,item:3}];
-const ROT_BONUS={t:'Bônus do dia',d:'Conclua as 3 diárias',co:120,item:2};
+ {id:'w_camadas',ic:'portal-violeta',t:'Contrato: selar fendas',d:'Conclua 10 camadas da fenda',ev:'portal',n:10,co:400,xp:.6,item:3},
+ {id:'w_caca',ic:'machado-batalha',t:'Contrato: caça grossa',d:'Derrote 300 monstros',ev:'kill',n:300,co:300,xp:.45,hp:5,sp:5},
+ {id:'w_chefes',ic:'coroa',t:'Contrato: guardiões',d:'Derrote 8 mini-chefes',ev:'mini',n:8,co:300,xp:.45,item:2},
+ {id:'w_s',ic:'trofeu',t:'Contrato: perfeição',d:'Tire nota S 3 vezes',ev:'gradeS',n:3,co:350,xp:.5,item:3}];
+const ROT_BONUS={ic:'presente',t:'Bônus do dia',d:'Conclua as 3 diárias',co:120,item:2};
+const rotIco=(ic,sym)=>`<span class="rsym"><img src="icones/pintados/${ic}.png" alt="" onerror="this.remove()"><i>${sym}</i></span>`;
 const ROT_C={d:'#5fd17a',w:'#ff9a3c'};
 const ROT={dk:'',wk:'',d:[],w:[],bonus:0};
 
@@ -49,12 +50,12 @@ function rotClaimBonus(){if(!rotBonusReady())return;if(!rotGive(ROT_BONUS,ROT_C.
 function rotLeft(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=(m-n)/1000;return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'min'}
 function rotLeftW(){const n=new Date(),m=new Date(n);m.setHours(0,0,0,0);m.setDate(m.getDate()+(7-(m.getDay()+6)%7));const d=Math.floor((m-n)/864e5);return d?d+(d>1?' dias':' dia'):rotLeft()}
 function rotHtml(){rotSync();const row=(k,e,i)=>{const D=rotDef(k,e.id),pr=Math.min(1,e.v/D.n),rd=!e.ok&&e.v>=D.n;
-  return`<div class="pcard ctr${e.ok?' got':''}" style="--c:${ROT_C[k]}"><span class="rsym">${k==='d'?'↻':'◆'}</span><div class="pi"><b>${D.t}</b><span>${D.d} · ${e.v}/${D.n}</span>
+  return`<div class="pcard ctr${e.ok?' got':''}" style="--c:${ROT_C[k]}">${rotIco(D.ic,k==='d'?'↻':'◆')}<div class="pi"><b>${D.t}</b><span>${D.d} · ${e.v}/${D.n}</span>
   <div class="xb"><i style="width:${(pr*100).toFixed(1)}%;background:${ROT_C[k]}"></i></div><span class="rw">${rotPrizeTxt(D)}</span></div>
   <button data-rot="${k}${i}"${rd?'':' disabled'}>${e.ok?'Resgatado':rd?'Resgatar':'Em andamento'}</button></div>`};
  const nd=ROT.d.filter(e=>e.ok).length,bR=rotBonusReady();
  return`<h3 style="color:${ROT_C.d}">↻ Contratos do dia <small>renovam em ${rotLeft()}</small></h3><div class="plist">${ROT.d.map((e,i)=>row('d',e,i)).join('')}
-  <div class="pcard ctr bonus${ROT.bonus?' got':''}" style="--c:${ROT_C.d}"><span class="rsym">★</span><div class="pi"><b>${ROT_BONUS.t}</b><span>${ROT_BONUS.d} · ${nd}/3 resgatadas</span><span class="rw">${rotPrizeTxt(ROT_BONUS)}</span></div>
+  <div class="pcard ctr bonus${ROT.bonus?' got':''}" style="--c:${ROT_C.d}">${rotIco(ROT_BONUS.ic,'★')}<div class="pi"><b>${ROT_BONUS.t}</b><span>${ROT_BONUS.d} · ${nd}/3 resgatadas</span><span class="rw">${rotPrizeTxt(ROT_BONUS)}</span></div>
   <button id="rotB"${bR?'':' disabled'}>${ROT.bonus?'Resgatado':bR?'Resgatar':'Em andamento'}</button></div></div>
  <h3 style="color:${ROT_C.w}">◆ Contratos da semana <small>renovam em ${rotLeftW()}</small></h3><div class="plist">${ROT.w.map((e,i)=>row('w',e,i)).join('')}</div>`}
 function rotBind(box){box.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>rotClaim(b.dataset.rot[0],+b.dataset.rot.slice(1)));const bb=$('#rotB');if(bb)bb.onclick=rotClaimBonus}
