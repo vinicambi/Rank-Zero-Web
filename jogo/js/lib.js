@@ -32,18 +32,32 @@ function pieceHue(pid){if(pid in LIB_HUE)return LIB_HUE[pid];const f=LIB_P[pid].
  const D=x.getImageData(0,0,c.width,c.height).data,bins=new Float32Array(36);let tot=0;
  for(let i=0;i<D.length;i+=4){if(D[i+3]<128)continue;const[h,s,l]=rgb2hsl(D[i],D[i+1],D[i+2]);if(s<.2||l<.12||l>.9)continue;bins[Math.floor(h/10)%36]+=s;tot+=s}
  let b=0;for(let i=1;i<36;i++)if(bins[i]>bins[b])b=i;return LIB_HUE[pid]=tot?b*10+5:null}
-function toneImg(pid,file,ti){const T_=LIB_TONS[ti|0];if(!ti||!T_)return LIB.img[file];const key=file+'|'+ti+'|'+pid;if(LIB_TC[key])return LIB_TC[key];
+/* contorno do estúdio (manifesto.contorno): cada linha escura que encosta na cor da peça
+   vira um tom bem escuro dessa cor (puxado para o violeta); 'preto' = quase preto; 'fixo' = como veio */
+const LIB_OL=LIBM.contorno||'tom';
+function libOutline(D,w,h,orig){if(LIB_OL==='fixo')return;const isL=v=>(.3*(v>>16)+.59*(v>>8&255)+.11*(v&255))<51,out=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!D[i*4+3]||!isL(orig[i]))continue;let n=0,R=0,G=0,B=0,edge=false;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=x+dx,Y=y+dy;
+   if(X<0||Y<0||X>=w||Y>=h||!D[(Y*w+X)*4+3]){if(Math.abs(dx)+Math.abs(dy)===1)edge=true;continue}
+   const j=Y*w+X;if(isL(orig[j]))continue;n++;R+=D[j*4];G+=D[j*4+1];B+=D[j*4+2]}
+  if(!n)continue;let o;if(LIB_OL==='preto')o=[22,17,26];
+  else{let[h_,s_,l_]=rgb2hsl(R/n,G/n,B/n);h_+=((((285-h_)%360)+540)%360-180)*.18;
+   o=hsl2rgb(h_,Math.min(.85,s_*.75+.12),Math.max(.07,Math.min(.2,l_*.32))*(edge?.82:1))}
+  out.push(i,o)}
+ for(let k=0;k<out.length;k+=2){const i=out[k],o=out[k+1];D[i*4]=o[0];D[i*4+1]=o[1];D[i*4+2]=o[2]}}
+function toneImg(pid,file,ti){const T_=LIB_TONS[ti|0]||LIB_TONS[0];ti=T_===LIB_TONS[0]?0:ti|0;const key=file+'|'+ti+'|'+pid;if(LIB_TC[key])return LIB_TC[key];
  const im=LIB.img[file],c=mk(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);const I=x.getImageData(0,0,c.width,c.height),D=I.data;
  const eyes=LIB_P[pid].camada==='body'?new Set((LIB_P[pid].grupos_de_cor?.olhos||[]).map(h=>h.toLowerCase())):null,dom=pieceHue(pid),hex=i=>((1<<24)|(D[i]<<16)|(D[i+1]<<8)|D[i+2]).toString(16).slice(1);
- for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;if(eyes&&!eyes.has(hex(i)))continue;let[h,s,l]=rgb2hsl(D[i],D[i+1],D[i+2]);
+ const orig=new Int32Array(D.length/4);for(let i=0;i<D.length;i+=4)orig[i/4]=D[i]<<16|D[i+1]<<8|D[i+2];
+ for(let i=0;ti&&i<D.length;i+=4){if(!D[i+3])continue;if(eyes&&!eyes.has(hex(i)))continue;let[h,s,l]=rgb2hsl(D[i],D[i+1],D[i+2]);
   if(T_.dark){l=.05+l*.42;s*=.55}else if(T_.light){l=l<.18?l+.12:.42+l*.58;s*=.3}
   else{if(s<.12&&!eyes)continue;h=eyes?T_.h:h+(T_.h-(dom??h));s=Math.max(s,eyes?.5:.28)}
   const[r,g,b]=hsl2rgb(h,s,l);D[i]=r;D[i+1]=g;D[i+2]=b}
- x.putImageData(I,0,0);return LIB_TC[key]=c}
+ libOutline(D,c.width,c.height,orig);x.putImageData(I,0,0);return LIB_TC[key]=c}
 /* um quadro 64×64 com as camadas pedidas (todas, se layers for omitido) */
 function libFrame(pecas,anim,row,i,layers,cores){const c=mk(DW,DH),x=c.getContext('2d'),dir=LIBM.linhas[row],est=libStyle(pecas)(anim);
  for(const lay of LIBM.ordem[dir]){if(layers&&!layers.includes(lay))continue;const pid=pecas[lay];if(!pid)continue;const s=libSheet(pid,anim,est);if(!s)continue;
-  const j=s.still?0:Math.min(i,s.n-1);x.drawImage(cores?.[lay]?toneImg(pid,s.file,cores[lay]):s.im,j*64,row*64,64,64,0,LIB_DY,64,64)}
+  const j=s.still?0:Math.min(i,s.n-1);x.drawImage(toneImg(pid,s.file,cores?.[lay]|0),j*64,row*64,64,64,0,LIB_DY,64,64)}
  return c}
 /* espelho em volta do pivô (coluna 32 fica na coluna 32) */
 function flipPivot(c){const o=mk(c.width,c.height),x=o.getContext('2d');x.translate(2*DOX+1,0);x.scale(-1,1);x.drawImage(c,0,0);return o}

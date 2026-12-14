@@ -43,7 +43,7 @@ Estilo de arte decidido: traço parecido com o do **Soulbound** (personagem pequ
 
 | O quê | Link | Pasta neste zip |
 |---|---|---|
-| **Jogo atual: "Rank Zero: vitrine de arte"** (é aqui que se trabalha) | https://claude.ai/artifact/SEcW5PXhABDzuwhiAT254B · slug `cc5b0393-4698-4309-b517-603159c0cbf0` · última versão `1797254526-cd92` | `jogo/` |
+| **Jogo atual: "Rank Zero: vitrine de arte"** (é aqui que se trabalha). Link novo desta conta (dez/2026, sessão Personagem): https://claude.ai/artifact/LBt3o7ahjy1Fase4GCRpNS · link antigo (outra conta, não abre mais daqui): | https://claude.ai/artifact/SEcW5PXhABDzuwhiAT254B · slug `cc5b0393-4698-4309-b517-603159c0cbf0` · última versão `1797254526-cd92` | `jogo/` |
 | Kit para o artista ("Este é o kit por enquanto": **não mexer** sem pedido) | https://claude.ai/artifact/7poVkgoovL9WhRYcRtT4q7 | `kit-artista/` |
 | Jogo antigo completo "Caçadores da Fenda" (classes, cidade, masmorra gerada) | https://claude.ai/artifact/BmBuNoJAGSsT6Rv4XGgtg2 | `versoes-anteriores/cacadores/` |
 | Vitrine antiga estilo CrossCode | https://claude.ai/artifact/Lu63menRFHWcod3Rke5Fce | `versoes-anteriores/vitrine/` |
