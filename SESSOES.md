@@ -22,3 +22,6 @@ Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 - Game design: `game-docs`, `rpg`, `level-design`, `prototype-fast`.
 
 Regras para todas: ver `CLAUDE.md`.
+
+## Notas entre sessões
+- **Mapa (dez/2026):** o jogo já abre mapas do Editor (`jogo/js/mapas.js`, pastas em `jogo/mapas/`). Mudanças pequenas em `main.js` (ganchos `EM` em colisão, desenho, câmera, luz e boot) e em `portals.js` (nova entrada `MAPS.deserto`, textos provisórios para a sessão **História** trocar). O progresso das camadas (`HUNT.best`) ainda é um só para todos os mapas: assunto da sessão **Gameplay**. O título da camada sobre o painel no celular continua (sessão **HUD**).

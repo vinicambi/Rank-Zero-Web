@@ -21,5 +21,10 @@ description: >
 - Altura: `alturas` por bloco (0–3). Paredão de 2 blocos por nível abaixo da borda sul; `escadas` são blocos de paredão passáveis; o jogador tem nível e só anda na mesma altura ou pela escada.
 - Luz: camada com a cor do ambiente misturada ao branco pela `escuridao`, luzes somadas (aditivo) com gradiente radial, multiplicada sobre a cena, brilho em "screen"; `tremula` para fogo.
 
-## Levar ao jogo
-O jogo (`jogo/`) hoje desenha o Bosque do Lago Velho por código (`js/world.js`, penhasco `CH=28`). O caminho combinado: carregar `mapa.json` como uma entrada de `MAPS` (`js/portals.js`), com terreno pré-renderizado num canvas, objetos no `drawList` ordenados pelo pé, colisão por bloco e a luz por multiplicação.
+## Levar ao jogo (já funciona)
+- Carregador: `jogo/js/mapas.js` (carregado antes de `portals.js`). Um mapa do editor é uma pasta `jogo/mapas/<id>/` com o pacote (`mapa.json` com `celulas`, `terreno.png`, `objetos/*.png`) e uma entrada em `MAPS` (`js/portals.js`) com `ed:'mapas/<id>/'`, `rift`, `board` (quadro da Associação), `inicio`, `spawns` (monstros) e, opcional, `dummy`.
+- Exportar do editor para a pasta sem abrir o navegador: `cd editor-mapas/fonte && NODE_PATH=$(npm root -g) node exportar.js <editor.json | exemplo:vila|deserto|mina> ../../jogo/mapas/<id>` (apague `mapa.png`/`mapa_sem_luz.png`, que são só para conferir). Também grava `editor.json` para reabrir no editor.
+- Com `EM` ativo: chão = `terreno.png` com sombras pintadas; objetos entram no `drawList` (tipo 12) pelo pé; colisão igual ao modo Testar do editor (`emMove`, caixa 10×4, alturas por `celulas`, slimes não usam escada); luz do mapa multiplicada (`emLight`) e, à noite, as luzes do mapa abrem o escuro. `DUN` (masmorra) continua valendo por cima.
+- Trocar de mapa: `goMap(id)` (botão provisório "Ir para…" nas Opções; `?mapa=<id>` na URL; último mapa em `localStorage 'rz_mapa'`).
+- Teste: `testes/mapa.js` e `testes/mapa2.js` (celular + masmorra).
+- Prévia da sessão Mapa: https://claude.ai/artifact/ESpa7xmuW4fZhH3jvob9VV

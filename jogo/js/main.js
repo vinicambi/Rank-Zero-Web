@@ -35,12 +35,12 @@ function makeTasks(){
 function boot(){
  resize();new ResizeObserver(resize).observe(stage);const bar=$('#ldBar'),txt=$('#ldTxt');
  txt.textContent='Abrindo a biblioteca de peças…';
- loadLib(p=>{bar.style.width=(p*25).toFixed(1)+'%'}).then(()=>{libClasses();loadSave();CUR=cloneCls(CLS);boot2()}).catch(e=>{txt.textContent=e.message;console.error(e)})}
+ loadLib(p=>{bar.style.width=(p*25).toFixed(1)+'%'}).then(mapBoot).then(()=>{libClasses();loadSave();CUR=cloneCls(CLS);boot2()}).catch(e=>{txt.textContent=e.message;console.error(e)})}
 function boot2(){const bar=$('#ldBar'),txt=$('#ldTxt');
  const Q=makeTasks(),total=Q.length;let i=0;
  const step=()=>{const t0=performance.now();while(i<total&&performance.now()-t0<14)Q[i++]();const p=i/total;bar.style.width=(25+p*75).toFixed(1)+'%';
   txt.textContent=p<.06?'Esculpindo o terreno…':p<.2?'Plantando árvores e ruínas…':p<.92?'Vestindo os caçadores, camada por camada…':'Pintando o mundo…';
-  if(i<total)requestAnimationFrame(step);else{initWorld();buildChips();buildSkillBar();$('#cName').textContent=CUR.nome;ready=true;$('#loading').classList.add('done');setTimeout(()=>$('#loading').remove(),700)}};
+  if(i<total)requestAnimationFrame(step);else{emApply();mapButton();initWorld();buildChips();buildSkillBar();$('#cName').textContent=CUR.nome;ready=true;$('#loading').classList.add('done');setTimeout(()=>$('#loading').remove(),700)}};
  requestAnimationFrame(step);requestAnimationFrame(loop);
 }
 
@@ -52,8 +52,8 @@ let slimes=[],coins=[],bflies=[],flies=[],P=[],FX=[],texts=[],ghosts=[];const co
 function newSlime(i){const sp=SPAWNS[i],c=i===3?'gold':i%2?'pink':'teal';const s={i,x:sp[0]+rnd(-12,12),y:sp[1]+rnd(-8,8),z:0,c,big:c==='gold',st:'spawn',t:0,cd:rnd(.5,2),fr:8,ft:rnd(0,1),air:0,face:1,flash:0,vx:0,vy:0,dead:0,dt:0};s.hp=s.mhp=s.big?150:60;
  for(let k=0;k<10;k++)P.push({k:'px',x:s.x+rnd(-6,6),y:s.y,z:rnd(0,4),vx:rnd(-30,30),vy:rnd(-12,12),vz:rnd(40,90),life:.6,max:.6,c:pick(['#7a5a3e','#5fae46','#8fcf6a'])});return s}
 function initWorld(){slimes=SPAWNS.map((_,i)=>newSlime(i));
- for(let i=0;i<7;i++)bflies.push({x:rnd(120,700),y:rnd(260,540),h:rnd(10,20),tx:0,ty:0,t:0,ph:rnd(0,9),c:i%3,vx:0,vy:0});
- for(let i=0;i<34;i++){const lvl=Math.random()<.35;flies.push({x:rnd(20,780),y:lvl?rnd(30,190):rnd(250,590),ph:rnd(0,9),h:rnd(4,16)})}}
+ if(!bflies.length)for(let i=0;i<7;i++)bflies.push({x:rnd(120,700),y:rnd(260,540),h:rnd(10,20),tx:0,ty:0,t:0,ph:rnd(0,9),c:i%3,vx:0,vy:0});
+ if(!flies.length)for(let i=0;i<34;i++){const lvl=Math.random()<.35;flies.push({x:rnd(20,780),y:lvl?rnd(30,190):rnd(250,590),ph:rnd(0,9),h:rnd(4,16)})}}
 
 /* ---------- entrada ---------- */
 const keys=new Set(),pressed=new Set(),released=new Set();let joy=null,tAtk=false,tSp=false,tSpP=false,tDash=false;
@@ -69,13 +69,13 @@ function moveVec(){if(joy&&(joy.vx||joy.vy)){const m=Math.hypot(joy.vx,joy.vy);r
 const dirOf=(x,y)=>((Math.round(Math.atan2(x,y)/(Math.PI/4))%8)+8)%8;
 
 /* ---------- colisão e níveis de altura ---------- */
-function solidHit(x,y,r){if(DUN)return dSolid(x,y,r);for(const o of OBJ){if(Math.abs(o.x-x)>40||Math.abs(o.y-y)>30)continue;if(o.r&&Math.hypot(x-o.x,(y-o.y)*1.3)<o.r+r)return true;if(o.solids)for(const s of o.solids)if(Math.hypot(x-o.x-s[0],(y-o.y-s[1])*1.3)<s[2]+r)return true}
+function solidHit(x,y,r){if(DUN)return dSolid(x,y,r);if(EM)return emSolidPt(x,y,r)||Math.hypot(x-dummy.x,(y-dummy.y)*1.3)<6+r;for(const o of OBJ){if(Math.abs(o.x-x)>40||Math.abs(o.y-y)>30)continue;if(o.r&&Math.hypot(x-o.x,(y-o.y)*1.3)<o.r+r)return true;if(o.solids)for(const s of o.solids)if(Math.hypot(x-o.x-s[0],(y-o.y-s[1])*1.3)<s[2]+r)return true}
  return Math.hypot(x-dummy.x,(y-dummy.y)*1.3)<6+r}
 function levelAt(x,y,zc,sl){if(DUN)return x<4||y<4||x>DUN.pw-4||y>DUN.ph-4||dSolid(x,y,sl?5:3)?null:0;if(x<6||x>MW-6||y<28||y>MH-4)return null;
  if(inStairs(x,y))return sl?null:stairZ(y);
  const pl=inPlat(x,y);if(pl){if(zc<.5||sl)return null}else{if(zc>.5)return null;if(WAT[(y|0)*MW+(x|0)])return null}
  if(solidHit(x,y,sl?5:3))return null;return pl?1:0}
-function moveEnt(e,dx,dy,sl){const tryM=(nx,ny)=>{const z=levelAt(nx,ny,e.z,sl);if(z===null)return false;if(!DUN&&inStairs(e.x,e.y)&&!inStairs(nx,ny)&&Math.abs(z-e.z)>.3)return false;e.x=nx;e.y=ny;e.z=z;return true};
+function moveEnt(e,dx,dy,sl){if(EM&&!DUN){emMove(e,dx,dy,sl);return}const tryM=(nx,ny)=>{const z=levelAt(nx,ny,e.z,sl);if(z===null)return false;if(!DUN&&inStairs(e.x,e.y)&&!inStairs(nx,ny)&&Math.abs(z-e.z)>.3)return false;e.x=nx;e.y=ny;e.z=z;return true};
  if(!tryM(e.x+dx,e.y+dy))if(!tryM(e.x+dx,e.y))tryM(e.x,e.y+dy)}
 
 /* ---------- efeitos ---------- */
@@ -118,7 +118,7 @@ function killSlime(s,ux,uy){s.dead=1;s.dt=0;snd('kill');const col=slimeCol(s.c);
  for(let i=0,n=s.big?6:2+(Math.random()*2|0);i<n;i++)coins.push({x:s.x,y:s.y,z:6,vx:rnd(-50,50),vy:rnd(-30,30),vz:rnd(80,140),t:0});
  gainXP(s.xp??(s.big?45:12),s.x,s.y);dropLoot(s);lootItem(s);if(s.dz)dunKill(s);qEvent('kill');if(s.c==='gold')qEvent('gold');s.stun=s.frz=0;
  hitstop=Math.max(hitstop,.07);shake=Math.max(shake,2.4)}
-function cutGrass(x,y,z,R,fa,cone){for(const g of GR){if(g.cut||g.ty===2||Math.abs(g.z-z)>.5)continue;const dx=g.x-x,dy=g.y-y,d=Math.hypot(dx,dy);if(d>R)continue;
+function cutGrass(x,y,z,R,fa,cone){if(EM)return;for(const g of GR){if(g.cut||g.ty===2||Math.abs(g.z-z)>.5)continue;const dx=g.x-x,dy=g.y-y,d=Math.hypot(dx,dy);if(d>R)continue;
  if(cone<3&&d>6&&Math.abs(((Math.atan2(dy,dx)-fa)+Math.PI*3)%TAU-Math.PI)>cone)continue;g.cut=1;g.re=rnd(18,28);
  for(let i=0;i<6;i++)P.push({k:'leaf',x:g.x+rnd(-3,3),y:g.y,z:rnd(2,8),vx:rnd(-50,50)+dx*.8,vy:rnd(-20,20),vz:rnd(40,110),life:rnd(.6,1.1),max:1.1,c:pick(['#8fd468','#6fbf4f','#b8ec8a']),ph:rnd(0,6)})}}
 function doHit(c){const h=hero,R=(c===3?44:35)*(CUR.kind==='dagger'?.85:1),cone=c===3?1.95:1.4,fa=Math.atan2(h.fy,h.fx);let any=false;
@@ -140,7 +140,7 @@ function updShots(dt){for(const s of SHOTS){s.life-=dt;if(targetable(s.tg)){cons
   for(const t of targets()){if(s.hit.has(t)||Math.abs((t.z||0)-s.z)>.5)continue;const d=Math.hypot(t.x-s.x,(t.y-s.y)*1.3);if(d>(t.big?11:t===dummy?8:8))continue;
    s.hit.add(t);const l=Math.hypot(s.vx,s.vy);if(s.k==='staff'){boom(s);s.life=0;break}
    damage(t,s.mult??(s.big?1.5:wstat().mult),s.vx/l,s.vy/l,s.tg||s.pierce?25:110);hitstop=Math.max(hitstop,.035);shake=Math.max(shake,1.2);if(!s.big&&!s.pierce){s.life=0;break}}
-  if(s.life>0&&(solidHit(s.x,s.y,1)||s.x<0||s.y<0||s.x>(DUN?DUN.pw:MW)||s.y>(DUN?DUN.ph:MH))){s.life=0;dust(s.x,s.y,2,s.z)}
+  if(s.life>0&&(solidHit(s.x,s.y,1)||s.x<0||s.y<0||s.x>(DUN?DUN.pw:mapW())||s.y>(DUN?DUN.ph:mapH()))){s.life=0;dust(s.x,s.y,2,s.z)}
   if(s.life<=0&&s.k==='staff'&&!s.done){s.done=1;if(!s.hit.size)boom(s)}}
  SHOTS=SHOTS.filter(s=>s.life>0)}
 function drawShot(s,ox,oy){const x=s.x+ox,y=s.y-s.z*CH+oy-s.hgt;
@@ -208,19 +208,19 @@ function update(dt){
  updHero(dt);skillTick(dt);updShots(dt);for(const s of slimes)updSlime(s,dt);if(slimes.some(s=>s.gone))slimes=slimes.filter(s=>!s.gone);portalTick(dt);itemsTick(dt);
  dummy.tv+=(-dummy.tilt*70-dummy.tv*7)*dt;dummy.tilt+=dummy.tv*dt;dummy.flash=Math.max(0,dummy.flash-dt);dummy.accT-=dt;if(dummy.accT<=0)dummy.acc=0;
  combo.t-=dt;if(combo.t<=0)combo.n=0;shake=Math.max(0,shake-dt*14);
- if(!DUN)for(const g of GR){if(g.cut){g.re-=dt;if(g.re<=0)g.cut=0;continue}let tg=wind(g.x,g.y)*1.3;const ddx=g.x-hero.x,ddy=g.y-hero.y,d=Math.hypot(ddx,ddy*1.5);if(d<13&&Math.abs(g.z-hero.z)<.5)tg+=Math.sign(ddx||1)*2.4*(1-d/13);for(const s of slimes)if(!s.dead&&Math.abs(g.x-s.x)<12&&Math.abs(g.y-s.y)<8)tg+=Math.sign(g.x-s.x||1)*1.8;g.lean+=(tg-g.lean)*Math.min(1,dt*12)}
+ if(!DUN&&!EM)for(const g of GR){if(g.cut){g.re-=dt;if(g.re<=0)g.cut=0;continue}let tg=wind(g.x,g.y)*1.3;const ddx=g.x-hero.x,ddy=g.y-hero.y,d=Math.hypot(ddx,ddy*1.5);if(d<13&&Math.abs(g.z-hero.z)<.5)tg+=Math.sign(ddx||1)*2.4*(1-d/13);for(const s of slimes)if(!s.dead&&Math.abs(g.x-s.x)<12&&Math.abs(g.y-s.y)<8)tg+=Math.sign(g.x-s.x||1)*1.8;g.lean+=(tg-g.lean)*Math.min(1,dt*12)}
  for(const c of coins){c.t+=dt;if(c.t<.7){c.vz-=320*dt;c.z+=c.vz*dt;if(c.z<0){c.z=0;c.vz=-c.vz*.45;c.vx*=.6;c.vy*=.6}c.x+=c.vx*dt;c.y+=c.vy*dt}
   else{const dx=hero.x-c.x,dy=hero.y-c.y,d=Math.hypot(dx,dy),sp=60+(c.t-.7)*500;c.x+=dx/d*Math.min(d,sp*dt);c.y+=dy/d*Math.min(d,sp*dt);c.z=lerp(c.z,10,dt*5);if(d<6){c.got=1;hero.coins++;snd('coin');dirty=1;for(let i=0;i<4;i++)P.push({k:'glow',x:hero.x+rnd(-5,5),y:hero.y-20,z:0,vx:rnd(-20,20),vy:rnd(-40,-10),life:.4,max:.4,c:'#ffe07a'})}}}
  coins=coins.filter(c=>!c.got);
- if(!DUN)for(const b of bflies){b.t-=dt;b.ph+=dt;const dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy);if(b.t<=0||d<34){b.t=rnd(1.5,4);const fl=d<34;b.tx=fl?b.x+dx/d*70:b.x+rnd(-60,60);b.ty=fl?b.y+dy/d*50:b.y+rnd(-40,40);b.tx=clamp(b.tx,30,770);b.ty=clamp(b.ty,240,580)}
+ if(!DUN)for(const b of bflies){b.t-=dt;b.ph+=dt;const dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy);if(b.t<=0||d<34){b.t=rnd(1.5,4);const fl=d<34;b.tx=fl?b.x+dx/d*70:b.x+rnd(-60,60);b.ty=fl?b.y+dy/d*50:b.y+rnd(-40,40);b.tx=clamp(b.tx,30,mapW()-30);b.ty=clamp(b.ty,EM?30:240,mapH()-20)}
   b.vx+=((b.tx-b.x)*.8-b.vx)*dt*2;b.vy+=((b.ty-b.y)*.8-b.vy)*dt*2;b.x+=b.vx*dt+Math.sin(b.ph*3)*.3;b.y+=b.vy*dt;b.h=14+Math.sin(b.ph*2.3)*5}
  for(const p of P){p.life-=dt;if(p.k==='spark'){p.len*=.82;continue}if(p.k==='dust'){p.r+=p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;continue}
   if(p.k==='aura'){const hx=hero.x,hy=hero.y-hero.z*CH;p.x+=(hx-p.x)*dt*7;p.y+=(hy-p.y)*dt*7;p.z+=(14-p.z)*dt*4;continue}
   p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.vz!==undefined){p.vz-=(p.k==='leaf'?140:300)*dt;p.z+=p.vz*dt;if(p.k==='leaf'){p.vx*=Math.pow(.2,dt);p.vz=Math.max(p.vz,-22)}if(p.z<0){p.z=0;p.vz*=-.3;p.vx*=.5;p.vy*=.5}}}
  P=P.filter(p=>p.life>0);for(const f of FX){f.life-=dt;if(f.grow)f.r+=f.grow*dt;if(f.k==='burst')f.r+=dt*90}FX=FX.filter(f=>f.life>0);
  for(const t of texts)t.t+=dt;texts=texts.filter(t=>t.t<.9);for(const g of ghosts)g.life-=dt;ghosts=ghosts.filter(g=>g.life>0);
- if(!DUN&&Math.random()<dt*1.2&&night<.5){const tr=pick(OBJ.filter(o=>o.k==='tree'));if(tr)P.push({k:'leaf',x:tr.x+rnd(-16,16),y:tr.y+rnd(2,10),z:rnd(30,46)+tr.z*CH,vx:rnd(6,20),vy:rnd(-2,4),vz:-8,life:4,max:4,c:pick(tr.fr===SPR.tree[2]?['#f0a04a','#e07a34']:['#8fd468','#6fbf4f']),ph:rnd(0,6)})}
- if(!DUN&&Math.random()<dt*3){const c=OBJ.find(o=>o.k==='crystal');P.push({k:'glow',x:c.x+rnd(-8,8),y:c.y-CH-rnd(8,24),z:0,vx:rnd(-4,4),vy:rnd(-14,-6),life:1.2,max:1.2,c:pick(['#9ff4ff','#d8b4ff'])})}
+ if(!DUN&&!EM&&Math.random()<dt*1.2&&night<.5){const tr=pick(OBJ.filter(o=>o.k==='tree'));if(tr)P.push({k:'leaf',x:tr.x+rnd(-16,16),y:tr.y+rnd(2,10),z:rnd(30,46)+tr.z*CH,vx:rnd(6,20),vy:rnd(-2,4),vz:-8,life:4,max:4,c:pick(tr.fr===SPR.tree[2]?['#f0a04a','#e07a34']:['#8fd468','#6fbf4f']),ph:rnd(0,6)})}
+ if(!DUN&&!EM&&Math.random()<dt*3){const c=OBJ.find(o=>o.k==='crystal');P.push({k:'glow',x:c.x+rnd(-8,8),y:c.y-CH-rnd(8,24),z:0,vx:rnd(-4,4),vy:rnd(-14,-6),life:1.2,max:1.2,c:pick(['#9ff4ff','#d8b4ff'])})}
 }
 
 /* ---------- desenho ---------- */
@@ -239,7 +239,7 @@ function drawHero(ox,oy){const h=hero,F=HS[h.dir][h.anim]?.[h.f]||HS[h.dir].idle
 function slimeImg(s){return SL[s.c][s.face][s.fr]}
 function drawList(ox,oy){
  const L=[],vis=(x,y)=>x+ox>-90&&x+ox<VW+90&&y+oy>-40&&y+oy<VH+100;
- if(DUN)dunObjs(L,vis);else{for(const o of OBJ)if(vis(o.x,o.y-o.z*CH))L.push([o.y-o.z*CH,0,o]);
+ if(DUN)dunObjs(L,vis);else if(EM)emObjs(L,vis);else{for(const o of OBJ)if(vis(o.x,o.y-o.z*CH))L.push([o.y-o.z*CH,0,o]);
  for(const g of GR)if(vis(g.x,g.y-g.z*CH))L.push([g.y-g.z*CH,1,g])}
  for(const s of slimes)if(!s.dead)L.push([s.y,2,s]);
  if(!DUN)L.push([dummy.y,3,dummy]);L.push([hero.y-hero.z*CH+.5,4,hero]);
@@ -263,6 +263,7 @@ function drawList(ox,oy){
   else if(t===9)drawPortal(e,ox,oy);
   else if(t===10)drawLoot(e,ox,oy);
   else if(t===11)drawDunObj(e,ox,oy);
+  else if(t===12)emDrawObj(e,ox,oy);
   else if(t===7){lx.globalAlpha=e.life/.26*.55;lx.drawImage(tinted(e.img,'#7fe8ff'),0,0,HCW,HCH,Math.round(e.x+ox),Math.round(e.y+oy),HCW,HCH);lx.globalAlpha=1}
  }}
 function drawReflections(ox,oy){const[bx,by,bw,bh]=pondBox;if(bx+ox>VW||bx+bw+ox<0||by+oy>VH||by+bh+oy<-40)return;
@@ -298,24 +299,24 @@ function drawTargetTop(ox,oy){const t=hero.tgt;if(!targetable(t))return;const x=
  lx.fillStyle='#2a1020';for(let i=0;i<5;i++)lx.fillRect(x-5+i,y-1+i,11-2*i,1);for(let i=0;i<4;i++){lx.fillStyle=i<1?'#ffc2b4':'#ff5a4e';lx.fillRect(x-4+i,y+i,9-2*i,1)}}
 function render(){
  if(!ready){ctx.fillStyle='#0d1512';ctx.fillRect(0,0,cv.width,cv.height);return}
- const mw=DUN?DUN.pw:MW,mh=DUN?DUN.ph:MH,fy=isTouch&&VH>VW*.8?.4:.5,rng=(m,V,pad)=>m>=V?[0,m-V+pad]:[m-V,0],[x0,x1]=rng(mw,VW,0),[y0,y1]=rng(mh,VH,isTouch?Math.round(VH*.18):0);
+ const mw=DUN?DUN.pw:mapW(),mh=DUN?DUN.ph:mapH(),fy=isTouch&&VH>VW*.8?.4:.5,rng=(m,V,pad)=>m>=V?[0,m-V+pad]:[m-V,0],[x0,x1]=rng(mw,VW,0),[y0,y1]=rng(mh,VH,isTouch?Math.round(VH*.18):0);
  const tx=clamp(hero.x-VW/2,x0,x1),ty=clamp(hero.y-hero.z*CH-12-VH*fy,y0,y1);camX+=(tx-camX)*.14;camY+=(ty-camY)*.14;
  const sx=shake?Math.round(rnd(-1,1)*shake):0,sy=shake?Math.round(rnd(-1,1)*shake):0,ox=-Math.round(camX)+sx,oy=-Math.round(camY)+sy;
  lx.imageSmoothingEnabled=false;lx.fillStyle=DUN?'#07060a':'#16241c';lx.fillRect(0,0,VW,VH);
- if(DUN){dunGround(ox,oy);dunWall(ox,oy)}else{lx.drawImage(groundC,ox,oy);lx.drawImage(waterFr[Math.floor(T*5)%8],pondBox[0]+ox,pondBox[1]+oy);drawReflections(ox,oy);
+ if(DUN){dunGround(ox,oy);dunWall(ox,oy)}else if(EM)emGround(ox,oy);else{lx.drawImage(groundC,ox,oy);lx.drawImage(waterFr[Math.floor(T*5)%8],pondBox[0]+ox,pondBox[1]+oy);drawReflections(ox,oy);
  lx.drawImage(platC,ox,oy)}
  // sombras dinâmicas
  const sh=(img,x,y)=>lx.drawImage(img,Math.round(x+ox-(img.width>>1)),Math.round(y+oy-(img.height>>1)));
  sh(SPR.sh.m,hero.x,hero.y-hero.z*CH);for(const s of slimes)if(!s.dead)sh(s.big?SPR.sh.b:s.air>6?SPR.sh.m:SPR.sh.s,s.x,s.y);for(const c of coins)sh(SPR.sh.c,c.x,c.y);if(!DUN)for(const b of bflies)sh(SPR.sh.c,b.x,b.y);
- drawTargetGround(ox,oy);drawSkillGround(ox,oy);drawPortalGround(ox,oy);if(DUN)drawTele(ox,oy);drawFXGround(ox,oy);drawList(ox,oy);drawBars(ox,oy);drawSkillFX(ox,oy);drawTargetTop(ox,oy);drawParticles(ox,oy);drawFXTop(ox,oy);drawPortalArrow(ox,oy);
+ drawTargetGround(ox,oy);drawSkillGround(ox,oy);drawPortalGround(ox,oy);if(DUN)drawTele(ox,oy);drawFXGround(ox,oy);drawList(ox,oy);drawBars(ox,oy);drawSkillFX(ox,oy);drawTargetTop(ox,oy);drawParticles(ox,oy);drawFXTop(ox,oy);if(EM&&!DUN)emLight(ox,oy);drawPortalArrow(ox,oy);
  // sombra das nuvens
- if(!DUN){const cw=256,cx0=(((-(camX+T*9))%cw)+cw)%cw-cw,cy0=(((-(camY+T*4))%cw)+cw)%cw-cw;lx.globalAlpha=1-night*.8;for(let y=cy0;y<VH;y+=cw)for(let x=cx0;x<VW;x+=cw)lx.drawImage(SPR.cloud,Math.round(x),Math.round(y));lx.globalAlpha=1;
+ if(!DUN&&(!EM||(EM.amb.escuridao||0)<.3)){const cw=256,cx0=(((-(camX+T*9))%cw)+cw)%cw-cw,cy0=(((-(camY+T*4))%cw)+cw)%cw-cw;lx.globalAlpha=1-night*.8;for(let y=cy0;y<VH;y+=cw)for(let x=cx0;x<VW;x+=cw)lx.drawImage(SPR.cloud,Math.round(x),Math.round(y));lx.globalAlpha=1;
  // raios de sol
  const day=1-night;if(day>.05){lx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const x0=((i*170+T*5)%(VW+260))-130,a=(.045+.03*Math.sin(T*.6+i*2))*day,g=lx.createLinearGradient(x0,0,x0+VH*.55,VH);g.addColorStop(0,`rgba(255,240,190,${a})`);g.addColorStop(1,'rgba(255,240,190,0)');lx.fillStyle=g;lx.beginPath();lx.moveTo(x0,0);lx.lineTo(x0+34,0);lx.lineTo(x0+34+VH*.55,VH);lx.lineTo(x0+VH*.55,VH);lx.fill()}lx.globalCompositeOperation='source-over'}}
  // noite (a masmorra é sempre escura, só tochas e brilhos)
  const nt=DUN?.66:night;
  if(nt>.02){dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,VW,VH);dkx.fillStyle=`rgba(10,14,44,${.74*nt})`;dkx.fillRect(0,0,VW,VH);dkx.globalCompositeOperation='destination-out';
-  const lights=DUN?dunLights():[];const cr=!DUN&&OBJ.find(o=>o.k==='crystal');if(cr)lights.push([cr.x,cr.y-cr.z*CH-20,120,'120,230,255',.9]);lights.push([hero.x,hero.y-hero.z*CH-16,70,'255,210,150',.75]);
+  const lights=DUN?dunLights():[];const cr=!DUN&&!EM&&OBJ.find(o=>o.k==='crystal');if(!DUN)emNightLights(lights);if(cr)lights.push([cr.x,cr.y-cr.z*CH-20,120,'120,230,255',.9]);lights.push([hero.x,hero.y-hero.z*CH-16,70,'255,210,150',.75]);
   for(const s of slimes)if(!s.dead)lights.push([s.x,s.y-8-s.air,s.big?34:24,s.c==='teal'?'110,240,220':s.c==='lava'||s.c==='lavaK'?'255,140,80':s.c==='void'||s.c==='voidK'?'170,120,255':s.c==='ice'||s.c==='iceK'?'140,220,255':s.c==='pink'?'255,140,200':'255,210,110',.6]);
   if(!DUN)for(const f of flies){const x=f.x+Math.sin(T*.7+f.ph)*10,y=f.y+Math.cos(T*.5+f.ph)*6-f.h;lights.push([x,y,14,'230,255,140',.5*(.5+.5*Math.sin(T*3+f.ph))])}
   for(const p of P)if(p.k==='glow'||p.k==='aura')lights.push([p.x,p.y-(p.z||0),10,'255,255,255',.4]);
