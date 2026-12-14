@@ -80,6 +80,12 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 .stl{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:#a9b6ae}.stl b{color:#e8eee9;float:right}
 .idet{margin-top:10px;background:#0005;border:1px solid #fff1;border-radius:9px;padding:10px 12px;display:grid;gap:3px;min-height:64px}.idet>b{font:800 14px Inter}.idet>span,.idet>small{font-size:11.5px;color:#a9b6ae}
 .idet ul{list-style:none;font-size:12.5px;color:#e8eee9;margin:4px 0}.idet li s{color:#6a7670}.idet em{font:800 11px Inter;font-style:normal}.idet em.up{color:#6fe06f}.idet em.dn{color:#ff6a6a}
+.isl i.rf{left:3px;right:auto;top:1px;bottom:auto;color:#ffe07a}.isl.glow{animation:rglow 1.6s ease-in-out infinite}@keyframes rglow{50%{box-shadow:0 0 10px 1px var(--c)}}
+.isl u{position:absolute;left:3px;bottom:3px;display:flex;gap:2px;text-decoration:none}.isl u em{width:5px;height:5px;border-radius:1px;box-shadow:0 0 0 1px #000}
+.rstar{display:flex;gap:3px;margin:2px 0}.rstar i{width:12px;height:6px;border-radius:2px;background:#fff1;border:1px solid #fff2}.rstar i.on{background:#ffe07a;border-color:#ffe07a}.rstar i.hi.on{background:#ff9a3d;border-color:#ff9a3d}
+.gsk{display:flex;gap:6px}.gpick{display:flex;flex-wrap:wrap;gap:5px}.gpick button{display:flex;align-items:center;gap:4px;background:#0a0e0d;border:1px solid #57472c;border-radius:7px;color:#e8eee9;font:700 11.5px Inter;padding:4px 8px 4px 4px}.gpick button:disabled{opacity:.4}.gpick button:not(:disabled):hover{background:#fff1}.gpick canvas{width:22px;height:22px;image-rendering:pixelated}.gpick small{color:#9fb0a6}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;color:#a9b6ae}.mats>div{display:flex;align-items:center;gap:5px}.mats b{margin-left:auto;color:#e8eee9}.mats canvas{width:22px;height:22px;image-rendering:pixelated}
+.ibtn{flex-wrap:wrap}.ibtn button:disabled{opacity:.5}
 .ibtn{display:flex;gap:6px;margin-top:4px}.ibtn button{background:#0a0e0d;border:1px solid #57472c;border-radius:7px;color:#e8eee9;font:700 12px Inter;padding:7px 12px}.ibtn button:first-child{border-color:#d8b04a;color:#f3d68a}.ibtn button:hover{background:#fff1}
 #asV{position:fixed;inset:0;z-index:8;background:#050807b8;display:grid;place-items:center;padding:12px}#asV[hidden]{display:none}
 #asWin{width:min(640px,100%);max-height:100%;overflow:auto;padding:16px 18px}#asWin header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}#asWin header b{font:800 16px Inter;color:#f3d68a}
@@ -270,6 +276,7 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 <script src="js/skills.js"></script>
 <script src="js/auto.js"></script>
 <script src="js/items.js"></script>
+<script src="js/forge.js"></script>
 <script src="js/dungeon.js"></script>
 <script src="js/portals.js"></script>
 </body>

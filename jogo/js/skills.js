@@ -188,13 +188,13 @@ function nextToast(){const n=TQ.shift();if(!n){toastOn=0;return}toastOn=1;const 
 /* ---------- salvamento ---------- */
 const SAVE_K='rz_vitrine_v1';
 function save(){try{const looks={};for(const k in CLASSES)looks[k]={pecas:CLASSES[k].pecas,cores:CLASSES[k].cores||{}};
- localStorage.setItem(SAVE_K,JSON.stringify({cls:CLS,lvl:PROG.lvl,xp:PROG.xp,q:PROG.q,qv:PROG.qv,coins:hero.coins,looks,auto:autoSave(),hunt:{rp:HUNT.rp,closed:HUNT.closed,best:HUNT.best,maps:HUNT.maps},gear:gearSave()}))}catch(e){}}
+ localStorage.setItem(SAVE_K,JSON.stringify({cls:CLS,lvl:PROG.lvl,xp:PROG.xp,q:PROG.q,qv:PROG.qv,coins:hero.coins,looks,auto:autoSave(),hunt:{rp:HUNT.rp,closed:HUNT.closed,best:HUNT.best,maps:HUNT.maps},gear:gearSave(),forge:forgeSave()}))}catch(e){}}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_K)||'null')}catch(e){}
  if(s){Object.assign(PROG,{lvl:Math.max(1,s.lvl|0),xp:Math.max(0,+s.xp||0),q:Math.max(0,s.q|0),qv:Math.max(0,+s.qv||0)});hero.coins=Math.max(0,s.coins|0);if(CLASSES[s.cls])CLS=s.cls;
   for(const k in s.looks||{}){const c=CLASSES[k];if(!c)continue;const L=s.looks[k];
    for(const l in L.pecas||{}){const id=L.pecas[l];if(id===''||(LIB_P[id]&&LIB_P[id].camada===l))if(l!=='body'||id)c.pecas[l]=id}
    c.cores={};for(const l in L.cores||{}){const v=L.cores[l]|0;if(v>0&&v<LIB_TONS.length)c.cores[l]=v}}
   autoLoad(s.auto);if(s.hunt){HUNT.rp=Math.max(0,s.hunt.rp|0);HUNT.closed=Math.max(0,s.hunt.closed|0);HUNT.best={};for(const k in s.hunt.best||{}){const v=s.hunt.best[k]|0;if(PTIER[k]&&v>=0&&v<4)HUNT.best[k]=v}HUNT.maps={};for(const k in s.hunt.maps||{}){const v=s.hunt.maps[k];if(MAPS[k]&&(v==='core'||v==='done'))HUNT.maps[k]=v}riftSync()}}
- gearLoad(s&&s.gear,!s);G=calcStats();applyLvl(true)}
+ forgeLoad(s&&s.forge,!s);gearLoad(s&&s.gear,!s);G=calcStats();applyLvl(true)}
 function resetSave(){try{localStorage.removeItem(SAVE_K)}catch(e){}location.reload()}
 /* boot() é chamado no fim de auto.js, depois de todos os scripts */

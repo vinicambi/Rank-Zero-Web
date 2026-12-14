@@ -196,7 +196,7 @@ function openChest(){const D=DUN,C=D.chest;C.open=1;C.t=0;const tt=D.t+D.deaths*
  const rp=Math.round(T_.rp*G_.m*am),xp=Math.round(T_.xp*G_.m),co=Math.round(T_.co*G_.m*am),r0=rankIdx(),items=[];
  const nI=[3,2,2,1][gi],minR=[2,1,1,0][gi];for(let i=0;i<nI;i++)items.push(rollItem(D.tier,i?Math.max(0,minR-1):minR));
  if(Math.random()<[1,.5,.25,.12][gi])items.push(rollRelic(D.tier,gi===0?1:0));
- HUNT.rp+=rp;HUNT.closed++;const best=HUNT.best[D.tier];D.first=best===undefined;if(best===undefined||gi<best)HUNT.best[D.tier]=gi;hero.coins+=co;ITEMS.hp+=2;ITEMS.sp+=1;
+ HUNT.rp+=rp;HUNT.closed++;const best=HUNT.best[D.tier];D.first=best===undefined;if(best===undefined||gi<best)HUNT.best[D.tier]=gi;hero.coins+=co;ITEMS.hp+=2;ITEMS.sp+=1;chestMats(gi,D.tier,C.x,C.y);
  snd('chest');items.forEach((it,i)=>dropSnd(it.r,.45+i*.3));
  for(const it of items){if(BAG.length<BAG_MAX)BAG.push(it);else{const a=rnd(0,TAU);LOOT.push({x:C.x,y:C.y+6,z:0,h:4,vx:Math.cos(a)*30,vy:Math.sin(a)*16,vz:90,t:0,it})}}
  gainXP(xp,C.x,C.y-10);qEvent('portal');const r1=rankIdx();
