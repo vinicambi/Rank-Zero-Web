@@ -220,7 +220,7 @@ function openResult(){const D=DUN,R_=D.result;if(!R_)return;$('#dgTitle').textCo
   ${R_.items.map(it=>`<li style="color:${RAR[it.r].c}">${it.nome} <small>${RAR[it.r].n}</small></li>`).join('')}</ul>
   ${R_.up>=0?`<p class="dgup" style="--c:${RANKS[R_.up].c}">Novo rank: <b>${RANKS[R_.up].r}</b>! A Associação liberou masmorras mais fortes.</p>`:''}
   ${D.first?`<blockquote class="story"><b>Camada ${D.tier+1} · ${MAPS[MAP].layers[D.tier].n}</b>${MAPS[MAP].layers[D.tier].t}</blockquote>`:''}
-  ${D.first&&allLayers()&&!HUNT.maps[MAP]?`<p class="dgup" style="--c:#ff8a8a">Todas as camadas concluídas! O núcleo da fenda ficou exposto. Abra a Associação (B) e aceite a missão final do ${MAPS[MAP].story.by}.</p>`:''}
+  ${D.first&&allLayers()&&!HUNT.maps[MAP]?`<p class="dgup" style="--c:#ff8a8a">Todas as camadas concluídas! O núcleo da fenda ficou exposto. Abra a Associação (B) e aceite a missão final ${MAPS[MAP].story.de||"do"} ${MAPS[MAP].story.by}.</p>`:''}
   <p class="note">A saída apareceu na sala do chefe. Nota S: termine dentro do tempo; A até 40% a mais; B até o dobro.</p>`;
  $('#dgV').hidden=false;PAUSED=true;setTimeout(()=>$('#dgOk').focus(),0)}
 function closeResult(){if($('#dgV').hidden)return;$('#dgV').hidden=true;PAUSED=anyModal()}

@@ -23,14 +23,11 @@ const MAPS={lago:{n:'Bosque do Lago Velho',rift:{x:560,y:340,n:'Fenda do Lago Ve
  /* textos da história em js/historia.js; aqui só a recompensa */
  story:{...HIST.lago.story,
   rw:{rp:600,xp:1500,co:400}}}};
-/* Feira do deserto: mapa de teste vindo do Editor de mapas (exemplo do editor). Textos provisórios. */
+/* Feira do deserto: mapa de teste vindo do Editor de mapas (exemplo do editor). Textos em js/historia.js. */
 MAPS.deserto={n:'Feira do Deserto',ed:'mapas/deserto/',cor:'#ffb45a',rift:{x:640,y:410,n:'Fenda da Areia Rubra'},board:{x:392,y:236},inicio:[390,470],
  spawns:[[120,380],[250,440],[520,450],[690,300],[110,190],[560,205],[300,60]],
- lore:'Uma fenda se abriu na terra vermelha ao lado da feira. Os mercadores não arredam pé: dizem que o calor dela espanta os ladrões.',
- layers:MAPS.lago.layers,
- story:{by:'Guilda dos Mercadores',who:'Mestra Zahra',letter:'Caçador: a fenda ao lado da feira cresce toda noite. Desça até o núcleo e destrua a fenda antes que ela engula o mercado.',
-  call:'Você chegou ao fundo. Volte à fenda na terra vermelha e destrua o núcleo.',end:'A fenda se fecha e a areia volta a ser só areia. A feira comemora a noite inteira.',
-  scar:'No lugar da fenda ficou uma cicatriz quente. Os ecos das camadas continuam lá para treino.',rw:MAPS.lago.story.rw}};
+ lore:HIST.deserto.lore,layers:HIST.deserto.layers,
+ story:{...HIST.deserto.story,rw:MAPS.lago.story.rw}};
 let MAP='lago';
 const RIFT={...MAPS[MAP].rift,st:'dormant',tier:0,t:9};
 const BOARD={x:438,y:250};
@@ -107,7 +104,7 @@ function renderAssoc(){const box=$('#asBody');if(!box||$('#asV').hidden)return;c
  const M=MAPS[MAP],S=M.story,ms=HUNT.maps[MAP],nd=PTIER.filter((_,i)=>HUNT.best[i]!==undefined).length,fin=RIFT.st==='core'||RIFT.st==='breaking';
  const quest=ms==='done'?`<div class="qcard done"><b>Capítulo concluído · ${RIFT.n} destruída</b><span>${S.scar}</span></div>`
   :fin?`<div class="qcard fin"><b>Missão final · destrua a fenda</b><span>${S.call}</span></div>`
-  :`<div class="qcard"><b>Pedido do ${S.by}</b><blockquote class="story letter">${S.letter}<i>— ${S.who}</i></blockquote><div class="xb big"><i style="width:${(nd/PTIER.length*100).toFixed(1)}%;background:#c8a8ff"></i></div>
+  :`<div class="qcard"><b>Pedido ${S.de||"do"} ${S.by}</b><blockquote class="story letter">${S.letter}<i>— ${S.who}</i></blockquote><div class="xb big"><i style="width:${(nd/PTIER.length*100).toFixed(1)}%;background:#c8a8ff"></i></div>
    <span>Camadas concluídas: ${nd}/${PTIER.length}${nd<PTIER.length?' · desça até o fundo para expor o núcleo':''}</span>${allLayers()?`<button id="asFin" class="fin">Aceitar a missão final: destruir a fenda</button>`:''}</div>`;
  box.innerHTML=quest+rotHtml()+`<div style="height:12px"></div>`+`<div class="mapc"><b>${M.n} · ${RIFT.n}</b><p>${M.lore}</p><small>Cada contrato desce uma camada da fenda: salas, chefe e baú. Quanto mais rápido, melhor a nota.</small></div>
  <div class="rkcard" style="margin-top:14px"><span class="rkb" style="--c:${R.c}">${R.r}</span><div><b>Caçador rank ${R.r}</b><div class="xb big"><i style="width:${pct.toFixed(1)}%;background:${R.c}"></i></div><small>${rankLine()} · masmorras concluídas: ${HUNT.closed}</small></div></div>

@@ -50,7 +50,7 @@ Secundárias: Ferro para a forja (Brunna, ensina refino), Pelagens para o invern
 
 ## 4. A história atual do Rank Zero (no jogo publicado)
 
-Está em `jogo/js/historia.js` (objetos `LORE` e `HIST.lago`); `MAPS.lago` em `portals.js` só lê de lá.
+Está em `jogo/js/historia.js` (objetos `LORE`, `HIST.lago` e `HIST.deserto`); `MAPS.lago` em `portals.js` só lê de lá.
 
 **Bosque do Lago Velho · Fenda do Lago Velho.** "Aqui se abriu a primeira fenda do reino. A Associação dos Caçadores ergueu o posto de contratos ao lado dela e vigia cada camada que desperta. Ninguém sabe o que existe no fundo."
 
@@ -111,3 +111,7 @@ Depois: a fenda vira **cicatriz**, e as camadas ficam como **Ecos** para treinar
 | Arte no traço Soulbound | não | **sim** |
 
 O próximo passo natural é **trazer os sistemas do jogo antigo para o Rank Zero**, com a arte e a interface novas, conforme o usuário pedir.
+
+## 7. Feira do Deserto (rascunho, segundo mapa)
+
+Em `jogo/js/historia.js`, `HIST.deserto`. **Fenda da Areia Rubra**, aberta na mesma noite em que a do Lago Velho se fechou. Quem pede ajuda: **Guilda dos Mercadores, Mestra Zahra**. Camadas próprias: A Areia, O Mercado Perdido, A Sede, O Vidro, A Rota, A Batida, O Guardião da Rota. Fio novo: as fendas são **ramos da mesma coisa**, ligados por uma estrada de pedra subterrânea, e o **coração** do Lago Velho continua batendo; fechar fendas "ensina o coração a bater mais forte".
