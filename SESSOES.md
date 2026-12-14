@@ -30,3 +30,8 @@ Regras para todas: ver `CLAUDE.md`.
 - HUD: barra de HP moderna no topo e rastreador de missões compacto.
 ## Notas entre sessões
 - **Mapa (dez/2026):** o jogo já abre mapas do Editor (`jogo/js/mapas.js`, pastas em `jogo/mapas/`). Mudanças pequenas em `main.js` (ganchos `EM` em colisão, desenho, câmera, luz e boot) e em `portals.js` (nova entrada `MAPS.deserto`, textos provisórios para a sessão **História** trocar). O progresso das camadas (`HUNT.best`) ainda é um só para todos os mapas: assunto da sessão **Gameplay**. O título da camada sobre o painel no celular continua (sessão **HUD**).
+## Notas da sessão Gameplay
+- Feito: contratos diários (3 por dia + bônus) e semanais (3 por semana) no quadro da Associação, código em `jogo/js/rotina.js`; ganchos em `qEvent` (skills.js), `dunKill`/`openChest` (dungeon.js), `save`/`loadSave` (`rot` no save) e um "!" verde no botão de rank quando há prêmio. Teste: `testes/rot.js`. Prévia: https://claude.ai/artifact/T6F78MiYmRv1BwYvwxYy3m
+- Para HUD: o "!" do botão de rank (`#rnk.rdy`) é provisório; pode trocar o visual à vontade.
+- Próximos: coleta (ervas/minérios como materiais, base para o refino da sessão Mecânicas) e evento roxo (Lua Rubra).
+- Para HUD (rastreador de missões): os dados dos contratos ficam em `jogo/js/rotina.js`. Definições: `ROT_D` (diárias), `ROT_W` (semanais), `ROT_BONUS`; cada uma tem `id, ic` (ícone em `icones/pintados/`), `t` (título), `d` (texto), `n` (meta). Estado atual: `ROT.d` e `ROT.w` = listas de `{id, v (progresso), ok (resgatado)}`, `ROT.bonus`. Use `rotDef('d'|'w', id)` para achar a definição, `rotReady()` para saber se há prêmio, cores em `ROT_C`. A cada progresso `rotEv` chama `rotBadge()`: é o lugar para atualizar o rastreador.

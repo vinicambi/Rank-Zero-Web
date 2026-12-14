@@ -205,6 +205,15 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 .touch #panel.min #bMin span{display:none}.touch #panel.min #bMin::after{content:"☰";font-size:17px}.touch #panel.min #bMin{padding:6px 11px}
 .touch #boss{top:calc(max(12px,env(safe-area-inset-top)) + 46px);bottom:auto;left:auto;right:var(--sr);transform:none;width:38vw}.touch #boss b{font-size:10.5px}
 .mapc{background:linear-gradient(135deg,#2a1a44cc,#0006);border:1px solid #8a6ad855;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:grid;gap:4px}.mapc b{font:800 14px Inter;color:#e6dcff}.mapc p{font-size:12.5px;color:#cfc4e6;margin:0;font-style:italic}.mapc small{font-size:11.5px;color:#a9b6ae}
+.pcard.ctr .rsym{flex:none;position:relative;width:38px;height:38px;display:grid;place-items:center;font:900 16px Inter;color:var(--c)}
+.pcard.ctr .rsym img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 2px #0008)}
+.pcard.ctr .rsym img+i{position:absolute;right:-5px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:#0a0e0d;border:1px solid var(--c);font:900 9px/13px Inter;font-style:normal;text-align:center}
+.pcard.ctr .xb{margin:3px 0 1px}
+.pcard.ctr.got{opacity:.55}
+.pcard.ctr button:not(:disabled){background:var(--c);color:#0a0e0d;border-color:var(--c)}
+#asBody h3 small{font:600 10.5px Inter;text-transform:none;letter-spacing:0;color:#8a9890;margin-left:6px}
+#rnk.rdy{position:relative}#rnk.rdy::after{content:'!';position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;background:#5fd17a;color:#0a0e0d;font:900 10px/13px Inter;text-align:center;animation:rdyP 1.2s infinite}
+@keyframes rdyP{50%{transform:scale(1.25)}}
 .pcard .lore{font-style:italic;color:#bfb2dc}.pcard b small{font:600 11px Inter;color:#9fb0a6;margin-left:4px}
 .story{margin:0;background:#2a1a4488;border-left:3px solid #b08aff;border-radius:6px;padding:8px 11px;font:italic 500 12.5px/1.4 Inter;color:#e6dcff;display:grid;gap:3px}.story b{font:800 11px Inter;font-style:normal;letter-spacing:.6px;text-transform:uppercase;color:#c8a8ff}
 
@@ -273,6 +282,7 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 <script src="js/dungeon.js"></script>
 <script src="js/historia.js"></script>
 <script src="js/mapas.js"></script>
+<script src="js/rotina.js"></script>
 <script src="js/portals.js"></script>
 </body>
 </html>
