@@ -28,4 +28,5 @@ Regras para todas: ver `CLAUDE.md`.
 - Para quem mexe em atributos de item: use `itemSt(it)` (já inclui refino e gemas), não `it.st`.
 - Save ganhou a chave `forge` (materiais, gemas, estatísticas). `FSTAT.refMax`/`FSTAT.gems` servem para conquistas.
 - Para o **Game design**: custos e chances estão no topo de `forge.js` (`REF_RATE`, `refCost`, `gemCost`) para balancear.
+- Ícones: o jogo usa só `jogo/icones/pintados/`. O mapa fica em `jogo/js/icons.js` (`SKICON` para habilidades, `IT_IC` para itens por raridade); quando chegarem os `skill-<nome>.png`, é só trocar os nomes ali.
 - Para o **HUD**: um NPC ferreiro na cidade pode abrir a mesma tela (`openInv('eq')` + `ivSide='forge'`).

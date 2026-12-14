@@ -86,10 +86,10 @@ function pixIcon(name,gem,ghost){const key=name+gem+(ghost?'g':'');if(ICACHE[key
   o.fillStyle=ghost?(ch==='k'?'rgba(255,255,255,.26)':'rgba(255,255,255,.1)'):ch==='r'?gem:ch==='q'?q:PIXC[ch];o.fillRect(x*S,y*S,S,S)}
  return ICACHE[key]=c}
 const iconName=t=>t.slot==='weapon'?t.ic||'sword':t.slot;
-function itemIcon(it){const R=RAR[it.r].c;{const n=it.slot==='potion'?'pocao_hp':itemIc32(it),key='p32'+n;if(n&&ICACHE[key])return ICACHE[key];const pc=n&&icon32(n,36);if(pc)return ICACHE[key]=pc}return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
+function itemIcon(it){const R=RAR[it.r].c;{const n=it.slot==='potion'?'pocao-vida':itemIc32(it),key='p32'+n;if(n&&ICACHE[key])return ICACHE[key];const pc=n&&icon32(n,36);if(pc)return ICACHE[key]=pc}return pixIcon(iconName(it),it.slot==='potion'?'#ff5a6a':R)}
 function cloneC(c){const o=mk(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o}
 const iconEl=it=>cloneC(itemIcon(it));
-const potIc=k=>icon32(k==='hp'?'pocao_hp':'pocao_mp',36)||cloneC(pixIcon('potion',POT[k].c));
+const potIc=k=>icon32(k==='hp'?'pocao-vida':'pocao-mana',36)||cloneC(pixIcon('potion',POT[k].c));
 /* recorta a peça do estúdio pelo que tem pixel e amplia em passos inteiros */
 function fitIcon(fr,S){const x=fr.getContext('2d'),D=x.getImageData(0,0,fr.width,fr.height).data;let x0=fr.width,y0=fr.height,x1=-1,y1=-1;
  for(let y=0;y<fr.height;y++)for(let i=0;i<fr.width;i++)if(D[(y*fr.width+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}

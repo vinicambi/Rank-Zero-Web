@@ -24,7 +24,7 @@ const refGlow=it=>it.ref>=7?' glow':'';
 PIX.gem=['............','....kkkk....','...kwrrrk...','..kwrrrrrk..','.krrrrrrrrk.','.kqrrrrrrqk.','..kqrrrrqk..','...kqrrqk...','....kqqk....','.....kk.....','............','............'];
 PIX.dust=['............','............','.....k......','....krk.....','...krwrk..k.','....krk..krk','.k...k....k.','krk.....k...','.k.....krk..','..kk....k...','.krrk.......','..kk........'];
 const gemIcon=g=>cloneC(pixIcon('gem',GEMS[g].c));
-const matIcon=k=>icon32(k==='po'?'pedra_refino':'nucleo_glim',32)||cloneC(pixIcon(k==='po'?'dust':'gem',FMATS[k].c));
+const matIcon=k=>cloneC(pixIcon(k==='po'?'dust':'gem',FMATS[k].c));
 
 /* ---------- ações ---------- */
 function canRefine(it){if(!it)return'';if((it.ref|0)>=REF_MAX)return'Refino máximo';const c=refCost(it);if(hero.coins<c.co)return'Moedas insuficientes';if(MAT.po<c.po)return'Pedras de refino insuficientes';return''}
