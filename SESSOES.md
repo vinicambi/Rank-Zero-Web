@@ -28,3 +28,5 @@ Regras para todas: ver `CLAUDE.md`.
 ## Decisões do usuário
 - **Ícones: só os pintados** (`jogo/icones/pintados/`). Os de `pixel32/` e `valenhurst/` saem do jogo. Mecânicas é dona do mapa de ícones de habilidades e itens (`jogo/js/icons.js`); HUD cuida dos ícones de interface.
 - HUD: barra de HP moderna no topo e rastreador de missões compacto.
+## Notas entre sessões
+- **Mapa (dez/2026):** o jogo já abre mapas do Editor (`jogo/js/mapas.js`, pastas em `jogo/mapas/`). Mudanças pequenas em `main.js` (ganchos `EM` em colisão, desenho, câmera, luz e boot) e em `portals.js` (nova entrada `MAPS.deserto`, textos provisórios para a sessão **História** trocar). O progresso das camadas (`HUNT.best`) ainda é um só para todos os mapas: assunto da sessão **Gameplay**. O título da camada sobre o painel no celular continua (sessão **HUD**).

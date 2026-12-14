@@ -23,6 +23,14 @@ const MAPS={lago:{n:'Bosque do Lago Velho',rift:{x:560,y:340,n:'Fenda do Lago Ve
  /* textos da história em js/historia.js; aqui só a recompensa */
  story:{...HIST.lago.story,
   rw:{rp:600,xp:1500,co:400}}}};
+/* Feira do deserto: mapa de teste vindo do Editor de mapas (exemplo do editor). Textos provisórios. */
+MAPS.deserto={n:'Feira do Deserto',ed:'mapas/deserto/',cor:'#ffb45a',rift:{x:640,y:410,n:'Fenda da Areia Rubra'},board:{x:392,y:236},inicio:[390,470],
+ spawns:[[120,380],[250,440],[520,450],[690,300],[110,190],[560,205],[300,60]],
+ lore:'Uma fenda se abriu na terra vermelha ao lado da feira. Os mercadores não arredam pé: dizem que o calor dela espanta os ladrões.',
+ layers:MAPS.lago.layers,
+ story:{by:'Guilda dos Mercadores',who:'Mestra Zahra',letter:'Caçador: a fenda ao lado da feira cresce toda noite. Desça até o núcleo e destrua a fenda antes que ela engula o mercado.',
+  call:'Você chegou ao fundo. Volte à fenda na terra vermelha e destrua o núcleo.',end:'A fenda se fecha e a areia volta a ser só areia. A feira comemora a noite inteira.',
+  scar:'No lugar da fenda ficou uma cicatriz quente. Os ecos das camadas continuam lá para treino.',rw:MAPS.lago.story.rw}};
 let MAP='lago';
 const RIFT={...MAPS[MAP].rift,st:'dormant',tier:0,t:9};
 const BOARD={x:438,y:250};
