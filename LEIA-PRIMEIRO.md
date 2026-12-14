@@ -136,7 +136,8 @@ jogo/                     o jogo atual (= artefato publicado), com CLAUDE.md
 kit-artista/              página do kit para o artista e imagens
 versoes-anteriores/       cacadores (jogo antigo completo), demo-cacadores, vitrine
 motor-do-usuario/         estudio-sprites.zip e biblioteca-pecas.zip enviados pelo usuário
-imagens/do-usuario/       prints e referências que o usuário mandou (inclui prints do Soulbound: só referência, não publicar)
+imagens/do-usuario/       prints do próprio Rank Zero que o usuário mandou
+imagens/referencias-privadas/  prints do Soulbound (só referência; fora do Git porque o repositório é público)
 imagens/geradas/          imagens que geramos (corpo base, espadachim, manequim)
 testes/                   scripts Playwright
 conversa/conversa.md      a conversa inteira em texto (mensagens do usuário e respostas completas; ferramentas resumidas)

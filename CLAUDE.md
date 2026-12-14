@@ -7,7 +7,7 @@ Leia antes de tudo:
 
 Regras rápidas:
 - Responder sempre em **português do Brasil**. O usuário fala por voz (texto com erros), não é programador e quer ver funcionando: publique e mande o link.
-- Arte, personagens e cenários **originais**. Pode imitar estilo e mecânicas (Soulbound, Ragnarok), nunca copiar arte, nomes ou telas. Os prints em `imagens/do-usuario/` são só referência: não publicar.
+- Arte, personagens e cenários **originais**. Pode imitar estilo e mecânicas (Soulbound, Ragnarok), nunca copiar arte, nomes ou telas. Os prints do Soulbound ficam em `imagens/referencias-privadas/` (fora do Git, o repositório é público): só referência, nunca publicar. `imagens/do-usuario/` só tem prints do próprio Rank Zero.
 - Nada de pagamento real. Não colocar o e-mail ou dados pessoais do usuário em lugar nenhum.
 - PixelLab (api.pixellab.ai): a credencial é injetada pelo proxy; use `Authorization: Bearer dummy`. Cada geração custa ~1 crédito: avise o custo ao usuário.
 
