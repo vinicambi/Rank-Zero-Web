@@ -590,12 +590,18 @@ async function mapCanvas(light){const c=mk(M.w*T,M.h*T);const s={cam:{...cam},dp
 $('#bExpPng').onclick=async()=>{const c=await mapCanvas(true);saveFile(slug(M.name)+'.png',new Blob([await pngBytes(c)],{type:'image/png'}))};
 $('#bExpJson').onclick=()=>saveFile(slug(M.name)+'.json',new Blob([JSON.stringify(exportJson())],{type:'application/json'}));
 $('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(exportJson()));toast('JSON do mapa copiado.')}catch(e){toast('Não consegui copiar.')}};
-$('#bAgent').onclick=async()=>{toast('Montando o pacote…');const J=exportJson(),files=[];
+/* chão pronto (terreno + penhascos + peças no chão, sem luz) e grade de colisão por bloco, para o jogo */
+function groundCanvas(){const c=mk(M.w*T,M.h*T),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(tc,0,0);for(const o of M.objs)if(asset(o)?.flat)drawObj(x,o);return c}
+function cellGrid(){return Array.from({length:M.h},(_,y)=>Array.from({length:M.w},(_,x)=>{if(blockSet().has(y*M.w+x))return -1;const f=faceAt(x,y);
+ if(f)return isStair(x,y)?100+f.low*10+f.top:-1;let n=0;for(const[a,b]of[[x,y],[x+1,y],[x+1,y+1],[x,y+1]])if(TER.get(terAt(a,b))?.walk===false)n++;return n>=2?-1:HH(x,y)}))}
+async function packageFiles(){const J=exportJson(),files=[];
  for(const id of M.pal){const t=TER.get(id);if(t)files.push({name:`terrenos/${id}.png`,data:await terPng(t)})}
  for(const p of J.pecas){const a=OBJ.get(p.id);if(a)files.push({name:p.arquivo,data:await objPng(a)})}
+ files.push({name:'terreno.png',data:await pngBytes(groundCanvas())});
  files.push({name:'mapa.png',data:await pngBytes(await mapCanvas(true))},{name:'mapa_sem_luz.png',data:await pngBytes(await mapCanvas(false))});
- delete J.editor;files.push({name:'mapa.json',data:JSON.stringify(J,null,1)},{name:'LEIA-ME-MAPA.md',data:agentDoc()});
- saveFile(slug(M.name)+'-pacote.zip',zip(files))};
+ J.celulas=cellGrid();delete J.editor;files.push({name:'mapa.json',data:JSON.stringify(J,null,1)},{name:'LEIA-ME-MAPA.md',data:agentDoc()});return files}
+window.RZ_EDITOR={packageFiles,load:m=>{M=ensureH(m);M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll()},get map(){return M},samples:()=>({vila:sample(),deserto:sampleDeserto(),mina:sampleMina(),vulcao:sampleVulcao()})};
+$('#bAgent').onclick=async()=>{toast('Montando o pacote…');saveFile(slug(M.name)+'-pacote.zip',zip(await packageFiles()))};
 function agentDoc(){return`# Mapa “${M.name}” — como montar no jogo
 
 Gerado pelo Editor de mapas. Tudo em pixels do mapa; blocos de ${T}×${T}. Tamanho: ${M.w}×${M.h} blocos (${M.w*T}×${M.h*T} px).
@@ -604,6 +610,7 @@ Gerado pelo Editor de mapas. Tudo em pixels do mapa; blocos de ${T}×${T}. Taman
 - \`mapa.json\`: terrenos, objetos, luzes, ambiente e bloqueios.
 - \`terrenos/<id>.png\`: terreno base = 1 bloco ${T}×${T} (repete); terreno de borda = folha 64×64 com 16 blocos (4×4).
 - \`objetos/<id>.png\`: cada peça recortada; o ponto de apoio é o **centro da base** da imagem.
+- \`terreno.png\`: o chão pronto (terreno, penhascos, escadas e peças \`no_chao\`), sem objetos em pé e sem luz. O jogo pode desenhar só esta imagem em vez de montar o terreno.
 - \`mapa.png\` / \`mapa_sem_luz.png\`: como o mapa fica, para conferir.
 
 ## 1. Terreno (autotile pelos cantos)
@@ -630,6 +637,9 @@ Bloqueia: (a) bloco com 2+ cantos de terreno \`andavel:false\` (ex.: água); (b)
 - Bordas de cima e dos lados de uma área alta: linha escura de 1 px.
 - **Escadas**: blocos de paredão listados em \`escadas\` viram degraus (5–6 px cada) e dá para passar.
 - **Colisão**: o jogador tem um nível. Só anda em blocos da mesma altura; paredão bloqueia; escada liga o nível de baixo ao de cima.
+
+## 3c. Grade pronta (\`celulas\`)
+\`celulas[y][x]\` resume a colisão de cada bloco: \`-1\` = bloqueado (água, paredão, bloqueio extra), \`0\` a \`3\` = chão nessa altura, \`100 + 10·baixo + cima\` = escada que liga as alturas \`baixo\` e \`cima\`. O personagem guarda as alturas onde está (uma, ou duas na escada) e só entra num bloco cuja altura (ou uma das alturas da escada) está nessa lista. Em cima de uma ponte a grade é ignorada.
 
 ## 4. Luz
 1. Desenhe a cena normalmente.
