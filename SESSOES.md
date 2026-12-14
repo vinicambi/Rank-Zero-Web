@@ -11,6 +11,7 @@ O usuário pediu uma sessão do Claude Code para cada área. Todas usam este rep
 | **HUD** | Interface: painéis, barras, minimapa, menus, celular. | Revisar HUD no computador e no celular; corrigir o título da camada sobre o painel no celular (pendência antiga). |
 | **Mecânicas** | Sistemas: combate, skills por classe, itens, refino, gemas, auxiliar. | Refino +1 a +10 e gemas; conquistas com status de conta; bestiário. |
 | **Game design** | Visão geral, balanceamento, documento de design, ritmo da progressão. | Tabela de níveis/ranks/recompensas; plano dos mapas por faixa de nível; passe de batalha simulado (sem pagamento real). |
+| **Ícones pintados** | Criar os ícones pintados que faltam (habilidades, ombreiras, gemas, núcleos…) no estilo de `jogo/icones/pintados/`. | Levantamento do que falta; 3–4 ícones de teste para o usuário aprovar; depois o lote. Não mexe no código do jogo. |
 
 Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 - Mapa: `rank-zero-mapas`, `level-design`, `procedural-gen`, `camera-systems`, `performance-optimization`, `rank-zero-pixellab`.
@@ -22,3 +23,8 @@ Skills sugeridas por sessão (todas já instaladas em `.claude/skills/`):
 - Game design: `game-docs`, `rpg`, `level-design`, `prototype-fast`.
 
 Regras para todas: ver `CLAUDE.md`.
+
+
+## Decisões do usuário
+- **Ícones: só os pintados** (`jogo/icones/pintados/`). Os de `pixel32/` e `valenhurst/` saem do jogo. Mecânicas é dona do mapa de ícones de habilidades e itens (`jogo/js/icons.js`); HUD cuida dos ícones de interface.
+- HUD: barra de HP moderna no topo e rastreador de missões compacto.
