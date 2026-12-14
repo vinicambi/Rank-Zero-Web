@@ -107,7 +107,7 @@ aside{border-left:1px solid var(--line);background:var(--panel);display:flex;fle
       <div class="field"><label>Tamanho</label><div class="row" style="margin:0"><input id="mw" type="number" min="8" max="200" style="width:76px" aria-label="Largura em blocos"> × <input id="mh" type="number" min="8" max="200" style="width:76px" aria-label="Altura em blocos"><button id="bResize">Aplicar</button></div></div>
       <p class="note">Medida em blocos de 16 px. O personagem tem cerca de 2 blocos de altura.</p>
       <div class="row"><button id="bNew">Novo mapa vazio</button></div>
-      <div class="row"><span class="note" style="margin:0">Exemplos:</span><button data-ex="vila">Vila</button><button data-ex="deserto">Deserto</button><button data-ex="mina">Mina de cristal</button></div>
+      <div class="row"><span class="note" style="margin:0">Exemplos:</span><button data-ex="vila">Vila</button><button data-ex="deserto">Deserto</button><button data-ex="mina">Mina de cristal</button><button data-ex="vulcao">Vulcão</button></div>
       <div class="field"><label for="mcliff">Penhascos</label><select id="mcliff"></select></div>
       <h2>Salvar e levar para o jogo</h2>
       <div class="row"><button id="bAgent" class="pri">Pacote para o agente (.zip)</button></div>
@@ -144,6 +144,7 @@ const LIGHTS=[{id:'lampiao',name:'Lampião quente',c:'#ffbf66',r:110,i:.9,f:0},{
 const AMBS=[{id:'dia',name:'Dia',c:'#ffffff',k:0},{id:'tarde',name:'Fim de tarde',c:'#f0a070',k:.35},{id:'noite',name:'Noite',c:'#2c3a78',k:.78},
  {id:'madrugada',name:'Madrugada',c:'#141a3a',k:.9},{id:'interior',name:'Interior',c:'#4a3540',k:.7},{id:'caverna',name:'Caverna',c:'#0e0b16',k:.95}];
 const CATS=['Todos','Natureza','Vila','Construções','Interior','Luz','Deserto','Ermo','Mina','Minhas'];
+const TCATS=['Todos','Campo','Deserto','Vulcânico','Mina','Interior','Minhas'];
 let ORDER=[];
 async function loadBank(){
  for(const b of BANK.bases){TER.set(b.id,{...b,base:true,img:await loadImg(b.tile)})}
@@ -250,7 +251,7 @@ function allLights(){const L=[];if(M.lampsOn!==false)for(const o of M.objs)if(o.
 
 /* ---------- view ---------- */
 const cv=$('#cv'),g=cv.getContext('2d'),lc=mk(8,8),lx=lc.getContext('2d');
-let hlv=1,cam={x:0,y:0,z:3},dpr=1,need=1,tool='terreno',brush=1,sel=null,pick={b:'ter',ter:'terra',obj:'arvore_carvalho',luz:'lampiao',cat:'Todos',s:1},hover=null,showGrid=true,showCol=false;
+let hlv=1,cam={x:0,y:0,z:3},dpr=1,need=1,tool='terreno',brush=1,sel=null,pick={b:'ter',ter:'terra',obj:'arvore_carvalho',luz:'lampiao',cat:'Todos',tcat:'Todos',s:1},hover=null,showGrid=true,showCol=false;
 let play=null;
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));need=1}
 new ResizeObserver(resize).observe(cv);
@@ -422,9 +423,9 @@ function thumb(c,draw){const x=c.getContext('2d');x.imageSmoothingEnabled=false;
 function renderBank(){
  const q=$('#q').value.trim().toLowerCase(),b=pick.b;
  $$('#btabs button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
- $('#ocats').innerHTML=b==='obj'?CATS.map(c=>`<button data-c="${c}" class="${pick.cat===c?'on':''}">${c}</button>`).join(''):'';
+ $('#ocats').innerHTML=b==='obj'?CATS.map(c=>`<button data-c="${c}" class="${pick.cat===c?'on':''}">${c}</button>`).join(''):b==='ter'?TCATS.map(c=>`<button data-c="${c}" class="${pick.tcat===c?'on':''}">${c}</button>`).join(''):'';
  let items=[];
- if(b==='ter')items=[...TER.values()].map(t=>({id:t.id,name:t.name+(t.walk===false?' (bloqueia)':''),on:pick.ter===t.id,t}));
+ if(b==='ter')items=[...TER.values()].filter(t=>pick.tcat==='Todos'||(pick.tcat==='Minhas'?t.custom:(t.cat||'Campo')===pick.tcat)).map(t=>({id:t.id,name:t.name+(t.walk===false?' (bloqueia)':''),on:pick.ter===t.id,t}));
  if(b==='obj')items=[...OBJ.values()].filter(o=>pick.cat==='Todos'||(pick.cat==='Minhas'?o.custom:o.cat===pick.cat)).map(o=>({id:o.id,name:o.name,on:pick.obj===o.id,o}));
  if(b==='luz')items=LIGHTS.map(l=>({id:l.id,name:l.name,on:pick.luz===l.id,l}));
  items=items.filter(i=>!q||i.name.toLowerCase().includes(q));
@@ -443,7 +444,7 @@ function renderBank(){
  if(own)$('#bDelOwn').onclick=async()=>{const n=M.objs.filter(o=>o.a===own.id).length;if(n&&!confirm(`“${own.name}” está ${n} vez(es) no mapa. Apagar do banco e do mapa?`))return;if(n){commit();M.objs=M.objs.filter(o=>o.a!==own.id);save()}await dbDel(own.id);OBJ.delete(own.id);pick.obj='arvore_carvalho';renderBank();toast('Peça apagada do banco.')};}
  $('#bankNote').textContent=b==='ter'?'Pinte com o terreno escolhido; as bordas se encaixam sozinhas. Grama é a base de tudo lá fora; Piso de madeira é a base dos interiores. Para usar suas texturas (16, 32 ou 64 px), arraste os PNGs para a tela: as bordas são criadas sozinhas.':b==='obj'?'Objetos em pé ficam na frente ou atrás do personagem conforme a altura do pé. Postes, tochas, fogueira, lareira e janelas já vêm com luz. Para adicionar peças suas, arraste PNGs ou o zip exportado do PixelLab para a tela.':'Luzes soltas servem para luar, magia, neon, brilho de janelas e onde não há objeto.'}
 $('#btabs').onclick=e=>{const x=e.target.closest('[data-b]');if(x){pick.b=x.dataset.b;renderBank()}};
-$('#ocats').onclick=e=>{const x=e.target.closest('[data-c]');if(x){pick.cat=x.dataset.c;renderBank()}};
+$('#ocats').onclick=e=>{const x=e.target.closest('[data-c]');if(x){if(pick.b==='ter')pick.tcat=x.dataset.c;else pick.cat=x.dataset.c;renderBank()}};
 $('#q').oninput=renderBank;
 $('#items').onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;const id=x.dataset.i;
  if(pick.b==='ter'){pick.ter=id;if(tool!=='balde')tool='terreno'}if(pick.b==='obj'){pick.obj=id;pick.s=1;tool='objeto'}if(pick.b==='luz'){pick.luz=id;tool='luz'}renderBank();renderTools();need=1};
@@ -490,7 +491,7 @@ function resizeMap(w,h){commit();const o=M,n={...o,w,h,v:new Array((w+1)*(h+1)).
  n.stairs=o.stairs.map(k=>[k%o.w,Math.floor(k/o.w)]).filter(([x,y])=>x<w&&y<h).map(([x,y])=>y*w+x);M=n;M._ss=null;M._bs=null;redrawTerrain();renderFile();save()}
 $('#bResize').onclick=()=>resizeMap(clamp(+$('#mw').value|0,8,200),clamp(+$('#mh').value|0,8,200));
 $('#bNew').onclick=()=>{commit();M=blank(clamp(+$('#mw').value|0||48,8,200),clamp(+$('#mh').value|0||32,8,200));sel=null;fitView();redrawTerrain();renderAll();save()};
-$$('[data-ex]').forEach(b=>b.onclick=()=>{commit();M=ensureH(({vila:sample,deserto:sampleDeserto,mina:sampleMina})[b.dataset.ex]());M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll();save()});
+$$('[data-ex]').forEach(b=>b.onclick=()=>{commit();M=ensureH(({vila:sample,deserto:sampleDeserto,mina:sampleMina,vulcao:sampleVulcao})[b.dataset.ex]());M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll();save()});
 function builder(w,h,base){const m=blank(w,h);const P=id=>{let i=m.pal.indexOf(id);if(i<0){m.pal.push(id);i=m.pal.length-1}return i};
  const set=(x,y,id)=>{if(x>=0&&y>=0&&x<=w&&y<=h)m.v[y*(w+1)+x]=P(id)};if(base)for(let y=0;y<=h;y++)for(let x=0;x<=w;x++)set(x,y,base);
  const rect=(x0,y0,x1,y1,id)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,id)};
@@ -517,6 +518,14 @@ function sampleMina(){const{m,rect,ell,hg,st,o}=builder(48,32,'musgo_roxo');m.na
  for(const[x,y]of[[280,330],[488,330],[280,440],[488,440],[384,230]])o('poste_neon',x,y);for(const[x,y]of[[120,150],[600,170],[700,170]])o('tochas_cristal',x,y);
  for(const[x,y]of[[60,370],[220,500],[430,180],[520,500],[740,380],[30,260],[760,260]])o('planta_brilhante',x,y);o('gerador_sucata',420,120);o('pedregulho_vermelho',60,420);
  m.lights=[{k:'l',id:uid(),x:384,y:400,c:'#8f7bff',r:200,i:.45,f:0}];m.spawn={x:384,y:380};return m}
+function sampleVulcao(){const{m,rect,ell,hg,st,o}=builder(48,32,'terra_seca');m.name='Encosta do vulcão';m.cliff='escura';m.amb={p:'noite',c:'#5a2a30',k:.72};
+ ell(14,24,12,7,'terra_rochosa_com_grama');ell(34,10,11,6,'solo_vulcanico');ell(36,8,6,3,'rachaduras_lava');ell(6,6,5,3,'cascalho');ell(42,26,6,4,'cascalho');
+ rect(0,17,48,18,'pedra_escura');rect(22,0,23,32,'pedra_escura');
+ hg(28,0,47,7,1);hg(36,0,47,3,2);st(24,25,7,8);st(40,41,3,4);
+ o('pinaculo_rocha',90,150);o('pinaculo_rocha',650,250,1);o('arvore_morta',60,420);o('arvore_morta',300,470,1);o('arvore_morta',700,470);
+ o('rachadura_lava',520,110);o('rachadura_lava',610,170);o('rachadura_lava',200,220);o('pilha_rochas_grande',150,320);o('pilha_rochas_grande',560,380);o('pilha_rochas_grande',740,90);
+ o('cristais_vermelhos',470,70);o('cristais_vermelhos',650,40);o('cristais_vermelhos',260,400);o('pedregulho_vermelho',420,420);o('pedregulho_vermelho',40,250);o('gerador_sucata',300,160);o('barreira_metal',420,300);
+ m.lights=[{k:'l',id:uid(),x:560,y:120,c:'#ff6a2a',r:220,i:.5,f:1}];m.spawn={x:384,y:300};return m}
 function fitView(){const r=cv.getBoundingClientRect();cam.z=clamp(Math.min(r.width/(M.w*T),r.height/(M.h*T))*1.6,1,4);cam.x=M.w*T/2-r.width/cam.z/2;cam.y=M.h*T/2-r.height/cam.z/2;need=1}
 function sample(){
  const w=64,h=40,m=blank(w,h);m.name='Vila da colina';m.amb={p:'noite',c:'#2c3a78',k:.78};
@@ -591,7 +600,7 @@ async function packageFiles(){const J=exportJson(),files=[];
  files.push({name:'terreno.png',data:await pngBytes(groundCanvas())});
  files.push({name:'mapa.png',data:await pngBytes(await mapCanvas(true))},{name:'mapa_sem_luz.png',data:await pngBytes(await mapCanvas(false))});
  J.celulas=cellGrid();delete J.editor;files.push({name:'mapa.json',data:JSON.stringify(J,null,1)},{name:'LEIA-ME-MAPA.md',data:agentDoc()});return files}
-window.RZ_EDITOR={packageFiles,load:m=>{M=ensureH(m);M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll()},get map(){return M},samples:()=>({vila:sample(),deserto:sampleDeserto(),mina:sampleMina()})};
+window.RZ_EDITOR={packageFiles,load:m=>{M=ensureH(m);M._bs=null;M._ss=null;sel=null;fitView();redrawTerrain();renderAll()},get map(){return M},samples:()=>({vila:sample(),deserto:sampleDeserto(),mina:sampleMina(),vulcao:sampleVulcao()})};
 $('#bAgent').onclick=async()=>{toast('Montando o pacote…');saveFile(slug(M.name)+'-pacote.zip',zip(await packageFiles()))};
 function agentDoc(){return`# Mapa “${M.name}” — como montar no jogo
 

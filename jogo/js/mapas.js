@@ -86,7 +86,7 @@ function mapH(){return EM?EM.ph:MH}
 /* coloca o mundo no mapa atual (herói, monstros, fenda, quadro da Associação, bichinhos) */
 function emApply(){const D=MAPS[MAP],E=EM;
  Object.assign(RIFT,D.rift);Object.assign(BOARD,D.board||{x:438,y:250});
- if(E){const s=D.inicio||E.inicio||[E.pw/2,E.ph/2];[hero.x,hero.y]=emFree(s[0],s[1]);hero.z=0;
+ if(E){const i0=D.inicio||E.inicio,s=Array.isArray(i0)?i0:i0&&isFinite(i0.x)?[i0.x,i0.y]:[E.pw/2,E.ph/2];[hero.x,hero.y]=emFree(s[0],s[1]);hero.z=0;
   SPAWNS.length=0;for(const sp of D.spawns||[])SPAWNS.push(emFree(sp[0],sp[1],emLevels(sp[0],sp[1])));
   if(D.dummy)Object.assign(dummy,{x:D.dummy[0],y:D.dummy[1]});else Object.assign(dummy,{x:-9999,y:-9999})}
  else{Object.assign(hero,{x:400,y:478,z:0});SPAWNS.length=0;SPAWNS.push(...SPAWNS0);Object.assign(dummy,{x:318,y:332})}

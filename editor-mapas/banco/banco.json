@@ -3,87 +3,381 @@
   {
    "id": "grama",
    "name": "Grama",
-   "walk": true
+   "walk": true,
+   "cat": "Campo"
   },
   {
    "id": "madeira",
    "name": "Piso de madeira",
-   "walk": true
+   "walk": true,
+   "cat": "Interior"
   },
   {
    "id": "terra",
    "name": "Terra batida",
    "hub": "grama",
-   "walk": true
+   "walk": true,
+   "cat": "Campo"
   },
   {
    "id": "pedra",
    "name": "Calçamento de pedra",
    "hub": "grama",
-   "walk": true
+   "walk": true,
+   "cat": "Campo"
   },
   {
    "id": "agua",
    "name": "Água",
    "hub": "grama",
-   "walk": false
+   "walk": false,
+   "cat": "Campo"
   },
   {
    "id": "areia",
    "name": "Areia",
    "hub": "grama",
-   "walk": true
+   "walk": true,
+   "cat": "Campo"
   },
   {
    "id": "flores",
    "name": "Grama com flores",
    "hub": "grama",
-   "walk": true
+   "walk": true,
+   "cat": "Campo"
   },
   {
    "id": "interior",
    "name": "Piso de pedra (interior)",
    "hub": "madeira",
-   "walk": true
+   "walk": true,
+   "cat": "Interior"
   },
   {
    "id": "deserto",
    "name": "Areia do deserto",
    "hub": "grama",
    "walk": true,
-   "tex": true
+   "tex": true,
+   "cat": "Deserto"
   },
   {
    "id": "terra_vermelha",
    "name": "Terra vermelha",
    "hub": "grama",
    "walk": true,
-   "tex": true
+   "tex": true,
+   "cat": "Vulcânico"
   },
   {
    "id": "musgo_roxo",
    "name": "Musgo roxo",
    "hub": "grama",
    "walk": true,
-   "tex": true
+   "tex": true,
+   "cat": "Mina"
   },
   {
    "id": "arenito",
    "name": "Lajes de arenito",
    "hub": "deserto",
-   "walk": true
+   "walk": true,
+   "cat": "Deserto"
   },
   {
    "id": "calcada_vermelha",
    "name": "Pedras vermelhas",
    "hub": "terra_vermelha",
-   "walk": true
+   "walk": true,
+   "cat": "Vulcânico"
   },
   {
    "id": "pedra_roxa",
    "name": "Pedra roxa",
    "hub": "musgo_roxo",
-   "walk": true
+   "walk": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "grama_viva",
+   "name": "Grama viva",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Campo"
+  },
+  {
+   "id": "terra_caminho",
+   "name": "Terra de caminho",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Campo"
+  },
+  {
+   "id": "terra_clara",
+   "name": "Terra clara",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Campo"
+  },
+  {
+   "id": "terra_com_grama",
+   "name": "Terra com grama",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Campo"
+  },
+  {
+   "id": "areia_com_pedras",
+   "name": "Areia com pedras",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "areia_compacta",
+   "name": "Areia compacta",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "areia_deserto",
+   "name": "Areia fina do deserto",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "calcamento_pedra",
+   "name": "Calçamento de pedras grandes",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "pavimento_laje",
+   "name": "Pavimento de lajes",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "pedra_desgastada",
+   "name": "Pedra desgastada",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "pedra_urbana",
+   "name": "Pedra urbana",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "solo_urbano_sujo",
+   "name": "Solo urbano sujo",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "terra_avermelhada",
+   "name": "Terra avermelhada",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "terra_rachada",
+   "name": "Terra rachada",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "transicao_cidade",
+   "name": "Transição para a cidade",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "trilha_terra",
+   "name": "Trilha de terra",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Deserto"
+  },
+  {
+   "id": "cascalho",
+   "name": "Cascalho",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "pedra_escura",
+   "name": "Pedra escura",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "rachaduras_lava",
+   "name": "Rachaduras de lava",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "solo_vulcanico",
+   "name": "Solo vulcânico",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "terra_rochosa",
+   "name": "Terra rochosa",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "terra_rochosa_com_grama",
+   "name": "Terra rochosa com grama",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "terra_seca",
+   "name": "Terra seca",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Vulcânico"
+  },
+  {
+   "id": "cristalizacao",
+   "name": "Cristalização",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "pavimento_mina",
+   "name": "Pavimento da mina",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "pedra_irregular",
+   "name": "Pedra irregular",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "piso_industrial",
+   "name": "Piso industrial",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "rocha_solida",
+   "name": "Rocha sólida",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "solo_compacto",
+   "name": "Solo compacto",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "solo_cristais",
+   "name": "Solo com cristais",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "solo_energizado",
+   "name": "Solo energizado",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "solo_fungos",
+   "name": "Solo com fungos",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "solo_mina",
+   "name": "Solo de mina",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "terra_escura",
+   "name": "Terra escura",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
+  },
+  {
+   "id": "trilha_pedra",
+   "name": "Trilha de pedra",
+   "hub": "grama",
+   "walk": true,
+   "tex": true,
+   "cat": "Mina"
   }
  ],
  "objetos": [
@@ -1094,6 +1388,38 @@
     "i": 0.9,
     "f": 1
    }
+  },
+  {
+   "id": "cristais_vermelhos",
+   "name": "Cristais vermelhos",
+   "cat": "Mina",
+   "w": 47,
+   "h": 41,
+   "flat": false,
+   "col": [
+    33,
+    12
+   ],
+   "light": {
+    "dx": -2,
+    "dy": -22,
+    "c": "#ff4a5a",
+    "r": 110,
+    "i": 0.9,
+    "f": 0
+   }
+  },
+  {
+   "id": "pilha_rochas_grande",
+   "name": "Pilha de rochas",
+   "cat": "Ermo",
+   "w": 58,
+   "h": 38,
+   "flat": false,
+   "col": [
+    49,
+    14
+   ]
   }
  ]
 }
