@@ -237,6 +237,12 @@ button:focus-visible{outline:2px solid #7fe8ff;outline-offset:2px}
 .qcard button.fin{justify-self:start;background:linear-gradient(#c8283a,#7a1020);color:#fff;border:1px solid #ff8a8a;border-radius:8px;padding:8px 14px;font:800 12.5px Inter;cursor:pointer}
 .qcard button.fin:hover{filter:brightness(1.15)}
 @keyframes qPulse{to{box-shadow:0 0 18px #ff3a4a55}}
+
+/* ícones do usuário (jogo/icones/) nos botões do HUD; se a imagem faltar, o texto continua lá */
+#bBag::before{content:"";display:inline-block;width:15px;height:15px;margin:-3px 4px -3px 0;vertical-align:middle;background:url(icones/pintados/mochila-couro.png) center/contain no-repeat}
+.touch #tDash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.touch #tDash::before{content:"";width:24px;height:24px;background:url(icones/pintados/brancos/asa.png) center/contain no-repeat;opacity:.92}
+.sk canvas.png{width:36px;height:36px}.touch #skills .sk canvas.png{width:38px;height:38px}
 </style>
 </head>
 <body>
