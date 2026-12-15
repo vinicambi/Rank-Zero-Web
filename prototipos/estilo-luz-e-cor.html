@@ -1,5 +1,5 @@
 <title>Luz e Cor</title>
-<meta name="claude:search" content="Playable preview of a colorful 2D vector art style for a browser RPG, with skeletal animation on every attack. Tap a monster to auto-attack and use three skills: spinning slash, piercing light lance and an awakening ultimate with pillars of light. Bright fantasy meadow, golden divine halo and a purple underworld portal, like an action RPG combat demo.">
+<meta name="claude:search" content="Playable preview of a colorful 2D vector art style for a browser RPG, with skeletal animation on every attack. Tap a monster to auto-attack and use three skills: spinning slash, piercing light lance and an awakening ultimate with pillars of light. Bright fantasy meadow, golden divine halo and a purple underworld portal, like an action RPG combat demo. A toggle switches between smooth vector and pixel art rendering.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:clamp(340px,60vh,560px);touch-action:none
 .bar i{display:block;height:100%;width:0}
 #hpb{background:linear-gradient(90deg,#ff4d6d,#ff9a6b)}
 #xpb{background:linear-gradient(90deg,#7fe9ff,#ffc83d)}
-#mute{margin-left:auto;pointer-events:auto;background:#1d1838cc;color:#fff;border:2px solid #1d1838;border-radius:20px;padding:6px 12px;font:600 13px Inter,sans-serif;min-height:34px;cursor:pointer}
+#pix{margin-left:auto}#pix,#mute{pointer-events:auto;background:#1d1838cc;color:#fff;border:2px solid #1d1838;border-radius:20px;padding:6px 12px;font:600 13px Inter,sans-serif;min-height:34px;cursor:pointer}
 .skills{display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 .sk{position:relative;width:86px;height:86px;border-radius:50%;border:3px solid #ffc83d;background:radial-gradient(circle at 50% 30%,#3e5fd8,#1b2a7a);color:#fff;font:600 12px/1.2 Inter,sans-serif;cursor:pointer;overflow:hidden;padding:6px;touch-action:manipulation;box-shadow:0 6px 0 #0c1240}
 .sk:active{transform:translateY(3px);box-shadow:0 3px 0 #0c1240}
@@ -38,13 +38,14 @@ canvas{display:block;width:100%;height:clamp(340px,60vh,560px);touch-action:none
 
 <div class="wrap">
   <h1>Luz e Cor</h1>
-  <p class="lead">Versão colorida, com esqueleto animado. Toque num monstro e o herói ataca sozinho, alternando golpes. Use as habilidades embaixo (no PC, teclas 1, 2 e 3).</p>
+  <p class="lead">Versão colorida, com esqueleto animado. Toque num monstro e o herói ataca sozinho, alternando golpes. Use as habilidades embaixo (no PC, teclas 1, 2 e 3). O botão "Visual" troca entre desenho liso e pixel art.</p>
 
   <div class="stage">
     <canvas id="cv" aria-label="Demonstração de combate colorida"></canvas>
     <div class="hud">
       <div class="lv" id="lv">Nv 1</div>
       <div class="bars"><div class="bar"><i id="hpb"></i></div><div class="bar"><i id="xpb"></i></div></div>
+      <button id="pix" type="button">Visual: liso</button>
       <button id="mute" type="button">Som: ligado</button>
     </div>
   </div>
@@ -67,7 +68,8 @@ canvas{display:block;width:100%;height:clamp(340px,60vh,560px);touch-action:none
 <script>
 {
 const $=s=>document.querySelector(s);
-const cv=$('#cv'),cx=cv.getContext('2d');
+const cv=$('#cv'),mainCx=cv.getContext('2d');let cx=mainCx;
+const low=document.createElement('canvas'),lowCx=low.getContext('2d');let PIXON=false;
 const bg=document.createElement('canvas'),bx=bg.getContext('2d');
 let W=0,H=0,DPR=1,gy0=0,gy1=0;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -541,7 +543,9 @@ function drawFx(){
 
 function render(){
   const T=now(),sh=calm?0:trauma*trauma*16,ox=rand(-1,1)*sh,oy=rand(-1,1)*sh;
-  cx.setTransform(DPR,0,0,DPR,0,0);
+  const PIX=PIXON?Math.max(2,Math.round(H/170)):0;
+  if(PIX){const lw=Math.ceil(W/PIX),lh=Math.ceil(H/PIX);if(low.width!==lw||low.height!==lh){low.width=lw;low.height=lh}cx=lowCx;cx.setTransform(1/PIX,0,0,1/PIX,0,0)}
+  else{cx=mainCx;cx.setTransform(DPR,0,0,DPR,0,0)}
   cx.drawImage(bg,-12+ox*.4,-12+oy*.4,W+24,H+24);
   cx.translate(ox,oy);
   for(const c of clouds){const x=((c.x*W+T*c.sp)%(W+200))-100,y=c.y*H,s=c.s*Math.min(1,W/700)+.3;
@@ -564,6 +568,8 @@ function render(){
     drawHero();
   }
   drawFx();
+  if(PIX){mainCx.setTransform(1,0,0,1,0,0);mainCx.imageSmoothingEnabled=false;mainCx.drawImage(low,0,0,low.width*PIX*DPR,low.height*PIX*DPR);
+    cx=mainCx;cx.setTransform(DPR,0,0,DPR,0,0);cx.translate(ox,oy)}
   cx.textAlign='center';cx.lineJoin='round';
   for(const n of nums){
     const p=n.t/.9,pop=n.t<.1?1+(.1-n.t)*5:1,sz=(n.big?28:n.small?14:20)*pop;
@@ -602,6 +608,7 @@ cv.addEventListener('pointerdown',e=>{
 skEls.forEach((el,i)=>el.addEventListener('pointerdown',e=>{e.preventDefault();skill(i)}));
 skEls.forEach((el,i)=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();skill(i)}}));
 addEventListener('keydown',e=>{const k={'1':0,'2':1,'3':2,q:0,w:1,e:2}[e.key.toLowerCase()];if(k!==undefined&&!e.repeat)skill(k)});
+$('#pix').addEventListener('click',()=>{PIXON=!PIXON;$('#pix').textContent='Visual: '+(PIXON?'pixel':'liso')});
 $('#mute').addEventListener('click',()=>{audio();muted=!muted;$('#mute').textContent='Som: '+(muted?'desligado':'ligado')});
 
 let last=performance.now();
