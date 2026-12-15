@@ -471,22 +471,22 @@ function drawHero5(px,py,s){
 for(const n of ['SE','NE','t1','t6','arm','right','left','cape','scarf','sword'])loadSpr('p_'+n,'img/pecas/ren_'+n+'.webp');
 const PJ={
   perna:{img:'right',hip:[62.3,26],knee:[62.3,149]},
-  pernaT:{img:'left',hip:[115.7,26],knee:[115.7,164.5]},
-  braco:{img:'arm',sh:[98,44],el:[57,143],hand:[70,248]},
+  pernaT:{img:'left',flip:1,hip:[115.7,26],knee:[115.7,164.5]},
+  braco:{img:'arm',flip:1,sh:[98,44],el:[57,143],hand:[70,248]},   // peças desenhadas para a esquerda: espelhadas
   tronco:{img:'t1',hip:[118,238],neck:[112,40],shF:[48,108],shB:[180,95]},
   troncoC:{img:'t6',hip:[80,238],neck:[85,40],shF:[118,108],shB:[30,100]},
   cabeca:{img:'SE',neck:[190,282]},cabecaC:{img:'NE',neck:[150,282]},
   capa:{img:'cape',top:[187,12]},cachecol:{img:'scarf',no:[325,62]},espada:{img:'sword',grip:[80,112]}
 };
-function pecaReg(img,sx,sy,sw,sh,jx,jy){const I=SPR['p_'+img];if(I)cx.drawImage(I,sx/2,sy/2,sw/2,sh/2,sx-jx,sy-jy,sw,sh)}
+function pecaReg(img,sx,sy,sw,sh,jx,jy,flip){const I=SPR['p_'+img];if(!I)return;if(flip){cx.save();cx.scale(-1,1)}cx.drawImage(I,sx/2,sy/2,sw/2,sh/2,sx-jx,sy-jy,sw,sh);if(flip)cx.restore()}
 function pecaToda(img,jx,jy,esc=1){const I=SPR['p_'+img];if(I)cx.drawImage(I,-jx*esc,-jy*esc,I.width*2*esc,I.height*2*esc)}
 /* osso em 2 partes (coxa/canela ou braço/antebraço) a partir de uma imagem com a junta no meio */
-function osso2(P,a1,a2,j0,j1,fim,naMao){const I=SPR['p_'+P.img];if(!I)return;const W=I.width*2,H=I.height*2;
-  const r1=Math.atan2(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]),L1=Math.hypot(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]);
-  cx.save();cx.rotate(-a1);cx.save();cx.rotate(r1);pecaReg(P.img,0,0,W,P[j1][1]+10,P[j0][0],P[j0][1]);cx.restore();
+function osso2(P,a1,a2,j0,j1,fim,naMao){const I=SPR['p_'+P.img];if(!I)return;const W=I.width*2,H=I.height*2,fl=P.flip?-1:1;
+  const r1=fl*Math.atan2(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]),L1=Math.hypot(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]);
+  cx.save();cx.rotate(-a1);cx.save();cx.rotate(r1);pecaReg(P.img,0,0,W,P[j1][1]+10,P[j0][0],P[j0][1],P.flip);cx.restore();
   cx.translate(0,L1);cx.rotate(-a2);
-  const r2=fim?Math.atan2(P[fim][0]-P[j1][0],P[fim][1]-P[j1][1]):0;
-  cx.save();cx.rotate(r2);pecaReg(P.img,0,P[j1][1]-14,W,H-(P[j1][1]-14),P[j1][0],P[j1][1]);cx.restore();
+  const r2=fim?fl*Math.atan2(P[fim][0]-P[j1][0],P[fim][1]-P[j1][1]):0;
+  cx.save();cx.rotate(r2);pecaReg(P.img,0,P[j1][1]-14,W,H-(P[j1][1]-14),P[j1][0],P[j1][1],P.flip);cx.restore();
   if(naMao&&fim){cx.translate(0,Math.hypot(P[fim][0]-P[j1][0],P[fim][1]-P[j1][1]));naMao()}
   cx.restore()}
 function drawHero7(px,py,s){
