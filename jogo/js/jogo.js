@@ -14,7 +14,7 @@ const ST={
   crit:()=>Math.min(.4,.06+(G.attr.agi-5)*.01),
   cdr:()=>Math.min(.4,(G.attr.luz-5)*.02)
 };
-const hero={x:9.5,y:12.5,hp:130,face:1,atk:0,walk:0,moving:false,target:null,path:[],goal:null,repath:0,hurt:0,clip:null,combo:0,kx:0,ky:0,inv:0};
+const hero={x:9.5,y:12.5,hp:130,face:1,atk:0,walk:0,moving:false,target:null,path:[],goal:null,repath:0,hurt:0,clip:null,combo:0,kx:0,ky:0,inv:0,dead:0,pot:0,vict:0};
 hero.pose={...BASE};
 const MAPS={};let M=null;
 let mobs=[],parts=[],fx=[],nums=[],resp=[],warns=[],pickups=[];
@@ -81,7 +81,7 @@ function kill(m){
 function ganharXp(v){
   G.xp+=v;nums.push({x:isoX(hero.x,hero.y),y:isoY(hero.x,hero.y)-100*SC(),txt:'+'+v+' XP',t:0,col:CYAN,small:true});setTimeout(()=>play('xp'),120);
   while(G.xp>=need(G.lvl)){
-    G.xp-=need(G.lvl);G.lvl++;G.pts+=3;hero.hp=ST.maxHp();banner={txt:'NÍVEL '+G.lvl,t:0};flash=.35;play('lvl');
+    G.xp-=need(G.lvl);G.lvl++;G.pts+=3;hero.hp=ST.maxHp();hero.vict=1.5;banner={txt:'NÍVEL '+G.lvl,t:0};flash=.35;play('lvl');
     toast(`Nível ${G.lvl}! +3 pontos de atributo no menu`);
     if(G.lvl===3)setTimeout(()=>toast('Habilidade nova: Lança da Aurora'),1200);
     if(G.lvl===5)setTimeout(()=>toast('Habilidade nova: Despertar'),1200);
@@ -96,11 +96,12 @@ function hurtHero(d,src){
   nums.push({x:isoX(hero.x,hero.y),y:isoY(hero.x,hero.y)-80*SC(),txt:'-'+d,t:0,col:RED});
   fx.push({k:'claw',x:hero.x,y:hero.y,t:0,d:.22});
   if(!hero.target&&!hero.path.length&&src&&!src.boss)hero.target=src;
-  if(hero.hp<=0){const perda=Math.floor(G.gold*.1);G.gold-=perda;
-    loadMap(G.map,G.map==='fenda'?M.start:getMap('vale').start);hero.hp=ST.maxHp();hero.inv=2;
-    banner={txt:'A LUZ TE ERGUE',t:0,small:true};flash=.6;if(perda)toast(`Você perdeu ${perda} de ouro`)}}
-function usarPocao(){if(G.potions<=0){toast('Sem poções. A Mara vende na forja.');return}if(hero.hp>=ST.maxHp()){toast('A vida já está cheia');return}
-  G.potions--;const cura=Math.round(ST.maxHp()*.45);hero.hp=Math.min(ST.maxHp(),hero.hp+cura);play('potion');
+  if(hero.hp<=0){hero.hp=0;hero.dead=1.9;hero.inv=99;hero.clip=null;hero.target=null;hero.path=[];play('boss')}}
+function renascer(){const perda=Math.floor(G.gold*.1);G.gold-=perda;hero.dead=0;
+  loadMap(G.map,G.map==='fenda'?M.start:getMap('vale').start);hero.hp=ST.maxHp();hero.inv=2;
+  banner={txt:'A LUZ TE ERGUE',t:0,small:true};flash=.6;if(perda)toast(`Você perdeu ${perda} de ouro`)}
+function usarPocao(){if(hero.dead>0)return;if(G.potions<=0){toast('Sem poções. A Mara vende na forja.');return}if(hero.hp>=ST.maxHp()){toast('A vida já está cheia');return}
+  G.potions--;hero.pot=.9;const cura=Math.round(ST.maxHp()*.45);hero.hp=Math.min(ST.maxHp(),hero.hp+cura);play('potion');
   nums.push({x:isoX(hero.x,hero.y),y:isoY(hero.x,hero.y)-80*SC(),txt:'+'+cura,t:0,col:'#7dff9a'});
   const sx=isoX(hero.x,hero.y),sy=isoY(hero.x,hero.y);for(let i=0;i<24;i++)parts.push(P(sx+rand(-14,14),sy-rand(0,40),rand(-20,20),rand(-120,-40),rand(.5,1),rand(2,4),i%2?'#7dff9a':WHITE,-30))}
 function nearest(r=99){let b=null,bd=r;for(const m of mobs)if(!m.dead&&m.spawn<=0&&!(m.boss&&!m.awake)){const d=dist(hero,m);if(d<bd){bd=d;b=m}}return b}
@@ -121,7 +122,7 @@ function pathTo(sx,sy,tx,ty,near){
 function moveSlide(e,dx,dy,r=.22){const nx=e.x+dx;if(!solid(nx+Math.sign(dx)*r,e.y))e.x=nx;const ny=e.y+dy;if(!solid(e.x,ny+Math.sign(dy)*r))e.y=ny}
 
 /* ---------- magias ---------- */
-function skill(i){
+function skill(i){if(hero.dead>0)return;
   audio();if(modo!=='jogo')return;
   if(!skillOn(i)){const s=SKILLS[i];toast(s.nivel?`${s.nome}: libera no nível ${s.nivel}`:`${s.nome}: ${s.como}`);return}
   if(cds[i]>0)return;cds[i]=CDB[i]*(1-ST.cdr());const h=hero;
@@ -197,7 +198,9 @@ function update(dt){
   if(h.target&&h.target.dead)h.target=null;
   h.moving=false;h.run=false;
   if(h.clip){const c=h.clip;c.t+=dt;if(!c.fired&&c.c.hitAt!==undefined&&c.t>=c.c.hitAt){c.fired=true;c.onHit&&c.onHit()}if(c.t>=c.c.dur)h.clip=null}
-  const busy=h.clip&&h.clip.name!=='hurt',sp0=ST.spd();
+  if(h.dead>0){h.dead-=dt;if(h.dead<=0)renascer()}
+  h.pot=Math.max(0,(h.pot||0)-dt);h.vict=Math.max(0,(h.vict||0)-dt);
+  const busy=(h.clip&&h.clip.name!=='hurt')||h.dead>0,sp0=ST.spd();
   const mv=moveInput();
   if(mv&&!busy){h.path=[];h.target=null;h.goal=null;
     const gx=mv.x+2*mv.y,gy=2*mv.y-mv.x,l=Math.hypot(gx,gy)||1,sp=sp0*mv.m*(mv.m>.85?1.45:1)*dt;h.run=mv.m>.85;moveSlide(h,gx/l*sp,gy/l*sp);h.moving=true;if(Math.abs(mv.x)>.1)h.face=mv.x>0?1:-1}
@@ -215,7 +218,7 @@ function update(dt){
   }
   if(h.kx||h.ky){moveSlide(h,h.kx*dt,h.ky*dt);h.kx*=Math.pow(.01,dt);h.ky*=Math.pow(.01,dt)}
   h.atk-=dt;if(h.moving)h.walk+=dt*11*(sp0/3.2)*(h.run?1.25:1);
-  h.hp=Math.min(ST.maxHp(),h.hp+(1.5+G.attr.vit*.15)*dt);
+  if(!(h.dead>0))h.hp=Math.min(ST.maxHp(),h.hp+(1.5+G.attr.vit*.15)*dt);
   const tgt=h.clip?sampleClip(h.clip.c,h.clip.t):locoPose(h,T),rate=h.clip?1:Math.min(1,dt*14);
   for(const k in BASE)h.pose[k]+=(tgt[k]-h.pose[k])*rate;
   if(Math.random()<dt*(awaken>0?60:2+G.lvl)){const sx=isoX(h.x,h.y),sy=isoY(h.x,h.y);parts.push(P(sx+rand(-10,10),sy-rand(0,24),rand(-10,10),rand(-60,-30),rand(.6,1.2),rand(2,3.5),G.weapon?GOLD:CYAN,-20))}

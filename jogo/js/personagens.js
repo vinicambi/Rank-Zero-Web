@@ -278,7 +278,7 @@ function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
 loadSpr('andar','img/heroi_andar.png');loadSpr('mov','img/heroi_mov.png');loadSpr('ataque','img/heroi_ataque.png');loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
-function drawHeroAny(px,py,s){if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
+function drawHeroAny(px,py,s){if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
@@ -360,3 +360,36 @@ function drawObjSpr(o,x,y,gx,gy,v,T){
   if(o===10){cx.globalCompositeOperation='lighter';glow(x+w*.32,y-h*.62+TH*d[2],22*Z,GOLD,.55);cx.globalCompositeOperation='source-over'}
   if(o===15&&G.cristal){cx.globalCompositeOperation='lighter';glow(x,y-h*.5,60*Z,GOLD,.5+Math.sin(T*2)*.15);cx.globalCompositeOperation='source-over'}
   return true}
+
+/* ---------- herói v2 (folhas completas de 24 quadros cada) ---------- */
+for(const [k,src] of [['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+src+'.png');
+const tmpC=document.createElement('canvas');tmpC.width=300;tmpC.height=250;const tmpG=tmpC.getContext('2d');
+function drawHero2(px,py,s){
+  const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
+  if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
+  const c=h.clip;let img=SPR.h2mov,f=0,ghost=false,ox=0,sx=h.face;
+  const prog=(t,d)=>Math.min(5,Math.floor(clamp(t/d,0,.999)*6));
+  if(h.dead>0){img=SPR.h2acao;const p=1-h.dead/1.9;f=12+(p<.12?0:Math.min(5,2+Math.floor((p-.12)/.88*4)))}
+  else if(c&&c.name==='hurt'){img=SPR.h2acao;f=12+(c.t<.12?0:1)}
+  else if(c){const t=c.t,hit=c.c.hitAt??.15;
+    if(c.name==='slash'||c.name==='slash2'){
+      if(h.back){img=SPR.h2extra;f=6}else{img=SPR.h2atk;f=c.name==='slash'?0:6}
+      f+=t<.03?0:t<hit*.85?1:t<hit+.03?2:t<hit+.1?3:t<hit+.18?4:5;ghost=(f%6===2||f%6===3)}
+    else if(c.name==='spin'){img=SPR.h2atk;f=12+prog(t,c.c.dur);ghost=f>13&&f<17}
+    else if(c.name==='thrust'){img=SPR.h2atk;f=18+(t<.06?0:t<.17?1:t<hit?2:t<.33?3:t<.46?4:5);ghost=f===20||f===21}
+    else if(c.name==='cast'){img=SPR.h2extra;f=t<.12?0:t<.25?1:t<.62?2:t<.72?3:t<.95?4:5;ghost=f===3||f===4}}
+  else if(h.moving){const ph=h.walk*.8,i=Math.floor(ph)%6;
+    if(h.run){img=SPR.h2acao;f=(h.back?6:0)+i}else{img=SPR.h2mov;f=(h.back?18:12)+i}
+    const step=Math.floor(ph/3);if(step!==h.lastStep){h.lastStep=step;const fx2=px-h.face*6*s;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
+  else if(h.pot>0){img=SPR.h2extra;f=12+prog(.9-h.pot,.9)}
+  else if(h.vict>0){img=SPR.h2acao;f=18+Math.floor(T*7)%6}
+  else{img=SPR.h2mov;f=(h.back?6:0)+Math.floor(T*6)%6}
+  if(!img)return drawHeroSpr(px,py,s);
+  const sh=1;cx.fillStyle='rgba(20,30,60,.32)';cx.beginPath();cx.ellipse(px,py,22*s,7*s,0,0,7);cx.fill();
+  if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-40*s,(awaken>0?90:40)*s,GOLD,awaken>0?.5:.18);cx.globalCompositeOperation='source-over'}
+  const draw=(src,dx,alpha,mode)=>{cx.save();cx.globalAlpha=alpha;if(mode)cx.globalCompositeOperation=mode;cx.translate(px+dx,py);cx.scale(sx*k,k);cx.drawImage(src,f*300,0,300,250,-150,-232,300,250);cx.restore()};
+  if(ghost&&!calm){draw(img,-16*s*h.face,.2,'lighter');draw(img,-8*s*h.face,.28,'lighter')}
+  const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
+  if(blink||h.hurt>.2){tmpG.clearRect(0,0,300,250);tmpG.globalCompositeOperation='source-over';tmpG.drawImage(img,f*300,0,300,250,0,0,300,250);tmpG.globalCompositeOperation='source-in';tmpG.fillStyle='#fff';tmpG.fillRect(0,0,300,250);
+    draw(img,0,1,null);cx.save();cx.globalAlpha=blink?.85:.45;cx.translate(px,py);cx.scale(sx*k,k);cx.drawImage(tmpC,-150,-232);cx.restore()}
+  else draw(img,0,1,null)}
