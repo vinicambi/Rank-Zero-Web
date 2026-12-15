@@ -94,3 +94,13 @@ reg=np.array(fi)[:H//2,int(W*.8):];al=reg[:,:,3]>40;ys=np.where(al.any(1))[0];xs
 x0,y0,x1,y1=int(W*.8)+xs.min(),ys.min(),int(W*.8)+xs.max(),ys.max();side=max(x1-x0,y1-y0)
 cxm=(x0+x1)//2;ret=fi.crop((cxm-side//2,y0,cxm+side//2,y0+side)).resize((180,180),Image.LANCZOS)
 ret.save(f'{OUT}/heroi_retrato.png',optimize=True);print('retrato ok')
+
+# pose de frente (primeira figura da ficha): usada quando ele fica parado alguns segundos
+fa=np.array(fi);colv=(fa[:,:,3]>40).sum(0);x=int(np.argmax(colv>0));vazio=0
+while x<len(colv)-1 and vazio<12:   # anda até achar um vão vazio depois da primeira figura
+    x+=1;vazio=vazio+1 if colv[x]==0 else 0
+fr0=limpar(fa[:,:x])
+ys=np.where((fr0[:,:,3]>200).any(1))[0];alt=ys.max()-ys.min();s=200/alt
+g=Image.fromarray(fr0);g=g.resize((round(g.size[0]*s),round(g.size[1]*s)),Image.LANCZOS)
+cell=Image.new('RGBA',(CW,CH));cell.alpha_composite(g,(round(CW/2-tronco_x(fr0)*s),round(AY-ys.max()*s)))
+cell.save(f'{OUT}/ren_pose_frente.webp',quality=92,alpha_quality=100,method=6);print('pose frente ok',alt)
