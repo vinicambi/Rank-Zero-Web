@@ -22,7 +22,7 @@ function avancar(){
   if(st.do){if(typeof st.do==='function'){st.do();return avancar()}acaoCena(st.do);return}
   el('cbox').hidden=false;el('cname').textContent=st.nome||'';el('cname').hidden=!st.nome;
   portrait(pg,st.who||'narrador',now());el('cport').classList.toggle('narr',st.who==='narrador');
-  cena.txt=texto(st.txt);cena.shown=0;el('ctxt').textContent='';
+  cena.txt=texto(st.txt);cena.who=st.who;cena.shown=0;el('ctxt').textContent='';
   const ch=el('cchoices');ch.textContent='';cena.choices=false;
   if(st.choices){cena.choices=true;cena.shown=cena.txt.length;el('ctxt').textContent=cena.txt;
     for(const c of st.choices){const b=document.createElement('button');b.type='button';b.textContent=c.label;b.addEventListener('click',e=>{e.stopPropagation();cena.choices=false;c.fn();avancar()});ch.appendChild(b)}}
@@ -43,7 +43,9 @@ el('cpular').addEventListener('click',e=>{e.stopPropagation();if(!cena||cena.cho
     if(st.choices){cena.i=i-1;cena.txt='';cena.shown=0;avancar();return}
     if(st.do){if(typeof st.do==='function')st.do();else if(st.do==='cristal')G.cristal=true;else if(st.do==='noite')G.night=true;else if(st.do==='dia')G.night=false}}
   el('sistema').hidden=true;fimCena()});
-function tickCena(dt){if(!cena||cena.shown>=cena.txt.length)return;cena.shown=Math.min(cena.txt.length,cena.shown+dt*48);el('ctxt').textContent=cena.txt.slice(0,Math.floor(cena.shown))}
+const VOZ={narrador:440,aurel:660,morvath:150,orin:300,heroi:520,bento:380,mara:470,lia:780,guardiao:130};
+function tickCena(dt){if(!cena||cena.shown>=cena.txt.length)return;const a=Math.floor(cena.shown);cena.shown=Math.min(cena.txt.length,cena.shown+dt*48);const b=Math.floor(cena.shown);
+  el('ctxt').textContent=cena.txt.slice(0,b);if(Math.floor(b/2)>Math.floor(a/2)&&/\S/.test(cena.txt[b-1]||''))play('blip',VOZ[cena.who]||480)}
 
 /* ---------- tela inicial ---------- */
 let salvo=lerLocal();
