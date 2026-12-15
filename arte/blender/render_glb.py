@@ -124,6 +124,41 @@ def fcurves_de(act):
         for st in ly.strips:
             for cb in st.channelbags: fc += list(cb.fcurves)
     return fc
+AMP = os.environ.get('AMPLIA')   # ex.: "Thigh:1.8,Calf:1.6,Upperarm:2.2,Forearm:1.5,Spine:1.4,Hip:1.5"
+if AMP and act:
+    # exagera o movimento: multiplica o ângulo de cada rotação (em relação ao repouso) dos ossos escolhidos
+    from mathutils import Quaternion
+    fat = dict((k, float(v)) for k, v in (p.split(':') for p in AMP.split(',')))
+    grupos = {}
+    for fc in fcurves_de(act):
+        if fc.data_path.endswith('.rotation_quaternion') or (fc.data_path.endswith('.location') and '"Hip"' in fc.data_path):
+            grupos.setdefault(fc.data_path, {})[fc.array_index] = fc
+    for path, fcs in grupos.items():
+        osso = path.split('"')[1]
+        fator = next((v for k, v in fat.items() if osso.endswith(k) or osso == k), None)
+        if not fator: continue
+        if path.endswith('.location'):   # sobe e desce do quadril
+            if 2 in fcs:
+                kp = fcs[2].keyframe_points; m = sum(k.co[1] for k in kp) / len(kp)
+                for k in kp: v = m + (k.co[1] - m) * fator; k.co[1] = v; k.handle_left[1] = v; k.handle_right[1] = v
+                fcs[2].update()
+            continue
+        if len(fcs) != 4: continue
+        n = len(fcs[0].keyframe_points)
+        qs = [Quaternion([fcs[i].keyframe_points[k].co[1] for i in range(4)]) for k in range(n)]
+        # pose média do ciclo (o esqueleto de repouso é em T; amplificar a partir dele giraria demais)
+        m = Quaternion((0, 0, 0, 0))
+        for q in qs:
+            if q.dot(qs[0]) < 0: q = -q
+            m = Quaternion((m[0] + q[0], m[1] + q[1], m[2] + q[2], m[3] + q[3]))
+        m.normalize()
+        for k in range(n):
+            d = m.inverted() @ qs[k]; ax, an = d.to_axis_angle()
+            q2 = m @ Quaternion(ax, an * fator)
+            for i in range(4):
+                kp = fcs[i].keyframe_points[k]; kp.co[1] = q2[i]; kp.handle_left[1] = q2[i]; kp.handle_right[1] = q2[i]
+        for fc in fcs.values(): fc.update()
+    print('amplificado', AMP)
 CAB = float(os.environ.get('CABECA', '0'))
 if CAB and act:
     # levanta a cabeça em todos os quadros: multiplica a rotação do osso Head por um giro fixo
