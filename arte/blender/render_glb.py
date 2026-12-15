@@ -115,10 +115,27 @@ def dir_tela(i):
 act = arm.animation_data.action if arm and arm.animation_data and arm.animation_data.action else None
 f0, f1 = (act.frame_range if act else (1, 1))
 print('acao', act.name if act else None, f0, f1)
+if act and os.environ.get('CICLO') and arm:
+    # acha o tamanho de um ciclo (o arquivo pode ter vários): pose dos pés e mãos em relação ao quadril que mais se repete
+    ossos = [b for b in ('L_Foot', 'R_Foot', 'L_Hand', 'R_Hand') if b in arm.pose.bones]
+    def pose_em(fr):
+        sc.frame_set(fr); bpy.context.view_layer.update(); hp = arm.pose.bones['Hip'].head
+        return [arm.pose.bones[b].head - hp for b in ossos]
+    a0 = int(round(f0)); P0 = pose_em(a0); dist = []
+    for L in range(8, int(f1 - f0) + 1):
+        P = pose_em(a0 + L); dist.append((sum((p - q).length for p, q in zip(P, P0)), L))
+    # primeiro mínimo bem baixo (ciclo completo, mesmo pé na frente)
+    base = max(d for d, _ in dist)
+    # primeiro mínimo local bem abaixo do máximo = um ciclo completo (mesmo pé na frente)
+    mins = [(dist[i][1], dist[i][0]) for i in range(1, len(dist) - 1) if dist[i][0] <= dist[i - 1][0] and dist[i][0] <= dist[i + 1][0] and dist[i][0] < base * .35]
+    if mins:
+        L = mins[0][0]; f1 = f0 + L; print('ciclo', L, 'quadros')
 for d in range(8):
     raiz.rotation_euler = (0, 0, ROT0 + dir_tela(d))
     for q in range(NQ):
-        sc.frame_set(int(round(f0 + (f1 - f0) * q / max(1, NQ))) if act else 1)
+        if act:
+            t = f0 + (f1 - f0) * q / max(1, NQ); sc.frame_set(int(t), subframe=t - int(t))   # passo exato, sem arredondar
+        else: sc.frame_set(1)
         if arm and 'Hip' in arm.pose.bones:   # quadril sempre no centro (anima no lugar)
             raiz.location.x = raiz.location.y = 0; bpy.context.view_layer.update()
             hp = arm.matrix_world @ arm.pose.bones['Hip'].head

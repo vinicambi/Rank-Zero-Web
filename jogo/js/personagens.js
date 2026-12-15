@@ -521,7 +521,7 @@ function drawHero7(px,py,s){
 /* ---------- herói 3D: modelo do Tripo renderizado no Blender (arte/blender), 8 direções de verdade ----------
    folhas em img/h3d/<animação>.webp: linhas = direções (S, SE, E, NE, N, NW, W, SW), colunas = quadros, células 256x256,
    pés no ponto (128,204), personagem com ~197 px de altura */
-const H3D={parado:8,andar:8,correr:8,golpe:8,dano:6,queda:8,comemora:8,mergulho:8};
+const H3D={parado:16,andar:16,correr:16,golpe:8,dano:6,queda:8,comemora:8,mergulho:8};
 for(const n in H3D)loadSpr('h3d_'+n,'img/h3d/'+n+'.webp');
 const h3dTmp=document.createElement('canvas');h3dTmp.width=h3dTmp.height=256;const h3dTg=h3dTmp.getContext('2d');
 function dirTela8(dx,dy){return((Math.round((90-Math.atan2(dy,dx)*57.2958)/45)%8)+8)%8}
@@ -541,10 +541,10 @@ function drawHero8(px,py,s){
   else if(c&&c.name==='thrust'){a='mergulho';f=lin(c.t,c.c.dur,8)}
   else if(c&&c.name==='cast'){a='comemora';f=lin(c.t,c.c.dur,8)}
   else if(atk){a='golpe';f=lin(c.t,c.c.dur,8)}
-  else if(h.moving){a=h.run?'correr':'andar';f=Math.floor(h.walk*.8/6*8)%8}
+  else if(h.moving){a=h.run?'correr':'andar';f=Math.floor(h.walk*.8/10*16)%16}   // 16 quadros = 1 ciclo de 2 passos
   else if(h.vict>0){a='comemora';f=lin(1.5-h.vict,1.5,8)}
-  else{a='parado';f=Math.floor(T*8)%8}
-  if((a==='andar'||a==='correr')&&f!==h._pf8&&(f===0||f===4)){for(let q=0;q<(h.run?8:4);q++)parts.push(P(px+rand(-8,8)*s,py-rand(0,3),rand(-30,30),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}
+  else{a='parado';f=Math.floor(T*9)%16}
+  if((a==='andar'||a==='correr')&&f!==h._pf8&&(f===0||f===8)){for(let q=0;q<(h.run?8:4);q++)parts.push(P(px+rand(-8,8)*s,py-rand(0,3),rand(-30,30),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}
   h._pf8=f;
   if(c!==h._clip8){if(atk&&!calm)brilhoEspada(px,py,s,h.face,8,'#c9a6ff');h._clip8=c}
   const img=SPR['h3d_'+a]||SPR.h3d_parado;
