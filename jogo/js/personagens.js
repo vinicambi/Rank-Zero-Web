@@ -362,17 +362,23 @@ function drawObjSpr(o,x,y,gx,gy,v,T){
   return true}
 
 /* ---------- herói v2 (folhas completas de 24 quadros cada) ---------- */
-for(const [k,src] of [['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+src+'.png');
+for(const [k,src] of [['h3parado','h3_parado.webp'],['h3andar','h3_andar.webp'],['h3correr','h3_correr.webp'],['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+(src.includes('.')?src:src+'.png'));
 const tmpC=document.createElement('canvas');tmpC.width=300;tmpC.height=250;const tmpG=tmpC.getContext('2d');
 /* deformação do tronco: a arte gerada tem cabeça e tronco parados; aqui o corpo acima do quadril
    desce no apoio do pé, sobe na passada, inclina ao correr e a cabeça balança com atraso */
 const HIP=178,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const WCON=[61.5,61.5,20.5,49,58,47,20.5,47,64,62.5].map(v=>(v-20.5)/43.5);
 const WT=[],WH=[],FT=[];{let acc=0;for(let y=250;y>=0;y--){WT[y]=ss(HIP+10,HIP-32,y);WH[y]=ss(128,98,y);acc+=WT[y];FT[y]=acc}}
 function drawHero2(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
-  const c=h.clip;let img=SPR.h2mov,f=0,ghost=false,sx=h.face;
+  const c=h.clip;let img=SPR.h2mov,f=0,row=0,ghost=false,sx=h.face;
   let bob=0,hb=0,lean=0,sway=0,lift=0,shad=1;
+  /* 8 direções: S, SE, E, NE, N, NW, W, SW (pelo movimento na tela) */
+  h.svx=(h.svx||0)*.7+sdx*.3;h.svy=(h.svy||0)*.7+sdy*.3;if(h.dir===undefined)h.dir=1;
+  if(h.moving&&Math.hypot(h.svx,h.svy)>.3){const a=Math.atan2(h.svy,h.svx)*57.2958;h.dir=((Math.round((90-a)/45)%8)+8)%8}
+  else if(!h.moving){const df=[0,1,1,1,0,-1,-1,-1][h.dir],db=h.dir>=3&&h.dir<=5;if((df&&df!==h.face)||db!==!!h.back)h.dir=h.face>0?(h.back?3:1):(h.back?5:7)}
+  const D8=!!(SPR.h3parado&&SPR.h3andar&&SPR.h3correr),DS=[0,.7,1,.7,0,-.7,-1,-.7][h.dir];
   const prog=(t,d)=>Math.min(5,Math.floor(clamp(t/d,0,.999)*6));
   if(h.dead>0){img=SPR.h2acao;const p=1-h.dead/1.9;f=12+(p<.12?0:Math.min(5,2+Math.floor((p-.12)/.88*4)))}
   else if(c&&c.name==='hurt'){img=SPR.h2acao;f=12+(c.t<.12?0:1);lean=-.08}
@@ -384,6 +390,12 @@ function drawHero2(px,py,s){
     else if(c.name==='spin'){img=SPR.h2atk;f=12+prog(t,c.c.dur);ghost=f>13&&f<17}
     else if(c.name==='thrust'){img=SPR.h2atk;const k2=t<.06?0:t<.17?1:t<hit?2:t<.33?3:t<.46?4:5;f=18+k2;ghost=k2===2||k2===3;lean=k2===1?-.08:k2===2||k2===3?.14:0}
     else if(c.name==='cast'){img=SPR.h2extra;f=t<.12?0:t<.25?1:t<.62?2:t<.72?3:t<.95?4:5;ghost=f===3||f===4}}
+  else if(h.moving&&D8){const ph=h.walk*.8/6,TAU=6.2832;row=h.dir;sx=1;
+    if(h.run){img=SPR.h3correr;const u=(ph*12)%12;f=Math.floor(u);const con=.5+.5*Math.cos(TAU*u/6),lag=Math.cos(TAU*(u-.9)/6);
+      bob=8*con-3;hb=2.5*lag;lean=.2*DS;sway=3*Math.sin(TAU*u/12)*DS;lift=-5*(1-con);shad=.82+.18*con;var stp=Math.floor(u/6)}
+    else{img=SPR.h3andar;const u=(ph*10)%10;f=Math.floor(u);const a0=WCON[f],a1=WCON[(f+1)%10],con=a0+(a1-a0)*(u-f),u2=(u+9.3)%10,b0=WCON[Math.floor(u2)],b1=WCON[(Math.floor(u2)+1)%10],lag=b0+(b1-b0)*(u2-Math.floor(u2));
+      bob=5*con-2;hb=1.6*(lag-.5);lean=.05*DS;sway=2*Math.sin(TAU*u/10)*DS;var stp=Math.floor((u+1)/5)%2}
+    if(stp!==h.lastStep){h.lastStep=stp;const fx2=px-h.face*6*s;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
   else if(h.moving){const ph=h.walk*.8,i=Math.floor(ph)%6,TAU=6.2832;
     let off=.5;
     if(h.run&&!h.back){img=SPR.h2acao;f=i;off=2.5}else{img=SPR.h2mov;f=(h.back?18:12)+i}
@@ -393,22 +405,24 @@ function drawHero2(px,py,s){
     const step=Math.floor((ph-off+1.5)/3);if(step!==h.lastStep){h.lastStep=step;const fx2=px-h.face*6*s;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
   else if(h.pot>0){img=SPR.h2extra;f=12+prog(.9-h.pot,.9)}
   else if(h.vict>0){img=SPR.h2acao;f=18+Math.floor(T*7)%6}
+  else if(D8){img=SPR.h3parado;row=h.dir;sx=1;f=Math.floor(T*7)%8;bob=.8*Math.sin(T*2.6);hb=.4*Math.sin(T*2.6-.8)}
   else{img=SPR.h2mov;f=(h.back?6:0)+Math.floor(T*6)%6;bob=1.3*Math.sin(T*2.6);hb=.6*Math.sin(T*2.6-.8)}
   if(!img)return drawHeroSpr(px,py,s);
   cx.fillStyle='rgba(20,30,60,.32)';cx.beginPath();cx.ellipse(px,py,22*s*shad,7*s*shad,0,0,7);cx.fill();
   if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-40*s,(awaken>0?90:40)*s,GOLD,awaken>0?.5:.18);cx.globalCompositeOperation='source-over'}
   const deform=!calm&&(bob||hb||lean||sway);
   const DX=y=>lean*FT[y]+sway*WT[y],DY=y=>bob*WT[y]+hb*WH[y];
-  const blit=(src,srcX,dx,alpha,mode)=>{cx.save();cx.globalAlpha=alpha;if(mode)cx.globalCompositeOperation=mode;
+  const srcY=row*250;
+  const blit=(src,srcX,dx,alpha,mode,sy0=srcY)=>{cx.save();cx.globalAlpha=alpha;if(mode)cx.globalCompositeOperation=mode;
     cx.translate(px+dx,py+lift*k);cx.scale(sx*k,k);cx.translate(-150,-232);
-    if(!deform){cx.drawImage(src,srcX,0,300,250,0,0,300,250);cx.restore();return}
-    const yb=HIP+10;cx.drawImage(src,srcX,yb,300,250-yb,0,yb,300,250-yb);
+    if(!deform){cx.drawImage(src,srcX,sy0,300,250,0,0,300,250);cx.restore();return}
+    const yb=HIP+10;cx.drawImage(src,srcX,sy0+yb,300,250-yb,0,yb,300,250-yb);
     for(let y0=yb-6;y0>-6;y0-=6){const a=Math.max(0,y0),b=y0+6,hS=b-a;if(hS<=0)continue;
       const xt=DX(a),xb=DX(b),yt=DY(a),ybb=DY(b),cc=(xb-xt)/hS,d=1+(ybb-yt)/hS;
-      cx.save();cx.transform(1,0,cc,d,xt-cc*a,yt-(d-1)*a);cx.drawImage(src,srcX,a,300,hS+2,0,a,300,hS+2);cx.restore()}
+      cx.save();cx.transform(1,0,cc,d,xt-cc*a,yt-(d-1)*a);cx.drawImage(src,srcX,sy0+a,300,hS+2,0,a,300,hS+2);cx.restore()}
     cx.restore()};
   if(ghost&&!calm){blit(img,f*300,-16*s*h.face,.2,'lighter');blit(img,f*300,-8*s*h.face,.28,'lighter')}
   const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
   blit(img,f*300,0,1,null);
-  if(blink||h.hurt>.2){tmpG.clearRect(0,0,300,250);tmpG.globalCompositeOperation='source-over';tmpG.drawImage(img,f*300,0,300,250,0,0,300,250);tmpG.globalCompositeOperation='source-in';tmpG.fillStyle='#fff';tmpG.fillRect(0,0,300,250);
-    blit(tmpC,0,0,blink?.85:.45,null)}}
+  if(blink||h.hurt>.2){tmpG.clearRect(0,0,300,250);tmpG.globalCompositeOperation='source-over';tmpG.drawImage(img,f*300,srcY,300,250,0,0,300,250);tmpG.globalCompositeOperation='source-in';tmpG.fillStyle='#fff';tmpG.fillRect(0,0,300,250);
+    blit(tmpC,0,0,blink?.85:.45,null,0)}}
