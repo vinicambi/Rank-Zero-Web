@@ -67,12 +67,13 @@ function render(){
   drawWarns(T);drawPickups(T);
   for(const d of dr){
     if(d.o){const x=isoX(d.x+.5,d.y+.5),y=isoY(d.x+.5,d.y+.5),o=d.o;
+      if(drawObjSpr(o,x,y,d.x,d.y,d.v,T))continue;
       if(o===1)drawTree(x,y,d.v,T);else if(o===2)drawDead(x,y,T);else if(o===3)drawRock(x,y);else if(o===4)drawBush(x,y);
       else if(o===5)drawHouse(d.x,d.y,d.v%3);else if(o===7)drawFountain(x,y,T);else if(o===8)drawRift(x,y,T);else if(o===9)drawCrystal(x,y,T);else if(o===10)drawLamp(x,y,T);
       else if(o===11){const near=d.x+d.y>hd&&d.x+d.y<hd+5&&Math.abs(isoX(d.x+.5,d.y+.5)-hsx)<TW*1.6;drawWall(d.x,d.y,near?.32:1)}
       else if(o===12)drawRift(x,y,T,GOLD,'#ffffff','#fff3c4');else if(o===13)drawAnvil(x,y);else if(o===14)drawBrazier(x,y,T);else if(o===15)drawAuroraStone(x,y,T,G.cristal)}
     else if(d.m)drawMob(d.m,isoX(d.m.x,d.m.y),isoY(d.m.x,d.m.y),s*(d.m.d.escala||1));
-    else if(d.npc){const n=d.npc,x=isoX(n.x,n.y),y=isoY(n.x,n.y),f=hero.x-hero.y>n.x-n.y?1:-1;if(n.id==='orin')drawElder(x,y,T);else drawPerson(x,y,T,LOOKS[n.id]||LOOKS.aldeao,f)}
+    else if(d.npc){const n=d.npc,x=isoX(n.x,n.y),y=isoY(n.x,n.y),f=hero.x-hero.y>n.x-n.y?1:-1;if(drawNpcSpr(n,x,y,T,f))continue;if(n.id==='orin')drawElder(x,y,T);else drawPerson(x,y,T,LOOKS[n.id]||LOOKS.aldeao,f)}
     else if(modo!=='titulo')drawHeroAny(isoX(h.x,h.y),isoY(h.x,h.y),s)}
   if(awaken>0){const k=awaken>1.6?(1.9-awaken)/.3:Math.min(1,awaken/.5);
     cx.fillStyle=`rgba(20,8,50,${.55*k})`;cx.fillRect(camX-W,camY-H,W*2,H*2);

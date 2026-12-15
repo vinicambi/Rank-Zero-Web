@@ -65,3 +65,4 @@ SFX.warn=function(){tone('square',440,440,.08,.05);tone('square',440,440,.08,.05
 SFX.quest=function(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.25,.08,i*.09))};
 SFX.ui=function(){tone('triangle',900,1200,.05,.05)};
 SFX.blip=function(f){const v=f*(0.94+Math.random()*.12);tone(f<250?'sawtooth':'square',v,v*.92,.045,f<250?.035:.022)};
+SFX.step=function(){noise(.05,.05,900,500,1.5)};
