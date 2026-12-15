@@ -290,7 +290,8 @@ function drawHeroSpr(px,py,s){
       const lunge=c.name==='thrust'?14:9;if(f===0)ox=-3*s*h.face;else if(f<3){ox=lunge*s*h.face;ghost=true}else ox=lunge*.5*s*h.face;
       if(f===0)rot=-.05*h.face;else if(f===2)rot=.06*h.face}}
   else if(SPR.mov){img=SPR.mov;white=SPR.movW;
-    if(h.moving){const ph=h.walk*.8;f=Math.floor(ph)%6+(h.run?12:0);oy=-Math.abs(Math.sin(ph*Math.PI/3))*(h.run?3.5:2)*s;rot=(h.run?.07:.03)*h.face;
+    if(!h.moving){f=h.back?1:2}
+    if(h.moving){const ph=h.walk*.8;f=Math.floor(ph)%6+(h.run?12:0);oy=-Math.abs(Math.sin(ph*Math.PI/3))*(h.run?1.6:.9)*s;rot=h.run?.045*h.face:0;
       const step=Math.floor(ph/3);if(step!==h.lastStep){h.lastStep=step;const fx2=px-h.face*6*s;for(let i=0;i<(h.run?8:4);i++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
     if(h.back)f+=6}
   else{
@@ -300,8 +301,8 @@ function drawHeroSpr(px,py,s){
   if(c&&c.name==='hurt'){rot=-.12*h.face;ox=-5*s*h.face}
   const sh=1/(1-Math.min(0,lift)/(90*s));cx.fillStyle='rgba(20,30,60,.32)';cx.beginPath();cx.ellipse(px+ox*.5,py,22*s/sh,7*s/sh,0,0,7);cx.fill();
   if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-40*s+lift,(awaken>0?90:40)*s,GOLD,awaken>0?.5:.18);cx.globalCompositeOperation='source-over'}
-  const br=(!h.moving&&!c)?1+Math.sin(T*3)*.015:1,stretch=(c&&c.name!=='hurt'&&f===1)?1.04:1;
-  const draw=(src,dx,alpha,mode)=>{cx.save();cx.globalAlpha=alpha;if(mode)cx.globalCompositeOperation=mode;cx.translate(px+ox+dx,py+lift+oy);cx.rotate(rot);cx.scale(sx*k*stretch,k*br/stretch);
+  const idle=!h.moving&&!c,br=idle?1+Math.sin(T*2.6)*.024:1,stretch=(c&&c.name!=='hurt'&&f===1&&img===SPR.ataque)?1.04:1;if(idle){rot=Math.sin(T*1.3)*.012;ox+=Math.sin(T*1.3)*.6*s}
+  const draw=(src,dx,alpha,mode)=>{cx.save();cx.globalAlpha=alpha;if(mode)cx.globalCompositeOperation=mode;cx.translate(px+ox+dx,py+lift+oy);cx.rotate(rot);cx.scale(sx*k*stretch*(2-br),k*br/stretch);
     cx.drawImage(src,f*cw,0,cw,src.height,-cw/2,-ay,cw,src.height);cx.restore()};
   if(ghost&&!calm){draw(img,-16*s*h.face,.22,'lighter');draw(img,-8*s*h.face,.3,'lighter')}
   const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;draw(blink&&white?white:img,0,1,null);
