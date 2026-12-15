@@ -4,7 +4,7 @@ const dk=document.createElement('canvas'),dkc=dk.getContext('2d');
 let cenaBg=null;
 function drawFx(){
   const s=SC();
-  for(const p of parts)if(p.solid){const k=p.life/p.max;cx.fillStyle=p.col;cx.strokeStyle=OUT;cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y,p.size*Math.min(1,k*1.5),0,7);cx.fill();cx.stroke()}
+  for(const p of parts)if(p.solid){const k=p.life/p.max;cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.size*Math.min(1,k*1.5),0,7);if(p.col==='#e9dcc0'){cx.globalAlpha=Math.min(1,k*1.4)*.75;cx.fill();cx.globalAlpha=1}else{cx.strokeStyle=OUT;cx.lineWidth=1.5;cx.fill();cx.stroke()}}
   cx.globalCompositeOperation='lighter';cx.lineCap='round';
   for(const f of fx){
     if(f.t<0)continue;const p=clamp(f.t/f.d,0,1);

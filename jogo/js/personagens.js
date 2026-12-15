@@ -276,7 +276,7 @@ function whiteOf(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
   try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const r=a[k],gg=a[k+1],b=a[k+2];a[k]=r*.35+b*.1;a[k+1]=gg*.45+b*.25;a[k+2]=Math.min(255,b*.95+r*.35)}g.putImageData(d,0,0)}catch(e){}return c}
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
-loadSpr('andar','img/heroi_andar.png');loadSpr('ataque','img/heroi_ataque.png');loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
+loadSpr('andar','img/heroi_andar.png');loadSpr('mov','img/heroi_mov.png');loadSpr('ataque','img/heroi_ataque.png');loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
 function drawHeroAny(px,py,s){if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
@@ -289,6 +289,10 @@ function drawHeroSpr(px,py,s){
     else{f=t<hit*.7?0:t<hit+.04?1:t<hit+.15?2:3;
       const lunge=c.name==='thrust'?14:9;if(f===0)ox=-3*s*h.face;else if(f<3){ox=lunge*s*h.face;ghost=true}else ox=lunge*.5*s*h.face;
       if(f===0)rot=-.05*h.face;else if(f===2)rot=.06*h.face}}
+  else if(SPR.mov){img=SPR.mov;white=SPR.movW;
+    if(h.moving){const ph=h.walk*.8;f=Math.floor(ph)%6+(h.run?12:0);oy=-Math.abs(Math.sin(ph*Math.PI/3))*(h.run?3.5:2)*s;rot=(h.run?.07:.03)*h.face;
+      const step=Math.floor(ph/3);if(step!==h.lastStep){h.lastStep=step;const fx2=px-h.face*6*s;for(let i=0;i<(h.run?8:4);i++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
+    if(h.back)f+=6}
   else{
     if(h.moving){const ph=h.walk*.72;f=Math.floor(ph)%4;oy=-Math.abs(Math.sin(ph*Math.PI))*3.2*s;rot=.05*h.face;
       const step=Math.floor(ph*.5);if(step!==h.lastStep){h.lastStep=step;const fx2=px-h.face*6*s;for(let i=0;i<5;i++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*20,rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
@@ -320,7 +324,7 @@ for(const [k,src] of [['orin','npc_orin'],['mara','npc_mara'],['lia','npc_lia'],
   ['o_casa0','obj_casa_vermelha'],['o_casa1','obj_casa_azul'],['o_casa2','obj_forja'],['o_arvore','obj_arvore'],['o_morta','obj_arvore_morta'],
   ['o_fonte','obj_fonte'],['o_poste','obj_poste'],['o_cristal','obj_cristal_aurora'],['o_fenda','obj_fenda']])loadSpr(k,'img/'+src+'.png');
 (function(){for(const [k,src] of [['brute','brutamontes'],['guard','guardiao']]){const i=new Image();i.onload=()=>{SPR[k]=i;SPR[k+'W']=whiteOf(i);if(k==='brute')SPR.bruteS=sombrio(i)};i.src='img/'+src+'.png'}
-  const a=new Image();a.onload=()=>{SPR.andarW=whiteOf(a)};a.src='img/heroi_andar.png';const b=new Image();b.onload=()=>{SPR.ataqueW=whiteOf(b)};b.src='img/heroi_ataque.png'})();
+  const a=new Image();a.onload=()=>{SPR.andarW=whiteOf(a)};a.src='img/heroi_andar.png';const mvi=new Image();mvi.onload=()=>{SPR.movW=whiteOf(mvi)};mvi.src='img/heroi_mov.png';const b=new Image();b.onload=()=>{SPR.ataqueW=whiteOf(b)};b.src='img/heroi_ataque.png'})();
 const RET={orin:0,mara:1,lia:2,bento:3,aurel:4,morvath:5,guardiao:6};
 function drawNpcSpr(n,x,y,T,face){const img=SPR[n.id];if(!img)return false;
   const small=n.id==='lia',k=(small?70:92)*Z/170*.95,f=Math.floor(T*3.2+n.x)%4;

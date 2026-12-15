@@ -195,12 +195,12 @@ function carregar(d){
 function update(dt){
   const h=hero,T=now();h.hurt=Math.max(0,h.hurt-dt);h.inv=Math.max(0,h.inv-dt);
   if(h.target&&h.target.dead)h.target=null;
-  h.moving=false;
+  h.moving=false;h.run=false;
   if(h.clip){const c=h.clip;c.t+=dt;if(!c.fired&&c.c.hitAt!==undefined&&c.t>=c.c.hitAt){c.fired=true;c.onHit&&c.onHit()}if(c.t>=c.c.dur)h.clip=null}
   const busy=h.clip&&h.clip.name!=='hurt',sp0=ST.spd();
   const mv=moveInput();
   if(mv&&!busy){h.path=[];h.target=null;h.goal=null;
-    const gx=mv.x+2*mv.y,gy=2*mv.y-mv.x,l=Math.hypot(gx,gy)||1,sp=sp0*mv.m*dt;moveSlide(h,gx/l*sp,gy/l*sp);h.moving=true;if(Math.abs(mv.x)>.1)h.face=mv.x>0?1:-1}
+    const gx=mv.x+2*mv.y,gy=2*mv.y-mv.x,l=Math.hypot(gx,gy)||1,sp=sp0*mv.m*(mv.m>.85?1.45:1)*dt;h.run=mv.m>.85;moveSlide(h,gx/l*sp,gy/l*sp);h.moving=true;if(Math.abs(mv.x)>.1)h.face=mv.x>0?1:-1}
   else if(!busy){
     if(h.target){const t=h.target,d=dist(h,t),reach=1.05+t.rad;
       if(d<=reach){h.path=[];const f=scrFace(t.x-h.x,t.y-h.y);if(f)h.face=f;
@@ -209,12 +209,12 @@ function update(dt){
       else{h.repath-=dt;if(h.repath<=0||!h.path.length){h.repath=.3;h.path=pathTo(h.x,h.y,t.x,t.y,1);if(h.path.length)h.path[h.path.length-1]={x:t.x,y:t.y}}}}
     else if(h.goal){if(dist(h,h.goal)<1.5){const g=h.goal;h.goal=null;h.path=[];interagir(g)}
       else if(!h.path.length)h.path=pathTo(h.x,h.y,h.goal.x,h.goal.y,1)}
-    if(h.path.length){const n=h.path[0],dx=n.x-h.x,dy=n.y-h.y,d=Math.hypot(dx,dy),sp=sp0*dt;
+    if(h.path.length){const n=h.path[0],dx=n.x-h.x,dy=n.y-h.y,d=Math.hypot(dx,dy),run=h.path.length>4||(h.target&&dist(h,h.target)>3.5),sp=sp0*(run?1.45:1)*dt;h.run=run;
       if(d<=sp){if(!solid(n.x,n.y)){h.x=n.x;h.y=n.y}h.path.shift()}else{moveSlide(h,dx/d*sp,dy/d*sp);h.moving=true;const f=scrFace(dx,dy);if(f)h.face=f}
       if(h.target&&dist(h,h.target)<=1.05+h.target.rad)h.path=[]}
   }
   if(h.kx||h.ky){moveSlide(h,h.kx*dt,h.ky*dt);h.kx*=Math.pow(.01,dt);h.ky*=Math.pow(.01,dt)}
-  h.atk-=dt;if(h.moving)h.walk+=dt*11*(sp0/3.2);
+  h.atk-=dt;if(h.moving)h.walk+=dt*11*(sp0/3.2)*(h.run?1.25:1);
   h.hp=Math.min(ST.maxHp(),h.hp+(1.5+G.attr.vit*.15)*dt);
   const tgt=h.clip?sampleClip(h.clip.c,h.clip.t):locoPose(h,T),rate=h.clip?1:Math.min(1,dt*14);
   for(const k in BASE)h.pose[k]+=(tgt[k]-h.pose[k])*rate;
