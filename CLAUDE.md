@@ -3,7 +3,8 @@
 O usuário decidiu chamar este jogo novo de **Rank Zero**, mas **só o nome** vem do projeto antigo. A história, o código, a arte e os documentos são novos: não use nada do Rank Zero antigo (outros branches deste repositório) e não misture os dois.
 
 Estado atual (Capítulo 1 jogável), em `jogo/` — abra `jogo/index.html` no navegador:
-- RPG de ação isométrico, navegador e celular, tudo desenhado e tocado por código (sem imagens nem áudio externos).
+- RPG de ação isométrico, navegador e celular. Sons por código. Arte: imagens geradas pelo usuário (fora do PixelLab) e processadas por scripts em `arte/` para `jogo/img/`.
+- Direção de arte nova: ilustração vetorial 2D, proporções alongadas (prompts em `arte/PROMPTS_ESTILO_VETOR.md`). O herói já está nela (`img/ren_frente.webp` e `img/ren_costas.webp`, 11 animações em 2 diagonais, espelhadas; gerado por `arte/processar_ren_vetor.py`). Moradores, monstros e cenário ainda são do estilo antigo.
 - História: Aurel (Deus da Aurora) x Morvath (Senhor do Abismo). Os Despertos recebem Rank de E a S; o herói (nome escolhido pelo jogador, padrão Ren) fica "Rank Zero", o único poder que cresce sem limite (Coração da Aurora).
 - `js/` são scripts comuns carregados em ordem e com escopo global compartilhado: `base` (tela, sons), `personagens` (esqueleto do herói, monstros, moradores, retratos), `mundo` (chão, objetos, mapas Vale e Fenda), `dados` (falas, cenas, monstros, missões), `jogo` (estado, combate, chefe, salvar), `desenho` (render, luz), `interface` (HUD, cenas, menu, controles), `main` (laço).
 - Salvamento: localStorage + nuvem do Claude (`db` em `data/users/<id>/save`) quando publicado; vale o mais recente.
