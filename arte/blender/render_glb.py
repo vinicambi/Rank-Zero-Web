@@ -21,8 +21,11 @@ sc.view_settings.view_transform = 'Standard'
 
 bpy.ops.import_scene.gltf(filepath=GLB)
 objs = [o for o in sc.objects]
-meshes = [o for o in objs if o.type == 'MESH']
 arm = next((o for o in objs if o.type == 'ARMATURE'), None)
+for o in [o for o in objs if o.type == 'MESH' and arm and o.parent is not arm and not any(m.type == 'ARMATURE' for m in o.modifiers)]:
+    bpy.data.objects.remove(o)   # esferas de exibição de ossos que vêm no arquivo
+objs = [o for o in sc.objects]
+meshes = [o for o in objs if o.type == 'MESH']
 tops = [o for o in objs if o.parent is None]
 
 # raiz para girar e normalizar tamanho (altura 2, pés no chão)
@@ -52,8 +55,8 @@ def toon(m):
     dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = LUZ
     mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
-    e = ramp.color_ramp.elements; e[0].position = 0; e[0].color = (.58, .56, .68, 1); e[1].position = .6; e[1].color = (1, 1, 1, 1)
-    hi_ = e.new(.92); hi_.color = (1.18, 1.16, 1.1, 1)
+    e = ramp.color_ramp.elements; e[0].position = 0; e[0].color = (.78, .76, .9, 1); e[1].position = .55; e[1].color = (1.12, 1.1, 1.1, 1)
+    hi_ = e.new(.9); hi_.color = (1.35, 1.32, 1.25, 1)
     mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
     if cor_src: nt.links.new(cor_src, mul.inputs['A'])
     else: mul.inputs['A'].default_value = base.default_value
@@ -75,6 +78,28 @@ for m in meshes:
     sol.material_offset = len(m.data.materials) - 1; sol.use_rim = False
     for p in m.data.polygons: p.use_smooth = True
 
+# adaga (feita aqui) presa no osso da mão direita, só nas animações de ataque
+if os.environ.get('ADAGA') and arm and 'R_Hand' in arm.data.bones:
+    def cor(nome, rgb):
+        m = bpy.data.materials.new(nome); m.use_nodes = True
+        p = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = rgb; toon(m); return m
+    M_lam = cor('lamina', (.75, .8, .95, 1)); M_fer = cor('ferro', (.08, .07, .12, 1)); M_ros = cor('roxo', (.35, .12, .65, 1)); M_cab = cor('cabo', (.12, .08, .08, 1))
+    adaga = bpy.data.objects.new('adaga', None); sc.collection.objects.link(adaga)
+    adaga.parent = arm; adaga.parent_type = 'BONE'; adaga.parent_bone = 'R_Hand'
+    def parte(op, mat_, loc, esc=(1, 1, 1), **kw):
+        op(location=(0, 0, 0), **kw); o = bpy.context.object; o.scale = esc
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True); o.location = loc
+        o.data.materials.append(mat_); o.parent = adaga
+        o.data.materials.append(contorno_m); so = o.modifiers.new('contorno', 'SOLIDIFY'); so.thickness = .004; so.offset = 1; so.use_flip_normals = True; so.material_offset = 1; so.use_rim = False
+        return o
+    E = float(os.environ.get('ADAGA_ESC', '1.0'))
+    parte(bpy.ops.mesh.primitive_cylinder_add, M_cab, (0, 0, 0), (E, E, E), radius=.011, depth=.055, vertices=10)
+    parte(bpy.ops.mesh.primitive_uv_sphere_add, M_ros, (0, 0, -.032 * E), (E, E, E), radius=.013, segments=10, ring_count=6)
+    parte(bpy.ops.mesh.primitive_cube_add, M_fer, (0, 0, .032 * E), (.026 * E, .009 * E, .008 * E))
+    parte(bpy.ops.mesh.primitive_cone_add, M_lam, (0, 0, .105 * E), (.42 * E, 1 * E, 1 * E), radius1=.02, radius2=0, depth=.14, vertices=4)
+    r = [math.radians(float(v)) for v in os.environ.get('ADAGA_ROT', '0,0,0').split(',')]
+    adaga.rotation_euler = r; adaga.location = [float(v) for v in os.environ.get('ADAGA_LOC', '0,0,0').split(',')]
+
 # câmera isométrica
 ELEV = math.radians(30)
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
@@ -92,5 +117,9 @@ for d in range(8):
     raiz.rotation_euler = (0, 0, ROT0 + dir_tela(d))
     for q in range(NQ):
         sc.frame_set(int(round(f0 + (f1 - f0) * q / max(1, NQ))) if act else 1)
+        if arm and 'Hip' in arm.pose.bones:   # quadril sempre no centro (anima no lugar)
+            raiz.location.x = raiz.location.y = 0; bpy.context.view_layer.update()
+            hp = arm.matrix_world @ arm.pose.bones['Hip'].head
+            raiz.location.x -= hp.x; raiz.location.y -= hp.y
         sc.render.filepath = f'{OUT}/{PRE}_{d}_{q:02d}.png'; bpy.ops.render.render(write_still=True)
 print('ok')
