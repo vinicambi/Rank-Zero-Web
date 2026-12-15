@@ -276,9 +276,9 @@ function whiteOf(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
   try{const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let k=0;k<a.length;k+=4){const r=a[k],gg=a[k+1],b=a[k+2];a[k]=r*.35+b*.1;a[k+1]=gg*.45+b*.25;a[k+2]=Math.min(255,b*.95+r*.35)}g.putImageData(d,0,0)}catch(e){}return c}
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
-loadSpr('andar','img/heroi_andar.png');loadSpr('mov','img/heroi_mov.png');loadSpr('ataque','img/heroi_ataque.png');loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
+/* folhas antigas do herói (heroi_andar/mov/ataque, h2, h3, h4) não são mais carregadas: o Ren vetor substitui todas */loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
-function drawHeroAny(px,py,s){if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
+function drawHeroAny(px,py,s){if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
@@ -362,7 +362,7 @@ function drawObjSpr(o,x,y,gx,gy,v,T){
   return true}
 
 /* ---------- herói v2 (folhas completas de 24 quadros cada) ---------- */
-for(const [k,src] of [['h3parado','h3_parado.webp'],['h3andar','h3_andar.webp'],['h3correr','h3_correr.webp'],['h4lado','h4_andar_lado.webp'],['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+(src.includes('.')?src:src+'.png'));
+// for(const [k,src] of [['h3parado','h3_parado.webp'],['h3andar','h3_andar.webp'],['h3correr','h3_correr.webp'],['h4lado','h4_andar_lado.webp'],['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+(src.includes('.')?src:src+'.png'));
 const tmpC=document.createElement('canvas');tmpC.width=300;tmpC.height=250;const tmpG=tmpC.getContext('2d');
 /* deformação do tronco: a arte gerada tem cabeça e tronco parados; aqui o corpo acima do quadril
    desce no apoio do pé, sobe na passada, inclina ao correr e a cabeça balança com atraso */
@@ -429,3 +429,39 @@ function drawHero2(px,py,s){
   blit(img,f*300,0,1,null);
   if(blink||h.hurt>.2){tmpG.clearRect(0,0,300,250);tmpG.globalCompositeOperation='source-over';tmpG.drawImage(img,f*300,srcY,300,250,0,0,300,250);tmpG.globalCompositeOperation='source-in';tmpG.fillStyle='#fff';tmpG.fillRect(0,0,300,250);
     blit(tmpC,0,0,blink?.85:.45,null,0)}}
+
+/* ---------- Ren no estilo vetor (lote8): 2 diagonais (frente/costas), espelhadas para a esquerda ----------
+   linhas: 0 parado, 1 andar, 2 correr, 3 golpe1, 4 golpe2, 5 giro, 6 estocada, 7 dano/derrota, 8 poção, 9 vitória, 10 poder (só frente)
+   células 320x300, pés na linha 270, corpo em pé com 200 de altura */
+loadSpr('renF','img/ren_frente.webp');loadSpr('renC','img/ren_costas.webp');
+const tmp5=document.createElement('canvas');tmp5.width=320;tmp5.height=300;const tmp5g=tmp5.getContext('2d');
+function brilhoEspada(px,py,s,face,n,cor){for(let q=0;q<n;q++)parts.push(P(px+face*rand(8,26)*s,py-rand(50,80)*s,rand(-60,60),rand(-90,-20),rand(.3,.6),rand(2,4.5)*s,cor||(Math.random()<.5?GOLD:'#bfefff'),-30))}
+function drawHero5(px,py,s){
+  const h=hero,T=now(),k=112*s/200,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
+  if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
+  const c=h.clip,atk=c&&c.name!=='hurt';let row=0,f=0,usaF=false;
+  const lin=(t,d,n=8)=>Math.min(n-1,Math.floor(clamp(t/d,0,.999)*n));
+  // espada de luz: surge num brilho no começo do golpe e se desfaz em faíscas no fim
+  if(c!==h._clip5){if(atk&&!calm)brilhoEspada(px,py,s,h.face,10);else if(!c&&h._atk5&&!calm)brilhoEspada(px,py,s,h.face,7,'#bfefff');h._clip5=c;h._atk5=atk}
+  if(h.dead>0){row=7;const p=1-h.dead/1.9;f=p<.08?1:Math.min(7,2+Math.floor(p/.7*6))}
+  else if(c&&c.name==='hurt'){row=7;f=c.t<.12?0:1}
+  else if(c){const t=c.t,hit=c.c.hitAt??.15,d=c.c.dur;
+    if(c.name==='slash'){row=3;f=t<hit*.4?0:t<hit*.8?1:t<hit?2:t<hit+.05?3:t<hit+.1?4:5+lin(t-hit-.1,d-hit-.1,3)}
+    else if(c.name==='slash2'){row=4;f=t<hit*.33?0:t<hit*.66?1:t<hit-.01?2:t<hit+.04?3:t<hit+.1?4:5+lin(t-hit-.1,d-hit-.1,3)}
+    else if(c.name==='spin'){row=5;f=lin(t,d)}
+    else if(c.name==='thrust'){row=6;f=t<.07?0:t<.14?1:t<hit?2:t<hit+.06?3:t<hit+.12?4:5+lin(t-hit-.12,d-hit-.12,3)}
+    else if(c.name==='cast'){row=10;usaF=true;f=t<.25?0:t<.45?1:t<.58?2:t<hit?3:t<hit+.08?4:t<hit+.18?5:t<.95?6:7}}
+  else if(h.moving){const u=(h.walk*.8/6*8)%8;f=Math.floor(u);row=h.run?2:1;
+    const stp=Math.floor(u/4);if(stp!==h.lastStep){h.lastStep=stp;const fx2=px-h.face*6*s;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
+  else if(h.pot>0){row=8;f=lin(.9-h.pot,.9)}
+  else if(h.vict>0){row=9;f=Math.min(7,Math.floor((1.5-h.vict)/1.2*8))}
+  else{row=0;f=Math.floor(T*7)%8}
+  const img=(h.back&&!usaF)?SPR.renC:SPR.renF;
+  cx.fillStyle='rgba(20,30,60,.3)';cx.beginPath();cx.ellipse(px,py,24*s,8*s,0,0,7);cx.fill();
+  if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-50*s,(awaken>0?95:42)*s,GOLD,awaken>0?.5:.16);cx.globalCompositeOperation='source-over'}
+  const sx=f*320,sy=row*300;
+  cx.save();cx.translate(px,py);cx.scale(h.face*k,k);cx.drawImage(img,sx,sy,320,300,-160,-270,320,300);
+  const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
+  if(blink||h.hurt>.2){tmp5g.clearRect(0,0,320,300);tmp5g.globalCompositeOperation='source-over';tmp5g.drawImage(img,sx,sy,320,300,0,0,320,300);tmp5g.globalCompositeOperation='source-in';tmp5g.fillStyle='#fff';tmp5g.fillRect(0,0,320,300);
+    cx.globalAlpha=blink?.8:.4;cx.drawImage(tmp5,-160,-270)}
+  cx.restore()}
