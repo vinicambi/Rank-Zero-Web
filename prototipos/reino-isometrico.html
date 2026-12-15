@@ -1,5 +1,5 @@
 <title>Reino Isométrico</title>
-<meta name="claude:search" content="Playable isometric action RPG demo in the browser with colorful vector characters and skeletal animation. Mobile-style HUD with a big attack button, skill buttons with cooldown rings, a portrait with XP ring and a minimap. Explore a diamond-tiled world with a town, flower meadows, a lake and a corrupted purple land with a monster portal; tap to walk, tap monsters to auto-attack, cast three spells and take a quest from an elder. Has a diamond minimap, level ups and synthesized sound.">
+<meta name="claude:search" content="Playable isometric action RPG demo in the browser with colorful vector characters and skeletal animation. Mobile-style HUD with a virtual joystick, a big attack button, skill buttons with cooldown rings, a portrait with XP ring and a minimap. Explore a diamond-tiled world with a town, flower meadows, a lake and a corrupted purple land with a monster portal; tap to walk, tap monsters to auto-attack, cast three spells and take a quest from an elder. Has a diamond minimap, level ups and synthesized sound.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -56,18 +56,23 @@ canvas#cv{display:block;width:100%;height:clamp(420px,calc(100svh - 130px),760px
 .dlg button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 14px Inter,sans-serif;cursor:pointer}
 #da{background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838}#dc{background:rgba(255,255,255,.12);color:#fff}
 .dlg[hidden]{display:none}
+.joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0 40%,rgba(20,18,50,.55) 41%);border:2px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.joy::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
+.joy.on{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(127,233,255,.18),0 8px 24px rgba(0,0,0,.35)}
+.knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ffffff,#a9b6ff 70%,#7f8fe8);border:2px solid rgba(255,255,255,.7);box-shadow:0 6px 14px rgba(0,0,0,.45);pointer-events:none}
+.joy small{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font:700 10px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
 .hint{color:var(--mut);text-align:center;font-size:14px;margin:12px 0 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:30px}
 .cols h2{font:700 20px/1.2 Cinzel,Georgia,serif;margin:0 0 6px}
 .cols p{margin:0;color:var(--mut)}
 .c1 h2{color:#8fe08a}.c2 h2{color:var(--gold)}.c3 h2{color:#d68bff}
 .foot{margin-top:28px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
-@media(max-width:520px){.br{transform:scale(.88);transform-origin:100% 100%}.tl{width:min(250px,64%)}.ring{width:48px;height:48px}}
+@media(max-width:520px){.br{transform:scale(.88);transform-origin:100% 100%}.joy{width:118px;height:118px}.tl{width:min(250px,64%)}.ring{width:48px;height:48px}}
 </style>
 
 <div class="wrap">
   <h1>Reino Isométrico</h1>
-  <p class="lead">Toque no chão para andar e num monstro para atacar. O botão dourado ataca o inimigo mais perto. As magias ficam em volta dele. No PC: teclas 1, 2 e 3.</p>
+  <p class="lead">Ande com o controle do canto esquerdo ou tocando no chão. O botão dourado ataca o inimigo mais perto, e as magias ficam em volta dele. No PC: setas ou WASD para andar, 1, 2 e 3 para as magias.</p>
 
   <div class="stage">
     <canvas id="cv" aria-label="Mundo do jogo em visão isométrica"></canvas>
@@ -94,6 +99,8 @@ canvas#cv{display:block;width:100%;height:clamp(420px,calc(100svh - 130px),760px
         <svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m17 9 5 6m0-6-5 6"/></svg>
       </button>
     </div>
+
+    <div class="joy" id="joy" aria-label="Controle para andar"><div class="knob" id="knob"></div><small>Andar</small></div>
 
     <div class="br">
       <button class="btn" id="sk2" data-i="2" type="button" aria-label="Despertar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span class="cd"></span><small>Despertar</small></button>
@@ -625,7 +632,10 @@ function update(dt){
   h.moving=false;
   if(h.clip){const c=h.clip;c.t+=dt;if(!c.fired&&c.c.hitAt!==undefined&&c.t>=c.c.hitAt){c.fired=true;c.onHit&&c.onHit()}if(c.t>=c.c.dur)h.clip=null}
   const busy=h.clip&&h.clip.name!=='hurt';
-  if(!busy&&!dialogOpen){
+  const mv=moveInput();
+  if(mv&&!busy&&!dialogOpen){h.path=[];h.target=null;h.npcGoal=false;
+    const gx=mv.x+2*mv.y,gy=2*mv.y-mv.x,l=Math.hypot(gx,gy)||1,sp=3.4*mv.m*dt;moveSlide(h,gx/l*sp,gy/l*sp);h.moving=true;if(Math.abs(mv.x)>.1)h.face=mv.x>0?1:-1}
+  else if(!busy&&!dialogOpen){
     if(h.target){const t=h.target,d=dist(h,t);
       if(d<=1.05+t.rad){h.path=[];const f=scrFace(t.x-h.x,t.y-h.y);if(f)h.face=f;
         if(h.atk<=0&&!h.clip){h.atk=.55;const tg=t,dir=h.combo++%2?-1:1;play('swing');
@@ -792,7 +802,20 @@ cv.addEventListener('pointerdown',e=>{
   h.target=null;h.npcGoal=false;h.path=pathTo(h.x,h.y,gx,gy,0);fx.push({k:'click',x:Math.floor(gx)+.5,y:Math.floor(gy)+.5,t:0,d:.35})});
 skEls.forEach((el,i)=>el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(dialogOpen)closeDlg();skill(i)}));
 skEls.forEach((el,i)=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();skill(i)}}));
-addEventListener('keydown',e=>{const k={'1':0,'2':1,'3':2,q:0,w:1,e:2}[e.key.toLowerCase()];if(k!==undefined&&!e.repeat)skill(k)});
+const keys={},MOVEK=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'];
+addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(MOVEK.includes(key)){if(key.startsWith('arrow'))e.preventDefault();keys[key]=true;audio();return}
+  const k={'1':0,'2':1,'3':2}[key];if(k!==undefined&&!e.repeat)skill(k)});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+const joyEl=$('#joy'),knob=$('#knob');let joy=null,joyId=null;
+function joyMove(e){const r=joyEl.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const l=Math.hypot(dx,dy);if(l>R*.62){dx*=R*.62/l;dy*=R*.62/l}
+  knob.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;joy={x:dx/(R*.62),y:dy/(R*.62)}}
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(dialogOpen)closeDlg();joyId=e.pointerId;try{joyEl.setPointerCapture(e.pointerId)}catch(_){}joyEl.classList.add('on');joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy=null;knob.style.transform='';joyEl.classList.remove('on')};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);joyEl.addEventListener('lostpointercapture',joyEnd);
+function moveInput(){let x=0,y=0;if(joy){x=joy.x;y=joy.y}else{x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);y=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)}
+  const m=Math.hypot(x,y);if(m<.2)return null;const mm=Math.min(1,m);return {x:x/m,y:y/m,m:mm}}
 $('#mute').addEventListener('click',()=>{audio();muted=!muted;const b=$('#mute');b.classList.toggle('off',muted);b.setAttribute('aria-label',muted?'Som desligado':'Som ligado')});
 $('#atk').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(dialogOpen)closeDlg();const t=hero.target&&!hero.target.dead?hero.target:nearest(9);if(t){hero.target=t;hero.npcGoal=false;hero.path=[]}});
 
