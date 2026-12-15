@@ -26,7 +26,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const SC=()=>Z*.85;
 const solid=(x,y)=>solidAtM(M,x,y);
 function scrFace(dx,dy){const s=dx-dy;return Math.abs(s)<.05?0:(s>0?1:-1)}
-function startClip(name,onHit){hero.clip={name,t:0,c:CLIPS[name],onHit,fired:false}}
+function startClip(name,onHit){hero.clip={name,t:0,c:CLIPS[name],onHit,fired:false};if(name!=='hurt')hero.back=false}
 const skillOn=i=>i===0?G.skills.giro:i===1?G.lvl>=3:G.lvl>=5;
 
 /* ---------- mapas ---------- */
@@ -162,7 +162,7 @@ function interagiveis(){const out=[];
 function maisPerto(){let b=null,bd=1.8;for(const o of interagiveis()){const d=dist(hero,o);if(d<bd){bd=d;b=o}}return b}
 function interagir(o){
   hero.path=[];hero.goal=null;
-  if(o.tipo==='npc'){const f=scrFace(o.x-hero.x,o.y-hero.y);if(f)hero.face=f;const r=falas(o.n.id);play('talk');
+  if(o.tipo==='npc'){const f=scrFace(o.x-hero.x,o.y-hero.y);if(f)hero.face=f;hero.back=(o.x+o.y)<(hero.x+hero.y)-.3;const r=falas(o.n.id);play('talk');
     if(Array.isArray(r))rodarPassos(r,null);else rodarCena(r.cena,r.depois)}
   else if(o.tipo==='fenda'){
     if(['falar_orin','noite','pos_noite','treinar'].includes(G.q.main)||G.lvl<4){rodarPassos([N('Uma força escura empurra você para trás. Você ainda não está pronto: chegue ao nível 4.')],null);return}

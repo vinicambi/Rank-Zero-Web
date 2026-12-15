@@ -73,11 +73,11 @@ function render(){
       else if(o===12)drawRift(x,y,T,GOLD,'#ffffff','#fff3c4');else if(o===13)drawAnvil(x,y);else if(o===14)drawBrazier(x,y,T);else if(o===15)drawAuroraStone(x,y,T,G.cristal)}
     else if(d.m)drawMob(d.m,isoX(d.m.x,d.m.y),isoY(d.m.x,d.m.y),s*(d.m.d.escala||1));
     else if(d.npc){const n=d.npc,x=isoX(n.x,n.y),y=isoY(n.x,n.y),f=hero.x-hero.y>n.x-n.y?1:-1;if(n.id==='orin')drawElder(x,y,T);else drawPerson(x,y,T,LOOKS[n.id]||LOOKS.aldeao,f)}
-    else if(modo!=='titulo')drawHero(isoX(h.x,h.y),isoY(h.x,h.y),s)}
+    else if(modo!=='titulo')drawHeroAny(isoX(h.x,h.y),isoY(h.x,h.y),s)}
   if(awaken>0){const k=awaken>1.6?(1.9-awaken)/.3:Math.min(1,awaken/.5);
     cx.fillStyle=`rgba(20,8,50,${.55*k})`;cx.fillRect(camX-W,camY-H,W*2,H*2);
     cx.globalCompositeOperation='lighter';glow(hx,hy-10*s,150*s,GOLD,.75*k);cx.globalCompositeOperation='source-over';
-    drawHero(isoX(h.x,h.y),isoY(h.x,h.y),s)}
+    drawHeroAny(isoX(h.x,h.y),isoY(h.x,h.y),s)}
   drawFx();
   if(M.dark||G.night){
     if(modo!=='titulo')lights.push([hx,hy,(M.dark?150:170)*Z*(1+awaken*.8)+Math.sin(T*9)*3]);
