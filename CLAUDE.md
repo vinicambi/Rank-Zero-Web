@@ -1,13 +1,21 @@
-# Novo jogo (projeto separado)
+# Rank Zero (jogo novo, isométrico)
 
-Projeto novo e independente, ainda sem nome. **Não tem relação com o Rank Zero**: não use código, arte, história, nomes nem documentos do Rank Zero. Esse projeto fica nos outros branches deste repositório e não deve ser misturado com este.
+O usuário decidiu chamar este jogo novo de **Rank Zero**, mas **só o nome** vem do projeto antigo. A história, o código, a arte e os documentos são novos: não use nada do Rank Zero antigo (outros branches deste repositório) e não misture os dois.
+
+Estado atual (Capítulo 1 jogável), em `jogo/` — abra `jogo/index.html` no navegador:
+- RPG de ação isométrico, navegador e celular, tudo desenhado e tocado por código (sem imagens nem áudio externos).
+- História: Aurel (Deus da Aurora) x Morvath (Senhor do Abismo). Os Despertos recebem Rank de E a S; o herói (nome escolhido pelo jogador, padrão Ren) fica "Rank Zero", o único poder que cresce sem limite (Coração da Aurora).
+- `js/` são scripts comuns carregados em ordem e com escopo global compartilhado: `base` (tela, sons), `personagens` (esqueleto do herói, monstros, moradores, retratos), `mundo` (chão, objetos, mapas Vale e Fenda), `dados` (falas, cenas, monstros, missões), `jogo` (estado, combate, chefe, salvar), `desenho` (render, luz), `interface` (HUD, cenas, menu, controles), `main` (laço).
+- Salvamento: localStorage + nuvem do Claude (`db` em `data/users/<id>/save`) quando publicado; vale o mais recente.
+- Publicado como Artifact com os arquivos de `js/` em `files` e capabilities `db`, `user`, `ui`.
+- Protótipos de estilo antigos ficam em `prototipos/`.
 
 Regras rápidas:
 - Responder sempre em **português do Brasil**. O usuário fala por voz (o texto chega com erros), não é programador e quer ver funcionando: publique o que for visual e mande o link.
-- O jogo ainda vai ser bolado com o usuário. Comece conversando: pergunte a ideia, o gênero, a plataforma (navegador/celular) e o estilo de arte antes de escolher tecnologia.
+- Decisões já tomadas: isométrico, personagens coloridos com animação por esqueleto, combate estilo Ragnarok (tocar no alvo) + analógico, HUD de celular, mundo em regiões conectadas, capítulos (2: Floresta Sussurrante, 3: Deserto de Cinzas, 4: Capital dos Despertos, 5: Abismo).
 - Arte, personagens, nomes e cenários **originais**. Pode se inspirar em mecânicas e estilos de jogos famosos, mas nunca copiar arte, nomes ou telas.
 - Nada de pagamento real. Não colocar o e-mail ou dados pessoais do usuário em lugar nenhum.
-- PixelLab (api.pixellab.ai) está disponível para gerar arte: a credencial é injetada pelo proxy, use `Authorization: Bearer dummy`. Cada geração custa crédito: diga o custo e espere o usuário aceitar.
+- O usuário **não quer usar o PixelLab**: arte só por código.
 - Trabalhe neste branch (`novo-jogo`) ou em branches que comecem com `novo-jogo/`. Nunca faça merge com `main` nem com os branches `area/*` (são do Rank Zero).
 
 Skills (em `.claude/skills/`, carregam sozinhas): coleção awesome-gamedev-agent-skills (Apache-2.0, ver `third_party/awesome-gamedev-agent-skills/PROCEDENCIA.md`): `router` (escolhe a skill certa), `game-feel`, `camera-systems`, `input-systems`, `game-ai`, `ai-behavior-trees-utility-ai`, `game-ui-ux`, `audio-design`, `save-systems`, `procedural-gen`, `level-design`, `performance-optimization`, `physics-tuning`, `dialogue-systems`, `shader-programming`, `create-game-assets`, `rpg`, `roguelike`, `phaser-core`, `phaser-arcade-physics`, `pixijs-rendering`, `game-docs`, `prototype-fast`. São guias de consulta. Se o jogo pedir uma engine ou gênero que não está aqui (Godot, plataforma, cartas…), dá para instalar a skill que falta da mesma coleção.

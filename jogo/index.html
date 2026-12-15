@@ -1,0 +1,258 @@
+<title>Rank Zero</title>
+<meta name="claude:search" content="Rank Zero is an isometric action RPG played in the browser and on phones. A villager ranked zero at the awakening ceremony discovers a power that grows without limit, defends the village at night, levels up attributes and skills, helps villagers with side quests and enters a dark rift to fight its guardian boss. Has story scenes with portraits, a virtual joystick, skill buttons, a status menu and saved progress.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3f0ff;--mut:#b9b3e0;--gold:#ffc83d;--cyan:#7fe9ff;--line:#35307a;--out:#1d1838;--glass:linear-gradient(180deg,rgba(24,20,60,.88),rgba(12,10,32,.88));--edge:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:#0f0d2c;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding-block:max(8px,env(safe-area-inset-top,0px)) 24px;padding-left:max(2vw,8px,env(safe-area-inset-left,0px));padding-right:max(2vw,8px,env(safe-area-inset-right,0px))}
+.stage{position:relative;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:460px;max-height:900px;border-radius:18px;overflow:hidden;background:#123;box-shadow:0 0 0 2px var(--line),0 20px 60px #0008;user-select:none;-webkit-user-select:none}
+canvas#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+button{font-family:inherit}
+.hud.off{display:none}
+.tl{position:absolute;left:10px;top:10px;display:grid;gap:8px;width:min(280px,62%);pointer-events:none}
+.player{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
+.ring{--x:0;position:relative;flex:none;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--x)*1%),rgba(255,255,255,.12) 0);padding:3px}
+.ring svg{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3e5fd8,#1b2a7a)}
+.ring b{position:absolute;right:-4px;bottom:-4px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--gold);color:#1d1838;font:800 12px/24px Inter,sans-serif;text-align:center;border:2px solid #1d1838}
+.stats{flex:1;display:grid;gap:5px}
+.name{font:700 14px/1 Cinzel,Georgia,serif;color:#fff;display:flex;justify-content:space-between;gap:6px}
+.name span{font:600 11px/1 Inter,sans-serif;color:var(--mut)}
+.hp{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hp i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:8px;background:linear-gradient(180deg,#ff7a8e,#e0304f)}
+.hp em{position:relative;display:block;text-align:center;font:700 10px/16px Inter,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.xp{height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe9ff,#ffc83d)}
+.coins{display:flex;gap:12px;font:700 11px Inter,sans-serif;color:#fff}
+.coins span{display:flex;align-items:center;gap:4px}
+.coins i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:inset -2px -2px 0 #c98a12}
+.coins i.p{border-radius:3px 3px 5px 5px;background:#7dff9a;box-shadow:inset -2px -2px 0 #2fb85a}
+.quest{display:grid;gap:3px;padding:8px 10px;font:600 12px/1.35 Inter,sans-serif;color:#fff;border-left:3px solid var(--gold)}
+.quest small{font:500 11px/1.3 Inter,sans-serif;color:var(--mut)}
+.tr{position:absolute;right:10px;top:10px;display:grid;gap:8px;justify-items:end}
+.map{padding:6px}
+#mm{display:block;width:128px;height:66px;max-width:30vw}
+.row2{display:flex;gap:8px}
+.icon{pointer-events:auto;position:relative;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;cursor:pointer;padding:0}
+.icon svg{width:22px;height:22px}
+.icon.off .on,.icon:not(.off) .offi{display:none}
+.icon.dot::after{content:"";position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#ff4d6d;border:2px solid #1d1838}
+.joy{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0 40%,rgba(20,18,50,.55) 41%);border:2px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;-webkit-tap-highlight-color:transparent}
+.joy::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
+.joy.on{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(127,233,255,.18),0 8px 24px rgba(0,0,0,.35)}
+.knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ffffff,#a9b6ff 70%,#7f8fe8);border:2px solid rgba(255,255,255,.7);box-shadow:0 6px 14px rgba(0,0,0,.45);pointer-events:none}
+.br{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:262px;height:210px;pointer-events:none}
+.btn{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25)}
+.btn:active{transform:scale(.92)}
+.btn:focus-visible,.icon:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn svg{width:46%;height:46%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.btn small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+#atk{right:0;bottom:0;width:96px;height:96px;background:radial-gradient(circle at 50% 30%,#ffde7a,#e08a14);border-color:#fff3c2}
+#sk0{right:119px;bottom:14px;width:68px;height:68px;background:radial-gradient(circle at 50% 30%,#5a7cf0,#22308a)}
+#sk1{right:88px;bottom:88px;width:68px;height:68px;background:radial-gradient(circle at 50% 30%,#3fd3e0,#0d5f78)}
+#sk2{right:11px;bottom:116px;width:74px;height:74px;background:radial-gradient(circle at 50% 30%,#ffb43d,#a8400c);border-color:#ffe08a}
+#pot{right:200px;bottom:10px;width:56px;height:56px;background:radial-gradient(circle at 50% 30%,#8dffae,#1f8a46)}
+#pot b{position:absolute;right:-4px;top:-4px;min-width:22px;height:22px;border-radius:11px;background:#1d1838;border:2px solid #7dff9a;font:800 11px/18px Inter,sans-serif;text-align:center}
+.cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(5,4,20,.78) var(--p,0%),transparent 0);display:grid;place-items:center;font:800 18px Inter,sans-serif;pointer-events:none}
+.btn.lock{filter:grayscale(.85) brightness(.6)}
+.btn.lock .cd{font-size:12px;background:rgba(5,4,20,.45)}
+.btn.ready::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,230,150,.8);opacity:0;animation:pulse 1.6s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
+.act{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 14px;border-radius:24px;border:2px solid #fff3c2;background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838;font:800 15px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45);touch-action:manipulation}
+.act svg{width:22px;height:22px}
+.act[hidden]{display:none}
+.bossbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(440px,46%);padding:8px 12px;text-align:center}
+.bossbar[hidden]{display:none}
+.bossbar b{font:900 14px Cinzel,Georgia,serif;color:#ff9cf5}
+.bossbar .hp{height:12px;margin-top:5px}
+.bossbar .hp i{background:linear-gradient(180deg,#d68bff,#7a2fd0)}
+.bossbar.raiva .hp i{background:linear-gradient(180deg,#ff7a8e,#c01040)}
+#toasts{position:absolute;left:50%;top:40%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(420px,90%)}
+.toast{background:rgba(20,16,50,.92);border:1px solid rgba(255,200,61,.5);color:#fff;border-radius:12px;padding:8px 14px;font:700 13px/1.3 Inter,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:tin .25s ease-out}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.4s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ov{position:absolute;inset:0}
+.ov[hidden]{display:none!important}
+#cena{cursor:pointer}
+.cbox{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;display:flex;gap:14px;padding:14px;align-items:flex-start}
+.cbox[hidden]{display:none}
+#cport{flex:none;width:96px;height:96px;border-radius:16px;overflow:hidden;border:2px solid var(--gold);background:#1d1838}
+#cport.narr{border-color:#6a64b0}
+#pt{display:block;width:100%;height:100%}
+.cbody{flex:1;display:grid;gap:6px}
+#cname{font:900 16px Cinzel,Georgia,serif;color:var(--gold)}
+#ctxt{margin:0;font:500 17px/1.5 Inter,sans-serif;color:#fff;min-height:3em}
+#cchoices{display:flex;gap:8px;flex-wrap:wrap}
+#cchoices button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 14px Inter,sans-serif;cursor:pointer;background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838}
+#cchoices button+button{background:rgba(255,255,255,.12);color:#fff}
+.chint{justify-self:end;font:600 11px Inter,sans-serif;color:var(--mut);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.35}}
+#cpular{position:absolute;right:12px;top:12px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--edge);background:rgba(20,16,50,.8);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+.center{display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(10,8,30,.25),rgba(10,8,30,.82))}
+.card{width:min(440px,100%);padding:22px;text-align:center}
+.logo{font:900 clamp(44px,11vw,84px)/.95 Cinzel,Georgia,serif;color:var(--gold);letter-spacing:.02em;text-shadow:0 0 30px rgba(255,200,61,.45),0 4px 0 #1d1838;margin:0}
+.logo span{display:block;font-size:.42em;color:#fff;letter-spacing:.3em;margin-top:6px;text-shadow:0 0 20px rgba(127,233,255,.6)}
+.sub{color:var(--mut);margin:10px 0 22px}
+.big{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:14px;border:0;font:800 16px Inter,sans-serif;cursor:pointer}
+.big.gold{background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838;box-shadow:0 6px 0 #a8640c}
+.big.dark{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--edge)}
+.big[hidden]{display:none}
+.card label{display:block;text-align:left;font:700 13px Inter,sans-serif;color:var(--mut);margin-bottom:6px}
+.card input{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#0d0b24;color:#fff;font:700 18px Inter,sans-serif;padding:0 14px}
+.card input:focus{outline:none;border-color:var(--gold)}
+.sis{width:min(420px,100%);padding:22px;text-align:center;border:2px solid var(--cyan);box-shadow:0 0 40px rgba(127,233,255,.35),inset 0 0 30px rgba(127,233,255,.12)}
+.sis h3{font:900 20px/1.2 Cinzel,Georgia,serif;color:var(--cyan);margin:0 0 14px}
+.sis dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;text-align:left;margin:0 0 14px}
+.sis dt{color:var(--mut);font-size:14px}.sis dd{margin:0;font-weight:800}
+.sis .z{font:900 28px Cinzel,Georgia,serif;color:var(--gold)}
+#menu{display:grid;place-items:center;padding:12px;background:rgba(8,6,24,.7)}
+.mwin{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column}
+.mtop{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--edge)}
+.mtop h2{margin:0;font:900 18px Cinzel,Georgia,serif;color:var(--gold)}
+.mtop div{display:flex;gap:8px}
+.mtop button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.1);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+#mbody{overflow:auto;padding:4px 14px 14px}
+#mbody section{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#mbody h4{margin:0 0 8px;font:800 13px Inter,sans-serif;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pts{color:var(--gold)}
+.mhead{display:flex;gap:14px;align-items:center}
+.rank{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font:900 34px Cinzel,serif;color:#1d1838;background:linear-gradient(180deg,#ffe9a8,#f0a920);box-shadow:0 0 20px rgba(255,200,61,.5)}
+.mhead h3{margin:0;font:900 20px Cinzel,Georgia,serif}
+.mhead p{margin:2px 0 6px;color:var(--mut);font-size:13px}
+.mhead small{color:var(--mut);font-size:11px}
+.mxp{height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}.mxp i{display:block;height:100%;background:linear-gradient(90deg,#7fe9ff,#ffc83d)}
+.attr{display:flex;align-items:center;gap:10px;padding:6px 0}
+.attr div{flex:1;display:grid}.attr small{color:var(--mut);font-size:12px}
+.attr .val{font:900 20px Cinzel,serif;min-width:32px;text-align:right}
+.attr button{width:44px;height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838;font:900 22px Inter,sans-serif;cursor:pointer}
+.attr button:disabled{background:rgba(255,255,255,.08);color:rgba(255,255,255,.3);cursor:default}
+.derived,.inv{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mut)}
+.derived b,.inv b{color:#fff}
+.skl{padding:6px 0;display:grid}.skl small{color:var(--mut);font-size:12px}.skl.off{opacity:.5}
+.qm{margin:0 0 6px;font-weight:700}.qs{margin:0 0 4px;font-size:13px;color:var(--mut)}.qs.ok{text-decoration:line-through;opacity:.7}
+.fimc h2{font:900 26px/1.15 Cinzel,Georgia,serif;color:var(--gold);margin:0 0 6px}
+.fimc p{color:var(--mut);margin:6px 0}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0}
+@media(max-width:560px){.br{transform:scale(.8);transform-origin:100% 100%}.joy{width:108px;height:108px}.knob{width:52px;height:52px;margin:-26px 0 0 -26px}.tl{width:min(240px,60%)}.ring{width:46px;height:46px}.player{padding:6px 10px 6px 6px}.quest{padding:6px 9px;font-size:11px}#mm{width:104px;height:54px}
+  .bossbar{top:auto;bottom:230px;left:10px;right:10px;width:auto;transform:none}#ctxt{font-size:15px}#cport{width:72px;height:72px}.act{bottom:142px}}
+@media(prefers-reduced-motion:reduce){.btn.ready::after,.chint,.toast{animation:none}}
+</style>
+
+<div class="wrap">
+<div class="stage">
+  <canvas id="cv" aria-label="Mundo do jogo"></canvas>
+
+  <div class="hud off" id="hud">
+    <div class="tl">
+      <div class="panel player">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="21" cy="24" r="10" fill="#ffd2a6" stroke="#1d1838" stroke-width="1.5"/><path d="M9 22 4 15l7 1-3-8 9 5 2-9 5 8 8-4-2 9 6 1-6 5c-3-5-9-7-16-4z" fill="#2a3a8f" stroke="#1d1838" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="25" cy="25" rx="2" ry="2.6" fill="#fff"/><circle cx="25.6" cy="25.4" r="1.3" fill="#16b7e8"/><path d="M14 32h14v4H14z" fill="#ff4d5e"/></svg>
+          <b id="lv">1</b>
+        </div>
+        <div class="stats">
+          <div class="name"><span id="hname" style="font:700 14px/1 Cinzel,Georgia,serif;color:#fff">Ren</span><span id="xpt">XP 0%</span></div>
+          <div class="hp"><i id="hpb"></i><em id="hpt">0 / 0</em></div>
+          <div class="xp"><i id="xpb"></i></div>
+          <div class="coins"><span><i></i><b id="gold">0</b></span><span><i class="p"></i><b id="potn">3</b></span></div>
+        </div>
+      </div>
+      <div class="panel quest"><span id="quest"></span><small id="side" hidden></small></div>
+    </div>
+
+    <div class="tr">
+      <div class="panel map"><canvas id="mm" aria-label="Mini-mapa"></canvas></div>
+      <div class="row2">
+        <button class="panel icon" id="bmenu" type="button" aria-label="Status e itens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg></button>
+        <button class="panel icon" id="mute" type="button" aria-label="Som ligado">
+          <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel bossbar" id="bossbar" hidden><b id="bosstxt">Guardião da Fenda</b><div class="hp"><i id="bossfill"></i></div></div>
+
+    <div class="joy" id="joy" aria-label="Controle para andar"><div class="knob" id="knob"></div></div>
+
+    <button class="act" id="act" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span id="actl">Falar</span></button>
+
+    <div class="br">
+      <button class="btn" id="sk2" type="button" aria-label="Despertar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span class="cd"></span><small>Despertar</small></button>
+      <button class="btn" id="sk1" type="button" aria-label="Lança da Aurora"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 20 4"/><path d="M13 4h7v7"/><path d="M3 15l3 3M6 12l3 3" opacity=".7"/></svg><span class="cd"></span><small>Lança</small></button>
+      <button class="btn" id="sk0" type="button" aria-label="Giro Radiante"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 3v5h-5"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg><span class="cd"></span><small>Giro</small></button>
+      <button class="btn" id="pot" type="button" aria-label="Usar Poção de Luz"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M9 2h6M10 2v5L5 15a5 5 0 0 0 4.3 7h5.4A5 5 0 0 0 19 15l-5-8V2" fill="rgba(255,255,255,.25)"/></svg><b id="potb"></b><small>Poção</small></button>
+      <button class="btn" id="atk" type="button" aria-label="Atacar o inimigo mais perto"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1c00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3H21v6.5L9 21.5 2.5 15z" fill="#fff8e0"/><path d="M5 13l6 6M3 21l3-3"/></svg><small>Atacar</small></button>
+    </div>
+    <div id="toasts"></div>
+  </div>
+
+  <div class="ov" id="cena" hidden>
+    <button id="cpular" type="button">Pular cena</button>
+    <div class="panel cbox" id="cbox" hidden>
+      <div id="cport"><canvas id="pt" width="96" height="96"></canvas></div>
+      <div class="cbody"><div id="cname"></div><p id="ctxt"></p><div id="cchoices"></div><span class="chint">Toque para continuar</span></div>
+    </div>
+  </div>
+
+  <div class="ov center" id="sistema" hidden>
+    <div class="panel sis">
+      <h3>O Coração da Aurora despertou</h3>
+      <dl><dt>Desperto</dt><dd id="sisnome">Ren</dd><dt>Rank</dt><dd class="z">ZERO</dd><dt>Limite de poder</dt><dd>Nenhum</dd><dt>Habilidade nova</dt><dd>Giro Radiante</dd><dt>Regra</dt><dd>Cada monstro e cada missão deixam você mais forte</dd></dl>
+      <span class="chint">Toque para continuar</span>
+    </div>
+  </div>
+
+  <div class="ov" id="menu" hidden>
+    <div class="panel mwin" role="dialog" aria-label="Status">
+      <div class="mtop"><h2>Status</h2><div><button id="bsave" type="button">Salvar</button><button id="mclose" type="button">Fechar</button></div></div>
+      <div id="mbody"></div>
+    </div>
+  </div>
+
+  <div class="ov center" id="fim" hidden>
+    <div class="panel card fimc">
+      <h2>Capítulo 1 concluído</h2>
+      <p id="fstats"></p>
+      <p>A primeira fenda foi fechada. Mas Morvath já sabe quem você é.</p>
+      <p><b>Continua no Capítulo 2: Floresta Sussurrante</b></p>
+      <button class="big gold" id="fcont" type="button">Continuar explorando</button>
+    </div>
+  </div>
+
+  <div class="ov center" id="titulo">
+    <div class="card">
+      <h1 class="logo">RANK<span>ZERO</span></h1>
+      <p class="sub">O poder que não tem fim</p>
+      <div id="tmain">
+        <button class="big gold" id="bcont" type="button" hidden>Continuar</button>
+        <button class="big dark" id="bnovo" type="button">Novo jogo</button>
+      </div>
+      <div id="tconf" hidden>
+        <p class="sub">Começar de novo apaga o jogo salvo. Quer mesmo?</p>
+        <button class="big gold" id="bsim" type="button">Sim, começar de novo</button>
+        <button class="big dark" id="bnao" type="button">Voltar</button>
+      </div>
+      <form id="tnome" hidden>
+        <label for="nome">Nome do herói</label>
+        <input id="nome" maxlength="12" value="Ren" autocomplete="off" enterkeyhint="go">
+        <button class="big gold" type="submit">Começar</button>
+      </form>
+      <p class="note">Celular: controle à esquerda para andar, botões à direita para lutar. PC: WASD ou setas, 1 2 3 magias, Q poção, E falar, M status.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="js/base.js"></script>
+<script src="js/personagens.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/desenho.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/main.js"></script>
