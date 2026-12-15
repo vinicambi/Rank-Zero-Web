@@ -278,7 +278,7 @@ function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
 /* folhas antigas do herói (heroi_andar/mov/ataque, h2, h3, h4) não são mais carregadas: o Ren vetor substitui todas */loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
-function drawHeroAny(px,py,s){if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
+function drawHeroAny(px,py,s){if(SPR.rig&&typeof RIG!=='undefined')drawHero6(px,py,s);else if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
@@ -433,7 +433,7 @@ function drawHero2(px,py,s){
 /* ---------- Ren no estilo vetor (lote8): 2 diagonais (frente/costas), espelhadas para a esquerda ----------
    linhas: 0 parado, 1 andar, 2 correr, 3 golpe1, 4 golpe2, 5 giro, 6 estocada, 7 dano/derrota, 8 poção, 9 vitória, 10 poder (só frente)
    células 320x300, pés na linha 270, corpo em pé com 200 de altura */
-loadSpr('renF','img/ren_frente.webp');loadSpr('renC','img/ren_costas.webp');
+/* Ren vetor (ren_frente/ren_costas) não é mais carregado: o Ren por camadas (abaixo) substitui */
 const tmp5=document.createElement('canvas');tmp5.width=320;tmp5.height=300;const tmp5g=tmp5.getContext('2d');
 function brilhoEspada(px,py,s,face,n,cor){for(let q=0;q<n;q++)parts.push(P(px+face*rand(8,26)*s,py-rand(50,80)*s,rand(-60,60),rand(-90,-20),rand(.3,.6),rand(2,4.5)*s,cor||(Math.random()<.5?GOLD:'#bfefff'),-30))}
 function drawHero5(px,py,s){
@@ -465,3 +465,56 @@ function drawHero5(px,py,s){
   if(blink||h.hurt>.2){tmp5g.clearRect(0,0,320,300);tmp5g.globalCompositeOperation='source-over';tmp5g.drawImage(img,sx,sy,320,300,0,0,320,300);tmp5g.globalCompositeOperation='source-in';tmp5g.fillStyle='#fff';tmp5g.fillRect(0,0,320,300);
     cx.globalAlpha=blink?.8:.4;cx.drawImage(tmp5,-160,-270)}
   cx.restore()}
+
+/* ---------- Ren por camadas (bancada de animação): 8 direções de verdade, peças montadas a cada quadro ----------
+   direções na ordem do RIG: S, SE, E, NE, N, NW, W, SW. Dados em js/ren_rig.js (RIG), peças em img/ren_rig.webp */
+loadSpr('rig','img/ren_rig.webp');loadSpr('rfx','img/ren_fx.webp');
+const RDIR=['S','SE','E','NE','N','NW','W','SW'],RCLIP={slash:'ATTACK_01',slash2:'ATTACK_02',spin:'ATTACK_03',thrust:'THRUST_ATTACK',cast:'CAST_SKILL'};
+const rigTmp=document.createElement('canvas');rigTmp.width=rigTmp.height=384;const rigTg=rigTmp.getContext('2d');
+function dirTela(dx,dy){return((Math.round((90-Math.atan2(dy,dx)*57.2958)/45)%8)+8)%8}
+function rigLayers(g,id,f){const L=RIG.L[id][f],R=RIG.R,img=SPR.rig;
+  for(let i=0;i<L.length;i+=7){const r=R[L[i]];g.save();g.transform(L[i+1],L[i+2],L[i+3],L[i+4],L[i+5],L[i+6]);g.drawImage(img,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);g.restore()}}
+function quadroGolpe(C,t,hit,dur){const n=C.n,i0=C.imp;if(i0<0)return Math.min(n-1,Math.floor(t/dur*n));
+  return t<hit?Math.min(i0,Math.floor(t/hit*i0)):Math.min(n-1,i0+Math.floor((t-hit)/Math.max(.01,dur-hit)*(n-i0)))}
+function drawHero6(px,py,s){
+  const h=hero,T=now(),k=104*s/350,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
+  h.svx=(h.svx||0)*.7+sdx*.3;h.svy=(h.svy||0)*.7+sdy*.3;if(h.dir===undefined)h.dir=1;
+  const c=h.clip,atk=c&&RCLIP[c.name];
+  // para onde ele olha: movimento, alvo do golpe ou o lado que o jogo escolheu (falar com morador)
+  if(h.moving&&Math.hypot(h.svx,h.svy)>.3)h.dir=dirTela(h.svx,h.svy);
+  else if(atk&&h.target&&!h.target.dead)h.dir=dirTela(isoX(h.target.x,h.target.y)-isoX(h.x,h.y),isoY(h.target.x,h.target.y)-isoY(h.x,h.y));
+  else if(!h.moving&&(h.face!==h._f6||!!h.back!==h._b6)){const df=[0,1,1,1,0,-1,-1,-1][h.dir],db=h.dir>=3&&h.dir<=5;if((df&&df!==h.face)||db!==!!h.back)h.dir=h.face>0?(h.back?3:1):(h.back?5:7)}
+  h._f6=h.face;h._b6=!!h.back;
+  const D=RDIR[h.dir];let nome='IDLE',f=0;
+  if(h.moving||c||h.dead>0||h.pot>0||h.vict>0)h.parado=0;else h.parado=(h.parado||0)+1/60;
+  if(h.dead>0){nome='DEATH';const C=RIG.C[nome+'_'+D],p=1-h.dead/1.9;f=Math.min(C.n-1,Math.floor(p/.8*C.n))}
+  else if(c&&c.name==='hurt'){nome='HIT_LIGHT';f=Math.min(5,Math.floor(c.t/c.c.dur*6))}
+  else if(atk){nome=atk;f=quadroGolpe(RIG.C[nome+'_'+D],c.t,c.c.hitAt??c.c.dur*.4,c.c.dur)}
+  else if(h.moving){nome=h.run?'RUN':'WALK';f=Math.floor(h.walk*.8/6*12)%12}
+  else if(h.pot>0){nome='DRINK_POTION';f=Math.min(11,Math.floor((.9-h.pot)/.9*12))}
+  else if(h.vict>0){nome='LEVEL_UP';f=Math.min(15,Math.floor((1.5-h.vict)/1.3*16))}
+  else if(h.parado>6&&h.parado<7.2){nome='IDLE_VARIATION';f=Math.min(11,Math.floor((h.parado-6)/1.2*12))}
+  else{nome='IDLE';f=Math.floor(T*10)%8}
+  const id=nome+'_'+D,C=RIG.C[id];
+  // passos: poeira e som nos quadros de pisada
+  if((nome==='WALK'||nome==='RUN')&&f!==h._pf6&&C.step.includes(f)){const fx2=px;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-8,8)*s,py-rand(0,3),rand(-30,30),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}
+  h._pf6=f;
+  // espada: surge num brilho no começo do golpe e se desfaz no fim
+  if(c!==h._clip6){if(atk&&!calm)brilhoEspada(px,py,s,h.face,8);else if(!c&&h._atk6&&!calm)brilhoEspada(px,py,s,h.face,6,'#bfefff');h._clip6=c;h._atk6=!!atk}
+  cx.fillStyle='rgba(20,30,60,.3)';cx.beginPath();cx.ellipse(px,py,22*s,7*s,0,0,7);cx.fill();
+  if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-46*s,(awaken>0?95:40)*s,GOLD,awaken>0?.5:.16);cx.globalCompositeOperation='source-over'}
+  cx.save();cx.translate(px,py);cx.scale(k,k);cx.translate(-384,-576);
+  // arco do corte ATRÁS do corpo (na frente ele apagava o braço com o brilho translúcido)
+  const jfx=C.imp>=0?f-C.imp+2:-1,temFx=SPR.rfx&&!calm&&jfx>=0&&jfx<8;
+  if(temFx){const hd=C.hand[f];cx.drawImage(SPR.rfx,jfx*128,0,128,128,hd[0]-136,hd[1]-136,272,272)}
+  rigLayers(cx,id,f);
+  // estrela do impacto na ponta da espada e anéis do poder, na frente
+  if(SPR.rfx&&!calm){const fx=SPR.rfx;
+    if(temFx&&jfx>=2){const tp=C.tip[C.imp];cx.drawImage(fx,(jfx-2)*128,128,128,128,tp[0]-88,tp[1]-88,176,176)}
+    if(nome==='CAST_SKILL'){const hd=(C.hand||[])[f]||[384,450];cx.drawImage(fx,f%8*128,256,128,128,hd[0]-128,hd[1]-128,256,256)}}
+  cx.restore();
+  // piscar branco ao levar dano
+  const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
+  if(blink||h.hurt>.2){rigTg.setTransform(1,0,0,1,0,0);rigTg.clearRect(0,0,384,384);rigTg.globalCompositeOperation='source-over';rigTg.setTransform(.5,0,0,.5,0,0);rigLayers(rigTg,id,f);
+    rigTg.setTransform(1,0,0,1,0,0);rigTg.globalCompositeOperation='source-in';rigTg.fillStyle='#fff';rigTg.fillRect(0,0,384,384);
+    cx.save();cx.globalAlpha=blink?.8:.4;cx.translate(px,py);cx.scale(k*2,k*2);cx.drawImage(rigTmp,-192,-288);cx.restore()}}
