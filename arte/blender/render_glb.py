@@ -39,9 +39,11 @@ def caixa():
         pts += [m.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear()
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts))); return lo, hi
+if arm: arm.data.pose_position = 'REST'   # mede o tamanho com ele em pé (posição de repouso)
 lo, hi = caixa(); h = hi.z - lo.z; esc = 2.0 / h
 raiz.scale = (esc, esc, esc); bpy.context.view_layer.update()
 lo, hi = caixa(); raiz.location = (-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)
+if arm: arm.data.pose_position = 'POSE'
 
 LUZ = Vector((-0.45, -0.55, 0.7)).normalized()
 def toon(m):
