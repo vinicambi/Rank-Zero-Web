@@ -1,85 +1,119 @@
 <title>Reino Isométrico</title>
-<meta name="claude:search" content="Playable isometric action RPG demo in the browser with colorful vector characters and skeletal animation. Explore a diamond-tiled world with a town, flower meadows, a lake and a corrupted purple land with a monster portal; tap to walk, tap monsters to auto-attack, cast three spells and take a quest from an elder. Has a diamond minimap, level ups and synthesized sound.">
+<meta name="claude:search" content="Playable isometric action RPG demo in the browser with colorful vector characters and skeletal animation. Mobile-style HUD with a big attack button, skill buttons with cooldown rings, a portrait with XP ring and a minimap. Explore a diamond-tiled world with a town, flower meadows, a lake and a corrupted purple land with a monster portal; tap to walk, tap monsters to auto-attack, cast three spells and take a quest from an elder. Has a diamond minimap, level ups and synthesized sound.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f3f0ff;--mut:#b9b3e0;--gold:#ffc83d;--line:#35307a;--out:#1d1838}
+:root{color-scheme:dark;--ink:#f3f0ff;--mut:#b9b3e0;--gold:#ffc83d;--cyan:#7fe9ff;--line:#35307a;--out:#1d1838;--glass:linear-gradient(180deg,rgba(24,20,60,.86),rgba(12,10,32,.86));--edge:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0}
 body{background:linear-gradient(180deg,#1b1850,#0f0d2c);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100%}
-.wrap{max-width:1100px;margin:0 auto;padding-block:18px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-h1{font:900 clamp(30px,5vw,46px)/1.05 Cinzel,Georgia,serif;margin:0;color:var(--gold)}
-.lead{margin:8px 0 14px;color:var(--mut);max-width:70ch}
-.stage{position:relative;border-radius:16px;overflow:hidden;background:#123;box-shadow:0 0 0 2px var(--line),0 20px 60px #0008}
-canvas#cv{display:block;width:100%;height:clamp(400px,68vh,660px);touch-action:none;cursor:pointer}
-.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
-.left{display:grid;gap:5px;width:min(250px,54%)}
-.lv{font:900 18px Cinzel,Georgia,serif;color:#fff;background:#1d1838dd;border:2px solid var(--gold);border-radius:12px;padding:2px 10px;justify-self:start}
-.bar{height:10px;border-radius:6px;background:#1d1838dd;border:2px solid var(--out);overflow:hidden}
-.bar i{display:block;height:100%;width:0}
-#hpb{background:linear-gradient(90deg,#ff4d6d,#ff9a6b)}
-#xpb{background:linear-gradient(90deg,#7fe9ff,#ffc83d)}
-.quest{font:600 12px/1.35 Inter,sans-serif;background:#1d1838dd;border-radius:8px;padding:5px 8px;color:#fff;border-left:3px solid var(--gold)}
-.right{display:grid;gap:6px;justify-items:end}
-#mm{display:block;width:120px;height:62px;max-width:30vw}
-#mute{pointer-events:auto;background:#1d1838dd;color:#fff;border:2px solid var(--out);border-radius:20px;padding:5px 11px;font:600 12px Inter,sans-serif;min-height:32px;cursor:pointer}
-.dlg{position:absolute;left:10px;right:10px;bottom:10px;max-width:580px;margin:0 auto;background:#1d1838f2;border:3px solid var(--gold);border-radius:14px;padding:12px 14px;color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding-block:14px 40px;padding-left:max(4vw,12px,env(safe-area-inset-left,0px));padding-right:max(4vw,12px,env(safe-area-inset-right,0px))}
+h1{font:900 clamp(24px,5vw,44px)/1.05 Cinzel,Georgia,serif;margin:0;color:var(--gold)}
+.lead{margin:6px 0 12px;color:var(--mut);max-width:70ch;font-size:15px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#123;box-shadow:0 0 0 2px var(--line),0 20px 60px #0008;user-select:none;-webkit-user-select:none}
+canvas#cv{display:block;width:100%;height:clamp(420px,calc(100svh - 130px),760px);touch-action:none;cursor:pointer}
+.panel{background:var(--glass);border:1px solid var(--edge);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tl{position:absolute;left:10px;top:10px;display:grid;gap:8px;width:min(270px,62%);pointer-events:none}
+.player{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
+.ring{--x:0;position:relative;flex:none;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--x)*1%),rgba(255,255,255,.12) 0);padding:3px}
+.ring svg{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3e5fd8,#1b2a7a)}
+.ring b{position:absolute;right:-4px;bottom:-4px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--gold);color:#1d1838;font:800 12px/24px Inter,sans-serif;text-align:center;border:2px solid #1d1838}
+.stats{flex:1;display:grid;gap:5px}
+.name{font:700 14px/1 Cinzel,Georgia,serif;color:#fff;display:flex;justify-content:space-between;gap:6px}
+.name span{font:600 11px/1 Inter,sans-serif;color:var(--mut)}
+.hp{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.hp i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:8px;background:linear-gradient(180deg,#ff7a8e,#e0304f)}
+.hp em{position:relative;display:block;text-align:center;font:700 10px/16px Inter,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.xp{height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe9ff,#ffc83d)}
+.quest{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;font:600 12px/1.35 Inter,sans-serif;color:#fff}
+.quest svg{flex:none;width:16px;height:16px;margin-top:1px}
+.tr{position:absolute;right:10px;top:10px;display:grid;gap:8px;justify-items:end}
+.map{padding:6px}
+#mm{display:block;width:128px;height:66px;max-width:30vw}
+.icon{pointer-events:auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;cursor:pointer;padding:0}
+.icon svg{width:22px;height:22px}
+.icon.off .on,.icon:not(.off) .offi{display:none}
+.br{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:230px;height:210px;pointer-events:none}
+.btn{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:2px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25)}
+.btn:active{transform:scale(.92)}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn svg{width:46%;height:46%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+#atk{right:0;bottom:0;width:96px;height:96px;background:radial-gradient(circle at 50% 30%,#ffde7a,#e08a14);border-color:#fff3c2}
+#sk0{right:119px;bottom:14px;width:68px;height:68px;background:radial-gradient(circle at 50% 30%,#5a7cf0,#22308a)}
+#sk1{right:88px;bottom:88px;width:68px;height:68px;background:radial-gradient(circle at 50% 30%,#3fd3e0,#0d5f78)}
+#sk2{right:11px;bottom:116px;width:74px;height:74px;background:radial-gradient(circle at 50% 30%,#ffb43d,#a8400c);border-color:#ffe08a}
+.btn small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+.cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(5,4,20,.78) var(--p,0%),transparent 0);display:grid;place-items:center;font:800 20px Inter,sans-serif;pointer-events:none}
+.btn.ready::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,230,150,.8);opacity:0;animation:pulse 1.6s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.btn.ready::after{animation:none;opacity:.6}}
+.dlg{position:absolute;left:10px;right:10px;bottom:10px;max-width:560px;margin:0 auto;padding:14px;display:flex;gap:12px;align-items:flex-start;z-index:2}
+.dlg .av{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff6dd,#d6c7a0);border:2px solid var(--gold);display:grid;place-items:center;font:900 22px Cinzel,serif;color:#5a3a12}
 .dlg b{font:700 16px Cinzel,Georgia,serif;color:var(--gold)}
-.dlg p{margin:6px 0 10px;font-size:15px}
+.dlg p{margin:4px 0 10px;font-size:15px}
 .dlg .row{display:flex;gap:10px;flex-wrap:wrap}
-.dlg button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--out);font:700 14px Inter,sans-serif;cursor:pointer}
-#da{background:var(--gold);color:#1d1838}#dc{background:#35307a;color:#fff}
-.skills{display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.sk{position:relative;width:86px;height:86px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle at 50% 30%,#3e5fd8,#1b2a7a);color:#fff;font:600 12px/1.2 Inter,sans-serif;cursor:pointer;overflow:hidden;padding:6px;touch-action:manipulation;box-shadow:0 6px 0 #0c1240}
-.sk:active{transform:translateY(3px);box-shadow:0 3px 0 #0c1240}
-.sk:focus-visible{outline:3px solid #7fe9ff;outline-offset:3px}
-.sk b{display:block;font-size:22px;line-height:1;margin-bottom:3px}
-.sk[data-i="1"]{background:radial-gradient(circle at 50% 30%,#22b8c9,#0d5f78)}
-.sk[data-i="2"]{background:radial-gradient(circle at 50% 30%,#ffb43d,#b8530f)}
-.sk .cd{position:absolute;inset:0;background:conic-gradient(#000b var(--p,0%),transparent 0);display:grid;place-items:center;font:700 20px Inter,sans-serif;pointer-events:none}
+.dlg button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 14px Inter,sans-serif;cursor:pointer}
+#da{background:linear-gradient(180deg,#ffde7a,#f0a920);color:#1d1838}#dc{background:rgba(255,255,255,.12);color:#fff}
+.dlg[hidden]{display:none}
 .hint{color:var(--mut);text-align:center;font-size:14px;margin:12px 0 0}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:34px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:30px}
 .cols h2{font:700 20px/1.2 Cinzel,Georgia,serif;margin:0 0 6px}
 .cols p{margin:0;color:var(--mut)}
 .c1 h2{color:#8fe08a}.c2 h2{color:var(--gold)}.c3 h2{color:#d68bff}
 .foot{margin-top:28px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:520px){.br{transform:scale(.88);transform-origin:100% 100%}.tl{width:min(250px,64%)}.ring{width:48px;height:48px}}
 </style>
 
 <div class="wrap">
   <h1>Reino Isométrico</h1>
-  <p class="lead">Mapa em isométrico com os personagens coloridos e animados. Toque no chão para andar e num monstro para atacar. Fale com o Ancião, na praça da vila, para pegar a missão. No PC: teclas 1, 2 e 3 para as magias.</p>
+  <p class="lead">Toque no chão para andar e num monstro para atacar. O botão dourado ataca o inimigo mais perto. As magias ficam em volta dele. No PC: teclas 1, 2 e 3.</p>
 
   <div class="stage">
     <canvas id="cv" aria-label="Mundo do jogo em visão isométrica"></canvas>
-    <div class="hud">
-      <div class="left">
-        <div class="lv" id="lv">Nv 1</div>
-        <div class="bar"><i id="hpb"></i></div>
-        <div class="bar"><i id="xpb"></i></div>
-        <div class="quest" id="quest">Missão: fale com o Ancião na vila</div>
+
+    <div class="tl">
+      <div class="panel player">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="21" cy="24" r="10" fill="#ffd2a6" stroke="#1d1838" stroke-width="1.5"/><path d="M9 22 4 15l7 1-3-8 9 5 2-9 5 8 8-4-2 9 6 1-6 5c-3-5-9-7-16-4z" fill="#2a3a8f" stroke="#1d1838" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="25" cy="25" rx="2" ry="2.6" fill="#fff"/><circle cx="25.6" cy="25.4" r="1.3" fill="#16b7e8"/><path d="M14 32h14v4H14z" fill="#ff4d5e"/></svg>
+          <b id="lv">1</b>
+        </div>
+        <div class="stats">
+          <div class="name">Herói <span id="xpt">XP 0%</span></div>
+          <div class="hp"><i id="hpb"></i><em id="hpt">120 / 120</em></div>
+          <div class="xp"><i id="xpb"></i></div>
+        </div>
       </div>
-      <div class="right">
-        <canvas id="mm" aria-label="Mini-mapa"></canvas>
-        <button id="mute" type="button">Som: ligado</button>
-      </div>
+      <div class="panel quest"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h10v14l-5-3-5 3z" fill="#ffc83d"/></svg><span id="quest">Fale com o Ancião na vila</span></div>
     </div>
-    <div class="dlg" id="dlg" hidden>
-      <b>Ancião Orin</b>
-      <p id="dt"></p>
-      <div class="row"><button id="da" type="button">Aceitar</button><button id="dc" type="button">Fechar</button></div>
+
+    <div class="tr">
+      <div class="panel map"><canvas id="mm" aria-label="Mini-mapa"></canvas></div>
+      <button class="panel icon" id="mute" type="button" aria-label="Som ligado">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="offi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+      </button>
+    </div>
+
+    <div class="br">
+      <button class="btn" id="sk2" data-i="2" type="button" aria-label="Despertar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span class="cd"></span><small>Despertar</small></button>
+      <button class="btn" id="sk1" data-i="1" type="button" aria-label="Lança da Aurora"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 20 4"/><path d="M13 4h7v7"/><path d="M3 15l3 3M6 12l3 3" opacity=".7"/></svg><span class="cd"></span><small>Lança</small></button>
+      <button class="btn" id="sk0" data-i="0" type="button" aria-label="Giro Radiante"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 3v5h-5"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg><span class="cd"></span><small>Giro</small></button>
+      <button class="btn" id="atk" type="button" aria-label="Atacar o inimigo mais perto"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1c00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3H21v6.5L9 21.5 2.5 15z" fill="#fff8e0"/><path d="M5 13l6 6M3 21l3-3"/></svg><small>Atacar</small></button>
+    </div>
+
+    <div class="panel dlg" id="dlg" hidden>
+      <div class="av">O</div>
+      <div><b>Ancião Orin</b><p id="dt"></p>
+      <div class="row"><button id="da" type="button">Aceitar</button><button id="dc" type="button">Fechar</button></div></div>
     </div>
   </div>
 
-  <div class="skills">
-    <button class="sk" data-i="0" id="sk0" type="button"><b>✦</b>Giro Radiante<span class="cd"></span></button>
-    <button class="sk" data-i="1" id="sk1" type="button"><b>➶</b>Lança da Aurora<span class="cd"></span></button>
-    <button class="sk" data-i="2" id="sk2" type="button"><b>☀</b>Despertar<span class="cd"></span></button>
-  </div>
   <p class="hint">Os diabretes ficam nos campos. Na terra roxa, a leste da vila, um portal do submundo não para de soltar monstros.</p>
 
   <div class="cols">
     <div class="c1"><h2>Mundo em isométrico</h2><p>O chão é feito de losangos, como um tabuleiro visto na diagonal. Dá profundidade: o herói passa atrás das árvores e das casas.</p></div>
-    <div class="c2"><h2>Personagens animados</h2><p>Os mesmos personagens coloridos com esqueleto, com preparação e impacto em cada golpe. Eles viram para o lado em que andam.</p></div>
+    <div class="c2"><h2>HUD de celular</h2><p>Tudo dentro da tela: botão de ataque grande para o polegar, magias em volta com recarga visível, retrato com anel de XP, vida com números e mini-mapa.</p></div>
     <div class="c3"><h2>Pronto para crescer</h2><p>Vilas, campos, lago e o portal do submundo. Dá para crescer para várias regiões, cavernas e chefes, com missões ligadas à história.</p></div>
   </div>
   <p class="foot">Tudo aqui é desenhado, animado e tocado por código. Nomes, arte e mundo são originais, criados só para esta demo.</p>
@@ -734,13 +768,16 @@ function drawMini(T){const w=240,h=124;if(mm.width!==w){mm.width=w;mm.height=h}
   mmc.fillStyle='#ffd23d';mmc.fillRect(NPC.x-1,NPC.y-1,2,2);
   mmc.fillStyle=Math.floor(T*4)%2?'#ffffff':GOLD;mmc.fillRect(hero.x-1.2,hero.y-1.2,2.4,2.4);
   mmc.setTransform(1,0,0,1,0,0);mmc.strokeStyle=OUT;mmc.lineWidth=3;mmc.beginPath();mmc.moveTo(w/2,2);mmc.lineTo(w-2,h/2);mmc.lineTo(w/2,h-2);mmc.lineTo(2,h/2);mmc.closePath();mmc.stroke()}
-const lvEl=$('#lv'),hpEl=$('#hpb'),xpEl=$('#xpb'),qEl=$('#quest'),skEls=[0,1,2].map(i=>$('#sk'+i));let shownLv=0,shownQ='';
+const lvEl=$('#lv'),hpEl=$('#hpb'),hpT=$('#hpt'),xpEl=$('#xpb'),xpT=$('#xpt'),ringEl=$('#ring'),qEl=$('#quest'),skEls=[0,1,2].map(i=>$('#sk'+i));let shownLv=0,shownQ='',shownHp='',shownXp='';
 function hud(){
-  if(shownLv!==hero.lvl){shownLv=hero.lvl;lvEl.textContent='Nv '+hero.lvl}
-  hpEl.style.width=(hero.hp/hero.max*100).toFixed(1)+'%';xpEl.style.width=(hero.xp/need(hero.lvl)*100).toFixed(1)+'%';
-  const q=quest.st===0?'Missão: fale com o Ancião na vila':quest.st===1?(quest.kills<5?`Missão: derrote diabretes ${quest.kills}/5`:'Missão: volte ao Ancião'):'Missão: investigue o portal na terra roxa, a leste';
+  if(shownLv!==hero.lvl){shownLv=hero.lvl;lvEl.textContent=hero.lvl}
+  hpEl.style.width=(hero.hp/hero.max*100).toFixed(1)+'%';
+  const ht=Math.ceil(hero.hp)+' / '+hero.max;if(ht!==shownHp){shownHp=ht;hpT.textContent=ht}
+  const xp=hero.xp/need(hero.lvl)*100;xpEl.style.width=xp.toFixed(1)+'%';ringEl.style.setProperty('--x',xp.toFixed(1));
+  const xt='XP '+Math.floor(xp)+'%';if(xt!==shownXp){shownXp=xt;xpT.textContent=xt}
+  const q=quest.st===0?'Fale com o Ancião na vila':quest.st===1?(quest.kills<5?`Derrote diabretes ${quest.kills}/5`:'Volte ao Ancião'):'Investigue o portal na terra roxa, a leste';
   if(q!==shownQ){shownQ=q;qEl.textContent=q}
-  skEls.forEach((el,i)=>{const c=el.querySelector('.cd');c.style.setProperty('--p',(cds[i]/CD[i]*100).toFixed(1)+'%');const t=cds[i]>0?Math.ceil(cds[i])+'':'';if(c.textContent!==t)c.textContent=t})}
+  skEls.forEach((el,i)=>{const c=el.querySelector('.cd');c.style.setProperty('--p',(cds[i]/CD[i]*100).toFixed(1)+'%');const t=cds[i]>0?Math.ceil(cds[i])+'':'';if(c.textContent!==t)c.textContent=t;el.classList.toggle('ready',cds[i]<=0)})}
 function resize(){DPR=Math.min(2,devicePixelRatio||1);const b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   const nz=clamp(H/560,.78,1.2);if(Math.abs(nz-Z)>.01||!TILES.length){Z=nz;TW=Math.round(64*Z);TH=TW/2;buildTiles()}else if(TILES[0]&&TILES[0][0].width!==Math.ceil((TW+2)*DPR))buildTiles()}
 cv.addEventListener('pointerdown',e=>{
@@ -753,10 +790,11 @@ cv.addEventListener('pointerdown',e=>{
   const a=px/(TW/2),c=py/(TH/2),gx=(a+c)/2,gy=(c-a)/2;
   if(solidAt(gx,gy))return;
   h.target=null;h.npcGoal=false;h.path=pathTo(h.x,h.y,gx,gy,0);fx.push({k:'click',x:Math.floor(gx)+.5,y:Math.floor(gy)+.5,t:0,d:.35})});
-skEls.forEach((el,i)=>el.addEventListener('pointerdown',e=>{e.preventDefault();skill(i)}));
+skEls.forEach((el,i)=>el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(dialogOpen)closeDlg();skill(i)}));
 skEls.forEach((el,i)=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();skill(i)}}));
 addEventListener('keydown',e=>{const k={'1':0,'2':1,'3':2,q:0,w:1,e:2}[e.key.toLowerCase()];if(k!==undefined&&!e.repeat)skill(k)});
-$('#mute').addEventListener('click',()=>{audio();muted=!muted;$('#mute').textContent='Som: '+(muted?'desligado':'ligado')});
+$('#mute').addEventListener('click',()=>{audio();muted=!muted;const b=$('#mute');b.classList.toggle('off',muted);b.setAttribute('aria-label',muted?'Som desligado':'Som ligado')});
+$('#atk').addEventListener('pointerdown',e=>{e.preventDefault();audio();if(dialogOpen)closeDlg();const t=hero.target&&!hero.target.dead?hero.target:nearest(9);if(t){hero.target=t;hero.npcGoal=false;hero.path=[]}});
 
 let last=performance.now();
 function frame(t){
