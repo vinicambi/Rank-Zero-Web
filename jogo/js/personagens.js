@@ -362,7 +362,7 @@ function drawObjSpr(o,x,y,gx,gy,v,T){
   return true}
 
 /* ---------- herói v2 (folhas completas de 24 quadros cada) ---------- */
-for(const [k,src] of [['h3parado','h3_parado.webp'],['h3andar','h3_andar.webp'],['h3correr','h3_correr.webp'],['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+(src.includes('.')?src:src+'.png'));
+for(const [k,src] of [['h3parado','h3_parado.webp'],['h3andar','h3_andar.webp'],['h3correr','h3_correr.webp'],['h4lado','h4_andar_lado.webp'],['h2mov','h2_mov'],['h2acao','h2_acao'],['h2atk','h2_atk'],['h2extra','h2_extra']])loadSpr(k,'img/'+(src.includes('.')?src:src+'.png'));
 const tmpC=document.createElement('canvas');tmpC.width=300;tmpC.height=250;const tmpG=tmpC.getContext('2d');
 /* deformação do tronco: a arte gerada tem cabeça e tronco parados; aqui o corpo acima do quadril
    desce no apoio do pé, sobe na passada, inclina ao correr e a cabeça balança com atraso */
@@ -393,6 +393,9 @@ function drawHero2(px,py,s){
   else if(h.moving&&D8){const ph=h.walk*.8/6,TAU=6.2832;row=h.dir;sx=1;
     if(h.run){img=SPR.h3correr;const u=(ph*12)%12;f=Math.floor(u);const con=.5+.5*Math.cos(TAU*u/6),lag=Math.cos(TAU*(u-.9)/6);
       bob=8*con-3;hb=2.5*lag;lean=.2*DS;sway=3*Math.sin(TAU*u/12)*DS;lift=-5*(1-con);shad=.82+.18*con;var stp=Math.floor(u/6)}
+    else if(SPR.h4lado&&h.dir!==0&&h.dir!==4){   /* andar de lado novo (espada nas costas, braços balançando, cabeça sobe e desce) */
+      img=SPR.h4lado;row=0;sx=h.dir>4?-1:1;const u=(ph*8)%8;f=Math.floor(u);
+      hb=.7*Math.cos(TAU*(u-.7)/4);lean=.03;var stp=Math.floor(u/4)}
     else{img=SPR.h3andar;const u=(ph*10)%10;f=Math.floor(u);const a0=WCON[f],a1=WCON[(f+1)%10],con=a0+(a1-a0)*(u-f),u2=(u+9.3)%10,b0=WCON[Math.floor(u2)],b1=WCON[(Math.floor(u2)+1)%10],lag=b0+(b1-b0)*(u2-Math.floor(u2));
       bob=5*con-2;hb=1.6*(lag-.5);lean=.05*DS;sway=2*Math.sin(TAU*u/10)*DS;var stp=Math.floor((u+1)/5)%2}
     if(stp!==h.lastStep){h.lastStep=stp;const fx2=px-h.face*6*s;for(let q=0;q<(h.run?8:4);q++)parts.push(P(fx2+rand(-6,6)*s,py-rand(0,3),rand(-30,30)-h.face*(h.run?50:20),rand(-40,-10),rand(.3,.55),rand(2.5,4.5)*s,'#e9dcc0',60,true));play('step')}}
