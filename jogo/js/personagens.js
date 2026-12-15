@@ -278,7 +278,8 @@ function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
 /* folhas antigas do herói (heroi_andar/mov/ataque, h2, h3, h4) não são mais carregadas: o Ren vetor substitui todas */loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
-function drawHeroAny(px,py,s){if(SPR.h3d_parado&&SPR.h3d_andar)drawHero8(px,py,s);else if(SPR.p_t1&&SPR.p_arm&&SPR.p_right)drawHero7(px,py,s);else if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
+function drawHeroAny(px,py,s){if(SPR.h3d_parado&&SPR.h3d_andar)return drawHero8(px,py,s);cx.fillStyle='rgba(20,30,60,.3)';cx.beginPath();cx.ellipse(px,py,22*s,7*s,0,0,7);cx.fill();return;   // enquanto o herói 3D carrega, só a sombra
+  if(SPR.p_t1&&SPR.p_arm&&SPR.p_right)drawHero7(px,py,s);else if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
@@ -433,7 +434,7 @@ function drawHero2(px,py,s){
 /* ---------- Ren no estilo vetor (lote8): 2 diagonais (frente/costas), espelhadas para a esquerda ----------
    linhas: 0 parado, 1 andar, 2 correr, 3 golpe1, 4 golpe2, 5 giro, 6 estocada, 7 dano/derrota, 8 poção, 9 vitória, 10 poder (só frente)
    células 320x300, pés na linha 270, corpo em pé com 200 de altura */
-loadSpr('renF','img/ren_frente.webp');loadSpr('renC','img/ren_costas.webp');
+/* Ren vetor: não carregado (o herói 3D substitui) */
 const tmp5=document.createElement('canvas');tmp5.width=320;tmp5.height=300;const tmp5g=tmp5.getContext('2d');
 function brilhoEspada(px,py,s,face,n,cor){for(let q=0;q<n;q++)parts.push(P(px+face*rand(8,26)*s,py-rand(50,80)*s,rand(-60,60),rand(-90,-20),rand(.3,.6),rand(2,4.5)*s,cor||(Math.random()<.5?GOLD:'#bfefff'),-30))}
 function drawHero5(px,py,s){
@@ -468,7 +469,7 @@ function drawHero5(px,py,s){
 
 /* ---------- TESTE: esqueleto do herói (os movimentos por código) vestido com as peças da bancada ----------
    coordenadas em pixels das peças originais; as imagens estão reduzidas pela metade (desenho com o dobro) */
-for(const n of ['SE','NE','t1','t6','arm','right','left','cape','scarf','sword'])loadSpr('p_'+n,'img/pecas/ren_'+n+'.webp');
+if(false)for(const n of ['SE','NE','t1','t6','arm','right','left','cape','scarf','sword'])loadSpr('p_'+n,'img/pecas/ren_'+n+'.webp');
 const PJ={
   perna:{img:'right',hip:[62.3,26],knee:[62.3,149]},
   pernaT:{img:'left',flip:1,hip:[115.7,26],knee:[115.7,164.5]},
@@ -520,13 +521,13 @@ function drawHero7(px,py,s){
 
 /* ---------- herói 3D: modelo do Tripo renderizado no Blender (arte/blender), 8 direções de verdade ----------
    folhas em img/h3d/<animação>.webp: linhas = direções (S, SE, E, NE, N, NW, W, SW), colunas = quadros, células 256x256,
-   pés no ponto (128,204), personagem com ~197 px de altura */
+   pés no ponto (128,231), personagem em pé com ~183 px de altura (câmera a 22 graus, cabeça levantada) */
 const H3D={parado:16,andar:16,correr:16,golpe:8,dano:6,queda:8,comemora:8,mergulho:8};
 for(const n in H3D)loadSpr('h3d_'+n,'img/h3d/'+n+'.webp');
 const h3dTmp=document.createElement('canvas');h3dTmp.width=h3dTmp.height=256;const h3dTg=h3dTmp.getContext('2d');
 function dirTela8(dx,dy){return((Math.round((90-Math.atan2(dy,dx)*57.2958)/45)%8)+8)%8}
 function drawHero8(px,py,s){
-  const h=hero,T=now(),k=112*s/197,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
+  const h=hero,T=now(),k=104*s/183,AY=231,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   h.svx=(h.svx||0)*.7+sdx*.3;h.svy=(h.svy||0)*.7+sdy*.3;if(h.dir===undefined)h.dir=0;
   const c=h.clip,atk=c&&c.name!=='hurt';
   if(h.moving&&Math.hypot(h.svx,h.svy)>.3)h.dir=dirTela8(h.svx,h.svy);
@@ -550,8 +551,8 @@ function drawHero8(px,py,s){
   const img=SPR['h3d_'+a]||SPR.h3d_parado;
   cx.fillStyle='rgba(20,30,60,.3)';cx.beginPath();cx.ellipse(px,py,22*s,7*s,0,0,7);cx.fill();
   if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-50*s,(awaken>0?95:40)*s,GOLD,awaken>0?.5:.16);cx.globalCompositeOperation='source-over'}
-  cx.drawImage(img,f*256,d*256,256,256,px-128*k,py-204*k,256*k,256*k);
+  cx.drawImage(img,f*256,d*256,256,256,px-128*k,py-AY*k,256*k,256*k);
   const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
   if(blink||h.hurt>.2){h3dTg.globalCompositeOperation='source-over';h3dTg.clearRect(0,0,256,256);h3dTg.drawImage(img,f*256,d*256,256,256,0,0,256,256);
     h3dTg.globalCompositeOperation='source-in';h3dTg.fillStyle='#fff';h3dTg.fillRect(0,0,256,256);
-    cx.save();cx.globalAlpha=blink?.8:.4;cx.drawImage(h3dTmp,px-128*k,py-204*k,256*k,256*k);cx.restore()}}
+    cx.save();cx.globalAlpha=blink?.8:.4;cx.drawImage(h3dTmp,px-128*k,py-AY*k,256*k,256*k);cx.restore()}}

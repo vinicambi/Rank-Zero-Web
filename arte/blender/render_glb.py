@@ -103,16 +103,41 @@ if os.environ.get('ADAGA') and arm and 'R_Hand' in arm.data.bones:
     adaga.rotation_euler = r; adaga.location = [float(v) for v in os.environ.get('ADAGA_LOC', '0,0,0').split(',')]
 
 # câmera isométrica
-ELEV = math.radians(30)
+ELEV = math.radians(float(os.environ.get('ELEV', '30')))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.type = 'ORTHO'; cam.data.ortho_scale = float(os.environ.get('ZOOM', '2.6'))
 cam.location = (0, -math.cos(ELEV) * 10, math.sin(ELEV) * 10 + 1.0); cam.rotation_euler = (math.pi / 2 - ELEV, 0, 0)
+cam.data.shift_y = float(os.environ.get('SHIFT', '0'))
 
+from bpy_extras.object_utils import world_to_camera_view
+bpy.context.view_layer.update(); _p = world_to_camera_view(sc, cam, Vector((0, 0, 0))); _h = world_to_camera_view(sc, cam, Vector((0, 0, 2)))
+print('ancora_pes', round(_p.x * RES, 1), round((1 - _p.y) * RES, 1), 'altura_px', round((_h.y - _p.y) * RES, 1))
 def dir_tela(i):
     vx = math.sin(math.radians(45 * i)); vy = math.cos(math.radians(45 * i))
     gx, gy = vx, -vy / math.sin(ELEV); return math.atan2(gx, -gy)
 
 act = arm.animation_data.action if arm and arm.animation_data and arm.animation_data.action else None
+def fcurves_de(act):
+    if hasattr(act, 'fcurves') and len(getattr(act, 'fcurves', [])): return list(act.fcurves)
+    fc = []
+    for ly in getattr(act, 'layers', []):
+        for st in ly.strips:
+            for cb in st.channelbags: fc += list(cb.fcurves)
+    return fc
+CAB = float(os.environ.get('CABECA', '0'))
+if CAB and act:
+    # levanta a cabeça em todos os quadros: multiplica a rotação do osso Head por um giro fixo
+    from mathutils import Quaternion
+    off = Quaternion(Vector([float(v) for v in os.environ.get('CABECA_EIXO', '1,0,0').split(',')]), math.radians(CAB))
+    fcs = {fc.array_index: fc for fc in fcurves_de(act) if fc.data_path == 'pose.bones["Head"].rotation_quaternion'}
+    if len(fcs) == 4:
+        n = len(fcs[0].keyframe_points)
+        for k in range(n):
+            q = Quaternion([fcs[i].keyframe_points[k].co[1] for i in range(4)]) @ off
+            for i in range(4): fcs[i].keyframe_points[k].co[1] = q[i]; fcs[i].keyframe_points[k].handle_left[1] = q[i]; fcs[i].keyframe_points[k].handle_right[1] = q[i]
+        for fc in fcs.values(): fc.update()
+        print('cabeca levantada', CAB, 'em', n, 'quadros')
+    else: print('sem curvas da cabeca', len(fcs))
 f0, f1 = (act.frame_range if act else (1, 1))
 print('acao', act.name if act else None, f0, f1)
 if act and os.environ.get('CICLO') and arm:
