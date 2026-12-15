@@ -278,7 +278,7 @@ function sombrio(i){const c=document.createElement('canvas');c.width=i.width;c.h
 function loadSpr(k,src){const i=new Image();i.onload=()=>{SPR[k]=i;if(k==='diab'){SPR.diabW=whiteOf(i);SPR.diabS=sombrio(i);SPR.diabSW=SPR.diabW}};i.src=src}
 /* folhas antigas do herói (heroi_andar/mov/ataque, h2, h3, h4) não são mais carregadas: o Ren vetor substitui todas */loadSpr('diab','img/diabrete.png');loadSpr('retrato','img/heroi_retrato.png');
 let lastHX=0,lastHY=0;
-function drawHeroAny(px,py,s){if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
+function drawHeroAny(px,py,s){if(SPR.p_t1&&SPR.p_arm&&SPR.p_right)drawHero7(px,py,s);else if(SPR.renF&&SPR.renC)drawHero5(px,py,s);else if(SPR.h2mov&&SPR.h2atk)drawHero2(px,py,s);else if(SPR.andar)drawHeroSpr(px,py,s);else drawHero(px,py,s)}
 function drawHeroSpr(px,py,s){
   const h=hero,T=now(),k=96*s/170,sdy=py-lastHY,sdx=px-lastHX;lastHX=px;lastHY=py;
   if(h.moving&&Math.abs(sdy)>.15&&Math.abs(sdy)>Math.abs(sdx)*.25)h.back=sdy<0;
@@ -464,4 +464,56 @@ function drawHero5(px,py,s){
   const blink=h.hurt>0&&Math.floor(h.hurt*30)%2;
   if(blink||h.hurt>.2){tmp5g.clearRect(0,0,320,300);tmp5g.globalCompositeOperation='source-over';tmp5g.drawImage(img,sx,sy,320,300,0,0,320,300);tmp5g.globalCompositeOperation='source-in';tmp5g.fillStyle='#fff';tmp5g.fillRect(0,0,320,300);
     cx.globalAlpha=blink?.8:.4;cx.drawImage(tmp5,-160,-270)}
+  cx.restore()}
+
+/* ---------- TESTE: esqueleto do herói (os movimentos por código) vestido com as peças da bancada ----------
+   coordenadas em pixels das peças originais; as imagens estão reduzidas pela metade (desenho com o dobro) */
+for(const n of ['SE','NE','t1','t6','arm','right','left','cape','scarf','sword'])loadSpr('p_'+n,'img/pecas/ren_'+n+'.webp');
+const PJ={
+  perna:{img:'right',hip:[62.3,26],knee:[62.3,149]},
+  pernaT:{img:'left',hip:[115.7,26],knee:[115.7,164.5]},
+  braco:{img:'arm',sh:[98,44],el:[57,143],hand:[70,248]},
+  tronco:{img:'t1',hip:[118,238],neck:[112,40],shF:[48,108],shB:[180,95]},
+  troncoC:{img:'t6',hip:[80,238],neck:[85,40],shF:[118,108],shB:[30,100]},
+  cabeca:{img:'SE',neck:[190,282]},cabecaC:{img:'NE',neck:[150,282]},
+  capa:{img:'cape',top:[187,12]},cachecol:{img:'scarf',no:[325,62]},espada:{img:'sword',grip:[80,112]}
+};
+function pecaReg(img,sx,sy,sw,sh,jx,jy){const I=SPR['p_'+img];if(I)cx.drawImage(I,sx/2,sy/2,sw/2,sh/2,sx-jx,sy-jy,sw,sh)}
+function pecaToda(img,jx,jy,esc=1){const I=SPR['p_'+img];if(I)cx.drawImage(I,-jx*esc,-jy*esc,I.width*2*esc,I.height*2*esc)}
+/* osso em 2 partes (coxa/canela ou braço/antebraço) a partir de uma imagem com a junta no meio */
+function osso2(P,a1,a2,j0,j1,fim,naMao){const I=SPR['p_'+P.img];if(!I)return;const W=I.width*2,H=I.height*2;
+  const r1=Math.atan2(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]),L1=Math.hypot(P[j1][0]-P[j0][0],P[j1][1]-P[j0][1]);
+  cx.save();cx.rotate(-a1);cx.save();cx.rotate(r1);pecaReg(P.img,0,0,W,P[j1][1]+10,P[j0][0],P[j0][1]);cx.restore();
+  cx.translate(0,L1);cx.rotate(-a2);
+  const r2=fim?Math.atan2(P[fim][0]-P[j1][0],P[fim][1]-P[j1][1]):0;
+  cx.save();cx.rotate(r2);pecaReg(P.img,0,P[j1][1]-14,W,H-(P[j1][1]-14),P[j1][0],P[j1][1]);cx.restore();
+  if(naMao&&fim){cx.translate(0,Math.hypot(P[fim][0]-P[j1][0],P[fim][1]-P[j1][1]));naMao()}
+  cx.restore()}
+function drawHero7(px,py,s){
+  const h=hero,Q=h.pose,T=now(),U=s*100/760,costas=!!h.back;
+  let sx=h.face;
+  if(h.clip&&h.clip.name==='spin'){const p=clamp((h.clip.t-.1)/.3,0,1);let c=Math.cos(p*6.283);if(Math.abs(c)<.12)c=c<0?-.12:.12;sx*=c}
+  const shd=1/(1-Q.lift/90);cx.fillStyle='rgba(20,40,30,.32)';cx.beginPath();cx.ellipse(px,py,22*s/shd,7*s/shd,0,0,7);cx.fill();
+  if(G.weapon||awaken>0){cx.globalCompositeOperation='lighter';glow(px,py-46*s,(awaken>0?95:40)*s,GOLD,awaken>0?.5:.16);cx.globalCompositeOperation='source-over'}
+  cx.save();cx.translate(px,py+Q.lift*s);cx.scale(sx*U,U);
+  const TR=costas?PJ.troncoC:PJ.tronco,CB=costas?PJ.cabecaC:PJ.cabeca,hipY=-262+Q.hipY*10;
+  const flow=Math.sin(T*5)*.06+(h.moving?.25:0)+(h.clip?.15:0);
+  const emTronco=(x,y)=>{cx.translate(0,hipY);cx.rotate(Q.lean);cx.translate(x-TR.hip[0],y-TR.hip[1])};
+  const espadaOn=h.clip&&h.clip.name!=='hurt'||awaken>0;
+  // capa e cachecol atrás
+  cx.save();emTronco(TR.neck[0]-55,TR.neck[1]+55);cx.rotate(.12+flow*.7);pecaToda('cape',187,12,.95);cx.restore();
+  cx.save();emTronco(TR.neck[0]-10,TR.neck[1]+30);cx.rotate(-.15+flow*.8+Math.sin(T*7)*.05);pecaToda('scarf',325,62,.62);cx.restore();
+  // braço de trás e perna de trás
+  cx.save();emTronco(TR.shB[0],TR.shB[1]);osso2(PJ.braco,Q.uaB,Q.faB,'sh','el','hand');cx.restore();
+  cx.save();cx.translate(-16,hipY);osso2(PJ.pernaT,Q.thB,Q.shB,'hip','knee');cx.restore();
+  // tronco, perna da frente, cabeça
+  cx.save();cx.translate(0,hipY);cx.rotate(Q.lean);pecaToda(TR.img,TR.hip[0],TR.hip[1]);cx.restore();
+  cx.save();cx.translate(16,hipY);osso2(PJ.perna,Q.thF,Q.shF,'hip','knee');cx.restore();
+  cx.save();emTronco(TR.neck[0],TR.neck[1]);cx.rotate(Q.head);pecaToda(CB.img,CB.neck[0],CB.neck[1]);cx.restore();
+  // braço da frente com a espada (a espada só aparece nos golpes)
+  cx.save();emTronco(TR.shF[0],TR.shF[1]);
+  osso2(PJ.braco,Q.uaF,Q.faF,'sh','el','hand',espadaOn?()=>{cx.rotate(-Q.sw);cx.rotate(Math.PI/2);
+    if(!calm){cx.globalCompositeOperation='lighter';cx.globalAlpha=.5;pecaToda('sword',80,112,.62);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+    pecaToda('sword',80,112,.6)}:null);
+  cx.restore();
   cx.restore()}
